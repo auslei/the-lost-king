@@ -11,7 +11,7 @@ Living reference. Give this to anyone (or any AI tool) making sprites.
 ## Sizes
 | Thing | Size |
 |---|---|
-| Game screen | 640 × 360 pixels (scaled up 2× / 3× on the monitor) |
+| Game screen | 480 × 270 pixels (scaled up 3× in a window, 4× fullscreen) |
 | Tile | 16 × 16 |
 | Player / normal mob | about 48 px tall, drawn in a **64 × 64** frame |
 | Large mob | 96 × 96 frame |

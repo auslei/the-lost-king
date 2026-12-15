@@ -23,11 +23,11 @@ From: first conversation with the Human (no backlog item yet).
 |---|---|
 | Engine | Godot 4.7.2 (installed), GDScript |
 | Genre | 2D side-scroller with soulslike combat. Original names, story and art — inspired by the genre, not a copy of Elden Ring |
-| Art style | Gothic retro pixel art, detailed (gothic action-platformer feel, our own designs). Screen 640×360, nearest-pixel filtering. Spec: `docs/ops/art-spec.md` |
+| Art style | Gothic retro pixel art, detailed (gothic action-platformer feel, our own designs). Screen **480×270** (×3 windowed, ×4 at 1080p, integer scaling), nearest-pixel filtering. Changed from 640×360 in M1 to fit the pack's 384-px art. Spec: `docs/ops/art-spec.md` |
 | Art for now | "Gothicvania Cemetery" (ansimuz), public domain — imported. Missing animations are faked (see art spec) |
 | Art pipeline later | Sprites made in Gemini/ChatGPT or by an illustrator must follow one spec (frame size, frames per action) — written up in M0 |
 | Data | Weapons, mobs, bosses = Godot **Resources** (`.tres` files: data you edit in the Inspector) |
-| Tests | GUT (Godot Unit Test addon) for logic: damage, stamina, upgrades, parry timing |
+| Tests | Own ~50-line runner (`test/run_tests.gd`, no addon) — GUT was planned but not needed. Run: `Godot --headless --path . --fixed-fps 60 -s res://test/run_tests.gd` |
 | Version control | `git init` this folder (it is not a git repo yet) |
 | Level building | Deferred until the Arena mechanics feel right |
 
@@ -70,7 +70,7 @@ Each milestone ends with something you can play. After each one I explain the ne
 | M8 | Story placeholders | Intro cutscene, NPC dialogue box, trigger zones, story flags | Reusable cutscene steps |
 | M9 | Levels (next plan) | Tilemap areas, transitions, one boss per area | TileMap, level design |
 
-Test focus per milestone (GUT): stamina spend/regen, damage after block, parry window both sides (inside = parry, outside = hit), upgrade costs and stat scaling, save → load round-trip, currency drop/recover.
+Test focus per milestone: stamina spend/regen, damage after block, parry window both sides (inside = parry, outside = hit), upgrade costs and stat scaling, save → load round-trip, currency drop/recover.
 
 ## Verification
 
@@ -81,4 +81,5 @@ Test focus per milestone (GUT): stamina spend/regen, damage after block, parry w
 ## Status
 
 - [x] M0 — git, folders, input map, display settings, art spec, Gothicvania Cemetery pack imported (public domain)
-- [ ] M1 … M8
+- [x] M1 — Player (run, jump, short hop, coyote time, jump buffer), Arena (tiles, 3 platforms, parallax), camera. 11 tests green
+- [ ] M2 … M8
