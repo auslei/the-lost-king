@@ -36,7 +36,7 @@ func _ready() -> void:
 	_text.custom_minimum_size = Vector2(390, 0)
 	box.add_child(_text)
 	var hint := Label.new()
-	hint.text = "E >"
+	hint.text = "Up/Y >"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.modulate = Color(1, 1, 1, 0.5)
 	box.add_child(hint)
