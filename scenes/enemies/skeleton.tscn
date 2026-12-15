@@ -1,0 +1,178 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/enemy.gd" id="1_l6j8w"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-1.png" id="2_c8gbl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-2.png" id="3_yhyd2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-3.png" id="4_kutld"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-4.png" id="5_8bltb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-5.png" id="6_a7xs2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton-rise/skeleton-rise-1.png" id="7_7w1gt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton-rise/skeleton-rise-2.png" id="8_1c17o"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton-rise/skeleton-rise-3.png" id="9_w0714"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton-rise/skeleton-rise-4.png" id="10_daqsx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton-rise/skeleton-rise-5.png" id="11_wqdq5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton-rise/skeleton-rise-6.png" id="12_x8nv1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-1.png" id="13_3adjn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-2.png" id="14_cvsof"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-3.png" id="15_3ryvd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-4.png" id="16_ux0bm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-5.png" id="17_f4btk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-6.png" id="18_mmfco"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-7.png" id="19_ud718"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-8.png" id="20_hbd00"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="21_yku1x"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="22_yw65e"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="23_skuap"]
+[ext_resource type="Script" path="res://scripts/state_machine/state_machine.gd" id="24_14n5p"]
+[ext_resource type="Script" path="res://scenes/enemies/states/patrol.gd" id="25_s7gkl"]
+[ext_resource type="Script" path="res://scenes/enemies/states/chase.gd" id="26_ivwwq"]
+[ext_resource type="Script" path="res://scenes/enemies/states/melee_attack.gd" id="27_ueti4"]
+[ext_resource type="Script" path="res://scenes/enemies/states/stagger.gd" id="28_sjfc6"]
+[ext_resource type="Script" path="res://scenes/enemies/states/dead.gd" id="29_yrrhc"]
+[ext_resource type="Script" path="res://scenes/enemies/states/dormant.gd" id="30_vqqw6"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_o5qqf"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_c8gbl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_yhyd2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_kutld")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_8bltb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_a7xs2")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_7w1gt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_1c17o")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_w0714")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_daqsx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_wqdq5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_x8nv1")
+}],
+"loop": 0,
+"name": &"rise",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_3adjn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_cvsof")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_3ryvd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_ux0bm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_f4btk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_mmfco")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_ud718")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_hbd00")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 10.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_78rxo"]
+size = Vector2(26, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0nckl"]
+size = Vector2(14, 38)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1pwvw"]
+size = Vector2(18, 38)
+
+[node name="Skeleton" type="CharacterBody2D" unique_id=920970191]
+collision_layer = 4
+script = ExtResource("1_l6j8w")
+
+[node name="Body" type="Node2D" parent="." unique_id=1187971300]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Body" unique_id=991149022]
+sprite_frames = SubResource("SpriteFrames_o5qqf")
+animation = &"walk"
+autoplay = "walk"
+centered = false
+offset = Vector2(-22, -52)
+flip_h = true
+
+[node name="Hitbox" type="Area2D" parent="Body" unique_id=1839954829]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("21_yku1x")
+
+[node name="Shape" type="CollisionShape2D" parent="Body/Hitbox" unique_id=829813470]
+position = Vector2(18, -26)
+shape = SubResource("RectangleShape2D_78rxo")
+
+[node name="Health" type="Node" parent="." unique_id=61877276]
+script = ExtResource("22_yw65e")
+max_health = 60.0
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=905497198]
+position = Vector2(0, -19)
+shape = SubResource("RectangleShape2D_0nckl")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1783000466]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("23_skuap")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox" unique_id=1807676309]
+position = Vector2(0, -19)
+shape = SubResource("RectangleShape2D_1pwvw")
+
+[node name="StateMachine" type="Node" parent="." unique_id=2046700670 node_paths=PackedStringArray("initial_state")]
+script = ExtResource("24_14n5p")
+initial_state = NodePath("Patrol")
+
+[node name="Patrol" type="Node" parent="StateMachine" unique_id=1029756487]
+script = ExtResource("25_s7gkl")
+
+[node name="Chase" type="Node" parent="StateMachine" unique_id=1994962687]
+script = ExtResource("26_ivwwq")
+
+[node name="Attack" type="Node" parent="StateMachine" unique_id=1523682884]
+script = ExtResource("27_ueti4")
+
+[node name="Stagger" type="Node" parent="StateMachine" unique_id=524155421]
+script = ExtResource("28_sjfc6")
+
+[node name="Dead" type="Node" parent="StateMachine" unique_id=1277488909]
+script = ExtResource("29_yrrhc")
+
+[node name="Dormant" type="Node" parent="StateMachine" unique_id=1884234812]
+script = ExtResource("30_vqqw6")

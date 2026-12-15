@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon.gd" id="1_weapon"]
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Lance"
+light_damage = 12.0
+light_stamina = 18.0
+light_speed = 1.0
+heavy_damage = 30.0
+heavy_stamina = 32.0
+heavy_speed = 0.6
+heavy_lunge_speed = 90.0
+reach = 46.0
+tint = Color(1, 1, 1, 1)
+skill = "charge"
+skill_focus_cost = 30.0
+skill_damage = 28.0

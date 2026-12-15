@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="1_0mwgc"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hqnrr"]
+bg_color = Color(0, 0, 0, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.8, 0.65, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bo48s"]
+bg_color = Color(0.7, 0.1, 0.12, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8qguk"]
+bg_color = Color(0, 0, 0, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.8, 0.65, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_136eg"]
+bg_color = Color(0.2, 0.6, 0.25, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0mwgc"]
+bg_color = Color(0.3, 0.5, 1, 1)
+
+[node name="Hud" type="CanvasLayer" unique_id=555048256]
+script = ExtResource("1_0mwgc")
+
+[node name="Bars" type="Control" parent="." unique_id=452133396]
+layout_mode = 3
+anchors_preset = 0
+
+[node name="HealthBar" type="ProgressBar" parent="Bars" unique_id=584320903]
+custom_minimum_size = Vector2(100, 4)
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 108.0
+offset_bottom = 12.0
+theme_override_styles/background = SubResource("StyleBoxFlat_hqnrr")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bo48s")
+value = 100.0
+show_percentage = false
+
+[node name="StaminaBar" type="ProgressBar" parent="Bars" unique_id=885204235]
+custom_minimum_size = Vector2(80, 4)
+layout_mode = 0
+offset_left = 8.0
+offset_top = 15.0
+offset_right = 88.0
+offset_bottom = 19.0
+theme_override_styles/background = SubResource("StyleBoxFlat_8qguk")
+theme_override_styles/fill = SubResource("StyleBoxFlat_136eg")
+value = 100.0
+show_percentage = false
+
+[node name="FocusBar" type="ProgressBar" parent="Bars" unique_id=969564201]
+custom_minimum_size = Vector2(60, 3)
+layout_mode = 0
+offset_left = 8.0
+offset_top = 22.0
+offset_right = 68.0
+offset_bottom = 25.0
+theme_override_styles/background = SubResource("StyleBoxFlat_8qguk")
+theme_override_styles/fill = SubResource("StyleBoxFlat_0mwgc")
+show_percentage = false
+
+[node name="WeaponLabel" type="Label" parent="Bars" unique_id=1064674532]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 27.0
+offset_right = 8.0
+offset_bottom = 27.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.85, 0.8, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Lance +0   Shards 0"
+
+[node name="BossBox" type="Control" parent="." unique_id=1692946555]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+
+[node name="BossName" type="Label" parent="BossBox" unique_id=995775799]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 232.0
+offset_right = 90.0
+offset_bottom = 232.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.85, 0.8, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+
+[node name="BossBar" type="ProgressBar" parent="BossBox" unique_id=2093973182]
+custom_minimum_size = Vector2(300, 5)
+layout_mode = 0
+offset_left = 90.0
+offset_top = 246.0
+offset_right = 390.0
+offset_bottom = 251.0
+theme_override_styles/background = SubResource("StyleBoxFlat_hqnrr")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bo48s")
+value = 100.0
+show_percentage = false

@@ -1,0 +1,22 @@
+extends State
+## Runs at the player. Close enough → Attack. Too far (or player dead) → Patrol.
+
+
+func enter(_msg := {}) -> void:
+	var e: Enemy = actor
+	e.set_color(e.normal_color())
+	e.sprite.play(&"walk")
+
+
+func physics_update(delta: float) -> void:
+	var e: Enemy = actor
+	if not e.player_alive() or e.distance_to_player() > e.lose_range:
+		machine.change_to(&"Patrol")
+		return
+	e.face_player()
+	if e.distance_to_player() <= e.attack_range and e.is_on_floor():
+		machine.change_to(&"Attack")
+		return
+	e.velocity.x = move_toward(e.velocity.x, e.facing() * e.chase_speed, 600.0 * delta)
+	e.apply_gravity(delta)
+	e.move_and_slide()

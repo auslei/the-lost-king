@@ -1,0 +1,274 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/player/player.gd" id="1_yj68g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-attack/hero-attack-1.png" id="2_ioxgp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-attack/hero-attack-2.png" id="3_cnsyf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-attack/hero-attack-3.png" id="4_007i1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-attack/hero-attack-4.png" id="5_6cv16"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-attack/hero-attack-5.png" id="6_j4nxn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-crouch/hero-crouch.png" id="7_28m0y"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-jump/hero-jump-3.png" id="8_uniwh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-jump/hero-jump-4.png" id="9_iqsei"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-hurt/hero-hurt.png" id="10_tffgl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-idle/hero-idle-1.png" id="11_pk8ii"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-idle/hero-idle-2.png" id="12_5mf0n"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-idle/hero-idle-3.png" id="13_4hvnv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-idle/hero-idle-4.png" id="14_bbmj2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-jump/hero-jump-1.png" id="15_kxw46"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-jump/hero-jump-2.png" id="16_8qxvo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-run/hero-run-1.png" id="17_5q8fn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-run/hero-run-2.png" id="18_wva7c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-run/hero-run-3.png" id="19_7obkq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-run/hero-run-4.png" id="20_vo27k"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-run/hero-run-5.png" id="21_genst"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-run/hero-run-6.png" id="22_niom3"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="23_tffgl"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="24_pk8ii"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="25_5mf0n"]
+[ext_resource type="Script" path="res://scripts/components/stamina.gd" id="26_4hvnv"]
+[ext_resource type="Script" path="res://scripts/state_machine/state_machine.gd" id="27_bbmj2"]
+[ext_resource type="Script" path="res://scenes/player/states/move.gd" id="28_kxw46"]
+[ext_resource type="Script" path="res://scenes/player/states/attack.gd" id="29_8qxvo"]
+[ext_resource type="Script" path="res://scenes/player/states/hurt.gd" id="30_5q8fn"]
+[ext_resource type="Script" path="res://scenes/player/states/dead.gd" id="31_wva7c"]
+[ext_resource type="Script" path="res://scenes/player/states/roll.gd" id="32_4hvnv"]
+[ext_resource type="Script" path="res://scenes/player/states/block.gd" id="33_bbmj2"]
+[ext_resource type="Script" path="res://scenes/player/states/skill.gd" id="34_7obkq"]
+[ext_resource type="Script" path="res://scenes/player/states/scripted.gd" id="35_genst"]
+[ext_resource type="Script" path="res://scripts/weapons/arsenal.gd" id="35_vo27k"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon.gd" id="36_genst"]
+[ext_resource type="Resource" path="res://data/weapons/lance.tres" id="37_niom3"]
+[ext_resource type="Resource" path="res://data/weapons/greatsword.tres" id="38_ttakn"]
+[ext_resource type="Resource" path="res://data/weapons/daggers.tres" id="39_rw8a5"]
+[ext_resource type="Script" path="res://scripts/components/focus.gd" id="40_iwuka"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ttakn"]
+size = Vector2(14, 40)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_rw8a5"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_ioxgp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_cnsyf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_007i1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_6cv16")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_j4nxn")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_ioxgp")
+}],
+"loop": 0,
+"name": &"block",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_28m0y")
+}],
+"loop": 0,
+"name": &"crouch",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_uniwh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_iqsei")
+}],
+"loop": 0,
+"name": &"fall",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_tffgl")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_pk8ii")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_5mf0n")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_4hvnv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_bbmj2")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_kxw46")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_8qxvo")
+}],
+"loop": 0,
+"name": &"jump",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_cnsyf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_ioxgp")
+}],
+"loop": 0,
+"name": &"parry",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_28m0y")
+}],
+"loop": 0,
+"name": &"roll",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_5q8fn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_wva7c")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_7obkq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_vo27k")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_genst")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_niom3")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 10.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7obkq"]
+size = Vector2(36, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vo27k"]
+size = Vector2(14, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hyqqp"]
+size = Vector2(120, 30)
+
+[node name="Player" type="CharacterBody2D" unique_id=1729481754]
+collision_layer = 2
+script = ExtResource("1_yj68g")
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=937465569]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_ttakn")
+
+[node name="Body" type="Node2D" parent="." unique_id=652910094]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Body" unique_id=365904313]
+sprite_frames = SubResource("SpriteFrames_rw8a5")
+animation = &"idle"
+autoplay = "idle"
+centered = false
+offset = Vector2(-52, -59)
+
+[node name="Hitbox" type="Area2D" parent="Body" unique_id=700901717]
+collision_layer = 0
+collision_mask = 16
+script = ExtResource("23_tffgl")
+
+[node name="Shape" type="CollisionShape2D" parent="Body/Hitbox" unique_id=1245859007]
+position = Vector2(28, -27)
+shape = SubResource("RectangleShape2D_7obkq")
+
+[node name="Camera" type="Camera2D" parent="." unique_id=1847406041]
+position = Vector2(0, -24)
+process_callback = 0
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1394631089]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("24_pk8ii")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox" unique_id=1951741212]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_vo27k")
+
+[node name="Health" type="Node" parent="." unique_id=47933598]
+script = ExtResource("25_5mf0n")
+
+[node name="Stamina" type="Node" parent="." unique_id=2013235937]
+script = ExtResource("26_4hvnv")
+
+[node name="StateMachine" type="Node" parent="." unique_id=1345352878 node_paths=PackedStringArray("initial_state")]
+script = ExtResource("27_bbmj2")
+initial_state = NodePath("Move")
+
+[node name="Move" type="Node" parent="StateMachine" unique_id=1813406657]
+script = ExtResource("28_kxw46")
+
+[node name="Attack" type="Node" parent="StateMachine" unique_id=1123316135]
+script = ExtResource("29_8qxvo")
+
+[node name="Hurt" type="Node" parent="StateMachine" unique_id=373399493]
+script = ExtResource("30_5q8fn")
+
+[node name="Dead" type="Node" parent="StateMachine" unique_id=2095668265]
+script = ExtResource("31_wva7c")
+
+[node name="Roll" type="Node" parent="StateMachine" unique_id=408817078]
+script = ExtResource("32_4hvnv")
+
+[node name="Block" type="Node" parent="StateMachine" unique_id=146017568]
+script = ExtResource("33_bbmj2")
+
+[node name="Skill" type="Node" parent="StateMachine" unique_id=1988095874]
+script = ExtResource("34_7obkq")
+
+[node name="Scripted" type="Node" parent="StateMachine" unique_id=2100222659]
+script = ExtResource("35_genst")
+
+[node name="Arsenal" type="Node" parent="." unique_id=2099521646]
+script = ExtResource("35_vo27k")
+weapons = Array[ExtResource("36_genst")]([ExtResource("37_niom3"), ExtResource("38_ttakn"), ExtResource("39_rw8a5")])
+
+[node name="Focus" type="Node" parent="." unique_id=2032024193]
+script = ExtResource("40_iwuka")
+
+[node name="SkillHitbox" type="Area2D" parent="." unique_id=2113320793]
+collision_layer = 0
+collision_mask = 16
+script = ExtResource("23_tffgl")
+
+[node name="Shape" type="CollisionShape2D" parent="SkillHitbox" unique_id=1941687956]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_hyqqp")

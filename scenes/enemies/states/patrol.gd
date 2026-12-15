@@ -1,0 +1,28 @@
+extends State
+## Walks back and forth around its home spot until it notices the player.
+
+var _direction := 1.0
+
+
+func enter(_msg := {}) -> void:
+	var e: Enemy = actor
+	e.set_color(e.normal_color())
+	e.sprite.play(&"walk")
+
+
+func physics_update(delta: float) -> void:
+	var e: Enemy = actor
+	if e.can_see_player():
+		machine.change_to(&"Chase")
+		return
+	var offset := e.global_position.x - e.home_x
+	if offset > e.patrol_distance:
+		_direction = -1.0
+	elif offset < -e.patrol_distance:
+		_direction = 1.0
+	e.face(_direction)
+	e.velocity.x = _direction * e.patrol_speed
+	e.apply_gravity(delta)
+	e.move_and_slide()
+	if e.is_on_wall():
+		_direction = -_direction

@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/bosses/hellcat.gd" id="1_iashp"]
+[ext_resource type="Resource" path="res://data/weapons/hellfang_scythe.tres" id="2_mrj4a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-1.png" id="3_uxvur"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-2.png" id="4_4rky5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-3.png" id="5_1rjje"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-4.png" id="6_apd7b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-5.png" id="7_eqiyu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hell-gato/hell-gato-1.png" id="8_d2esa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hell-gato/hell-gato-2.png" id="9_xjol0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hell-gato/hell-gato-3.png" id="10_m8q88"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hell-gato/hell-gato-4.png" id="11_3pmwn"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="12_u0gp8"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="13_kkmci"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="14_a55yh"]
+[ext_resource type="Script" path="res://scripts/state_machine/state_machine.gd" id="15_pmypf"]
+[ext_resource type="Script" path="res://scenes/bosses/states/asleep.gd" id="16_cnfla"]
+[ext_resource type="Script" path="res://scenes/bosses/states/stalk.gd" id="17_v1lst"]
+[ext_resource type="Script" path="res://scenes/bosses/states/pounce.gd" id="18_b62re"]
+[ext_resource type="Script" path="res://scenes/bosses/states/swipe.gd" id="19_e0ekt"]
+[ext_resource type="Script" path="res://scenes/bosses/states/charge.gd" id="20_4ofbf"]
+[ext_resource type="Script" path="res://scenes/bosses/states/roar.gd" id="21_aenwy"]
+[ext_resource type="Script" path="res://scenes/enemies/states/stagger.gd" id="22_p122x"]
+[ext_resource type="Script" path="res://scenes/enemies/states/dead.gd" id="23_spprb"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_2esiv"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_uxvur")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_4rky5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_1rjje")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_apd7b")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_eqiyu")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_d2esa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_xjol0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_m8q88")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_3pmwn")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 10.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qg45h"]
+size = Vector2(56, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_c001h"]
+size = Vector2(70, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5twma"]
+size = Vector2(100, 50)
+
+[node name="Hellcat" type="CharacterBody2D" unique_id=425548576]
+collision_layer = 4
+script = ExtResource("1_iashp")
+boss_id = "hellcat"
+display_name = "Ashmaw, the Grave Cat"
+drop_weapon = ExtResource("2_mrj4a")
+engage_state = &"Stalk"
+chase_speed = 80.0
+attack_range = 50.0
+attack_damage = 20.0
+telegraph_time = 0.5
+stagger_time = 0.8
+ashes_reward = 400
+
+[node name="Body" type="Node2D" parent="." unique_id=1752727424]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Body" unique_id=1961817242]
+scale = Vector2(1.5, 1.5)
+sprite_frames = SubResource("SpriteFrames_2esiv")
+animation = &"run"
+centered = false
+offset = Vector2(-48, -53)
+flip_h = true
+
+[node name="Hitbox" type="Area2D" parent="Body" unique_id=1406293174]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("12_u0gp8")
+
+[node name="Shape" type="CollisionShape2D" parent="Body/Hitbox" unique_id=50212124]
+position = Vector2(44, -28)
+shape = SubResource("RectangleShape2D_qg45h")
+
+[node name="Health" type="Node" parent="." unique_id=146393123]
+script = ExtResource("13_kkmci")
+max_health = 450.0
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=519760703]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_c001h")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1881445140]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("14_a55yh")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox" unique_id=1029426422]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_5twma")
+
+[node name="StateMachine" type="Node" parent="." unique_id=290175216 node_paths=PackedStringArray("initial_state")]
+script = ExtResource("15_pmypf")
+initial_state = NodePath("Asleep")
+
+[node name="Asleep" type="Node" parent="StateMachine" unique_id=1755307210]
+script = ExtResource("16_cnfla")
+
+[node name="Stalk" type="Node" parent="StateMachine" unique_id=979487968]
+script = ExtResource("17_v1lst")
+
+[node name="Pounce" type="Node" parent="StateMachine" unique_id=1499102597]
+script = ExtResource("18_b62re")
+
+[node name="Swipe" type="Node" parent="StateMachine" unique_id=2073444890]
+script = ExtResource("19_e0ekt")
+
+[node name="Charge" type="Node" parent="StateMachine" unique_id=977943818]
+script = ExtResource("20_4ofbf")
+
+[node name="Roar" type="Node" parent="StateMachine" unique_id=1981534620]
+script = ExtResource("21_aenwy")
+
+[node name="Stagger" type="Node" parent="StateMachine" unique_id=830679201]
+script = ExtResource("22_p122x")
+
+[node name="Dead" type="Node" parent="StateMachine" unique_id=232092738]
+script = ExtResource("23_spprb")

@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/training_dummy.gd" id="1_mn3ee"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-1.png" id="2_jyexh"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="3_07ohk"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="4_hgpl1"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="5_lktxg"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qld4m"]
+size = Vector2(30, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h444b"]
+size = Vector2(22, 40)
+
+[node name="TrainingDummy" type="Node2D" unique_id=1324054554]
+script = ExtResource("1_mn3ee")
+
+[node name="Body" type="Node2D" parent="." unique_id=1164176508]
+
+[node name="Sprite" type="Sprite2D" parent="Body" unique_id=1376814466]
+texture = ExtResource("2_jyexh")
+centered = false
+offset = Vector2(-22, -52)
+flip_h = true
+
+[node name="Hitbox" type="Area2D" parent="Body" unique_id=1923430635]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("3_07ohk")
+
+[node name="Shape" type="CollisionShape2D" parent="Body/Hitbox" unique_id=1647981900]
+position = Vector2(20, -26)
+shape = SubResource("RectangleShape2D_qld4m")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1768855260]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("4_hgpl1")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox" unique_id=743089794]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_h444b")
+
+[node name="Health" type="Node" parent="." unique_id=439712275]
+script = ExtResource("5_lktxg")
+max_health = 200.0

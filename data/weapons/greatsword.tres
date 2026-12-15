@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon.gd" id="1_weapon"]
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Greatsword"
+light_damage = 22.0
+light_stamina = 28.0
+light_speed = 0.65
+heavy_damage = 50.0
+heavy_stamina = 45.0
+heavy_speed = 0.45
+heavy_lunge_speed = 60.0
+reach = 52.0
+tint = Color(1, 0.75, 0.55, 1)
+skill = "slam"
+skill_focus_cost = 50.0
+skill_damage = 45.0
