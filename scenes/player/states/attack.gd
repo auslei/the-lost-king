@@ -35,10 +35,12 @@ func physics_update(delta: float) -> void:
 		p.apply_friction(delta)
 	p.move_and_slide()
 
-	if p.sprite.frame >= STRIKE_START:
-		if Input.is_action_just_pressed("attack_light"):
+	if p.sprite.frame >= STRIKE_START and _queued == "":
+		if p.buffered("attack_light"):
+			p.consume("attack_light")
 			_queued = "light"
-		elif Input.is_action_just_pressed("attack_heavy"):
+		elif p.buffered("attack_heavy"):
+			p.consume("attack_heavy")
 			_queued = "heavy"
 
 

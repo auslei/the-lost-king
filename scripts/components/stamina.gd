@@ -6,6 +6,8 @@ extends Node
 ## - After spending, stamina waits `regen_delay` seconds, then refills at `regen_rate` per second.
 
 signal changed(current: float, maximum: float)
+## An action was refused because the bar is empty (the HUD flashes the bar).
+signal refused
 
 @export var max_stamina := 100.0
 @export var regen_rate := 45.0
@@ -28,6 +30,7 @@ func _physics_process(delta: float) -> void:
 ## Returns true and spends if any stamina is left; false (and spends nothing) at 0.
 func try_spend(amount: float) -> bool:
 	if current <= 0.0:
+		refused.emit()
 		return false
 	current = maxf(current - amount, 0.0)
 	_delay_left = regen_delay

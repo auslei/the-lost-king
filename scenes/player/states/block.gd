@@ -51,9 +51,11 @@ func physics_update(delta: float) -> void:
 	if not Input.is_action_pressed("block"):
 		machine.change_to(&"Move")
 		return
-	if Input.is_action_just_pressed("dodge") and p.stamina.try_spend(p.roll_stamina):
-		machine.change_to(&"Roll")
-		return
+	if p.buffered("dodge"):
+		p.consume("dodge")
+		if p.stamina.try_spend(p.roll_stamina):
+			machine.change_to(&"Roll")
+			return
 	if p.sprite.animation == &"parry" and not p.sprite.is_playing():
 		p.play_anim(&"block")  # parry flick done: back to guard pose
 	var direction := p.input_direction()

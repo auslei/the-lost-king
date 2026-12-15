@@ -69,6 +69,11 @@ signal died
 ## After pressing block, a new parry window can't open for this long (stops button-mashing).
 @export var parry_cooldown := 0.4
 
+@export_group("Controls")
+## A press is remembered this long, so pressing slightly too early (end of a swing,
+## just before landing) still works. Soulslike games call this an input buffer.
+@export var input_buffer_time := 0.2
+
 @export_group("Getting hit")
 @export var hurt_time := 0.35
 @export var knockback_speed := 110.0
@@ -85,6 +90,9 @@ signal died
 ## Counts down; while above 0 a fresh block press won't open a parry window.
 var parry_cooldown_left := 0.0
 var _coyote_timer := 0.0
+## Seconds left on each remembered press (see input_buffer_time).
+var _buffered := {}
+const BUFFERED_ACTIONS := ["dodge", "attack_light", "attack_heavy"]
 var _jump_buffer_timer := 0.0
 
 
@@ -96,7 +104,24 @@ func _ready() -> void:
 ## Godot calls this 60 times a second. The current state does the work.
 func _physics_process(delta: float) -> void:
 	parry_cooldown_left = maxf(parry_cooldown_left - delta, 0.0)
+	for action in BUFFERED_ACTIONS:
+		if Input.is_action_just_pressed(action):
+			_buffered[action] = input_buffer_time
+		else:
+			_buffered[action] = _buffered.get(action, 0.0) - delta
 	machine.physics_update(delta)
+
+
+# ---------- Input buffer (used by states) ----------
+
+## Was this button pressed recently (and not used yet)?
+func buffered(action: String) -> bool:
+	return _buffered.get(action, 0.0) > 0.0
+
+
+## Use up a remembered press so it doesn't fire twice.
+func consume(action: String) -> void:
+	_buffered[action] = 0.0
 
 
 # ---------- Movement toolbox (used by states) ----------
