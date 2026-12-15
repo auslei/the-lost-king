@@ -30,4 +30,5 @@ Godot 4.7.2, GDScript, 2D soulslike side-scroller. Skeleton plan (M0–M8) done:
 - The test runner resets `GameState` and points it at `user://test_save.json` before every test, and fails a test on any script error (a crashed test used to count as passed).
 - A `-s` script that names a class whose script uses `GameState` fails to compile ("Identifier not found: GameState"): `-s` scripts compile before autoloads exist. In throwaway driver scripts, `load()` such scripts or use `has_method` instead of the class name. Tests are fine (the runner loads them later).
 - `--write-movie` runs: fake `Input.action_press` taps are unreliable for UI (dialogue/menus); drive those by calling methods (`box().press()`, `npc.talk()`).
+- Builder/driver `-s` scripts: do the work in `_initialize()` (not `_init`) so scripts using GameState compile; instance child scenes with `instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)` or every property is saved as an override. GameState resets itself in its `_ready` after `_initialize`, so drivers set flags/build levels on the first physics frame.
 - macOS `sed` treats `\n` in replacements literally — use python for multi-line edits.
