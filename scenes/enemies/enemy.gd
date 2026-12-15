@@ -7,7 +7,7 @@ extends CharacterBody2D
 ##   - health, hit flash, damage numbers, small knockback
 ##   - stunned by a parry (state "Stagger") → next hit is a critical
 ##   - death puff and removal (state "Dead"), `died` signal
-##   - rewards on death: Ashes for everyone; elites may also drop shards
+##   - rewards on death: Ashes for everyone; elites may also drop shards (as pickups)
 ##   - helpers: find the player, face them, distance checks, gravity
 ##
 ## A new mob = new scene using this script + its own behaviour states.
@@ -70,6 +70,8 @@ signal died
 ## Elite only: chance (0-1) of dropping a shard, and of a rare shard. Luck adds to both.
 @export var shard_chance := 0.5
 @export var rare_shard_chance := 0.1
+## How far apart (px) shard drops land from the Ashes, so they don't overlap.
+@export var drop_spread := 12.0
 
 const ELITE_TINT := Color(1.5, 1.3, 0.7)  # golden glow
 const GRAVITY := 900.0
@@ -216,14 +218,14 @@ func die() -> void:
 	machine.change_to(&"Dead")
 	Sfx.play(self, Sfx.KILL)
 	_give_rewards()
-	GameState.save()  # rewards are kept even if you quit right after
+	GameState.save()  # the kill is saved; its drops are saved once picked up
 	died.emit()
 
 
+## Rewards fall on the ground as pickups (see Pickup); walk into them to collect.
 func _give_rewards() -> void:
 	var ashes := roundi(ashes_reward * (elite_ashes_multiplier if elite else 1.0) * GameState.ashes_multiplier())
-	GameState.add_ashes(ashes)
-	PopupText.spawn(self, "+%d ashes" % ashes, Color(1.0, 0.7, 0.4), Vector2(-20, -72))
+	drop(Pickup.Kind.ASHES, ashes)
 	if elite:
 		_drop_shards()
 
@@ -231,12 +233,14 @@ func _give_rewards() -> void:
 func _drop_shards() -> void:
 	var bonus := GameState.shard_chance_bonus()
 	if roll(shard_chance + bonus):
-		GameState.shards += 1
-		PopupText.spawn(self, "SHARD", Color(0.6, 0.85, 1.0), Vector2(-14, -84))
+		drop(Pickup.Kind.SHARD, 1, -drop_spread)
 	if roll(rare_shard_chance + bonus):
-		GameState.rare_shards += 1
-		PopupText.spawn(self, "RARE SHARD", Color(0.9, 0.6, 1.0), Vector2(-24, -96))
-	GameState.changed.emit()
+		drop(Pickup.Kind.RARE_SHARD, 1, drop_spread)
+
+
+## Drops a pickup where we died, `spread` px to the side so drops don't overlap.
+func drop(kind: Pickup.Kind, amount: int, spread := 0.0) -> void:
+	Pickup.spawn(get_parent(), global_position, kind, amount, spread)
 
 
 ## True with the given chance (0.3 = 30% of the time).

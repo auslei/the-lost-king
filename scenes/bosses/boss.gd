@@ -5,8 +5,8 @@ extends Enemy
 ##   - Asleep until wake() (the fog gate calls it when you walk in).
 ##   - Below `phase_two_at` health it roars and enters phase 2: everything gets
 ##     faster (tempo) and phase-2-only moves unlock.
-##   - Beaten once = beaten forever (GameState.defeated_bosses). Drops Ashes,
-##     rare shards and a weapon.
+##   - Beaten once = beaten forever (GameState.defeated_bosses). Gives Ashes,
+##     rare shards and a weapon straight away (not as pickups: see drop()).
 
 signal woke
 signal phase_changed(phase: int)
@@ -58,11 +58,17 @@ func _on_health_changed(current: float, maximum: float) -> void:
 		machine.change_to(&"Roar")
 
 
+## Unlike normal enemies, a boss pays straight into your wallet: it is saved as
+## beaten at once and never comes back, so drops left on the ground would be lost for good.
+func drop(kind: Pickup.Kind, amount: int, _spread := 0.0) -> void:
+	Pickup.give(kind, amount)
+	PopupText.spawn(self, Pickup.text(kind, amount), Pickup.COLORS[kind], Vector2(-36, -84 - 12 * kind))
+
+
 func _give_rewards() -> void:
-	super()  # Ashes (Enemy saves once all rewards are in)
-	GameState.rare_shards += rare_shard_reward
+	super()  # the Ashes (Enemy saves once all rewards are in)
+	drop(Pickup.Kind.RARE_SHARD, rare_shard_reward)
 	GameState.defeated_bosses.append(boss_id)
-	PopupText.spawn(self, "+%d RARE SHARDS" % rare_shard_reward, Color(0.9, 0.6, 1.0), Vector2(-36, -96))
 	if drop_weapon and not drop_weapon.resource_path in GameState.found_weapons:
 		GameState.found_weapons.append(drop_weapon.resource_path)
 		var p := player()

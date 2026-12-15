@@ -211,12 +211,17 @@ func test_dead_body_cannot_pick_up_the_old_pile() -> void:
 	assert_true(GameState.ashes == 0, "the old 40 stay lost, nothing carried")
 
 
-func test_kill_rewards_are_saved_at_once() -> void:
+func test_picked_up_drops_are_saved_at_once() -> void:
 	var e: Enemy = arena.get_node("Skeleton")
-	e.hurtbox.receive_hit(make_hit(arena, 100000.0, e.global_position + Vector2(-10, -20)))
+	var spot := e.global_position
+	e.hurtbox.receive_hit(make_hit(arena, 100000.0, spot + Vector2(-10, -20)))
+	await step(30)  # the drop lands
+	arena.player.global_position = spot
+	await step(3)  # walk into it
+	assert_true(drops(arena).ashes == 0, "picked up")
 	GameState.reset()
 	GameState.load_game()
-	assert_true(GameState.ashes == 30, "ashes from the kill were saved")
+	assert_true(GameState.ashes == 30, "ashes from the pickup were saved")
 
 
 func _pad(button: JoyButton) -> void:

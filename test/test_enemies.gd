@@ -205,11 +205,14 @@ func test_kill_gives_ashes() -> void:
 	var e := _skeleton(300)
 	await step(2)
 	_kill(e)
-	assert_true(GameState.ashes == 30, "skeleton gives 30 ashes")
+	assert_true(GameState.ashes == 0, "nothing in the wallet until picked up")
+	assert_true(drops(world).ashes == 30, "skeleton drops 30 ashes")
+	collect_drops(world)
+	assert_true(GameState.ashes == 30, "picked up: 30 ashes")
 	var g := _ghost(Vector2(400, -60))
 	await step(2)
 	_kill(g)
-	assert_true(GameState.ashes == 70, "ghost gives 40 more")
+	assert_true(drops(world).ashes == 40, "ghost drops 40 more")
 
 
 func test_luck_adds_ashes() -> void:
@@ -217,14 +220,14 @@ func test_luck_adds_ashes() -> void:
 	var e := _skeleton(300)
 	await step(2)
 	_kill(e)
-	assert_true(GameState.ashes == 36, "+4 luck = +20%: 30 → 36")
+	assert_true(drops(world).ashes == 36, "+4 luck = +20%: 30 → 36")
 
 
 func test_hit_that_doesnt_kill_gives_nothing() -> void:
 	var e := _skeleton(300)
 	await step(2)
 	e.hurtbox.receive_hit(make_hit(world, 5.0, Vector2(290, -20)))
-	assert_true(GameState.ashes == 0, "no ashes for a hit")
+	assert_true(drops(world).ashes == 0, "no ashes for a hit")
 
 
 func test_normal_enemy_never_drops_shards() -> void:
@@ -233,7 +236,8 @@ func test_normal_enemy_never_drops_shards() -> void:
 	e.rare_shard_chance = 1.0
 	await step(2)
 	_kill(e)
-	assert_true(GameState.shards == 0 and GameState.rare_shards == 0, "shards come from elites only")
+	var d := drops(world)
+	assert_true(d.shard == 0 and d.rare_shard == 0, "shards come from elites only")
 
 
 func test_elite_is_tougher_glows_and_gives_double_ashes() -> void:
@@ -246,7 +250,7 @@ func test_elite_is_tougher_glows_and_gives_double_ashes() -> void:
 	assert_near(e.health.max_health, normal.health.max_health * 2.0, 0.001, "double health")
 	assert_true(e.base_color == Enemy.ELITE_TINT, "golden glow")
 	_kill(e)
-	assert_true(GameState.ashes == 60, "double ashes")
+	assert_true(drops(world).ashes == 60, "double ashes")
 
 
 func test_elite_drops_by_chance() -> void:
@@ -264,9 +268,11 @@ func test_elite_drops_by_chance() -> void:
 	world.add_child(unlucky)
 	await step(2)
 	_kill(unlucky)
-	assert_true(GameState.shards == 0 and GameState.rare_shards == 0, "0% chance: nothing")
+	var d := drops(world)
+	assert_true(d.shard == 0 and d.rare_shard == 0, "0% chance: nothing")
 	_kill(lucky)
-	assert_true(GameState.shards == 1 and GameState.rare_shards == 1, "100% chance: one of each")
+	d = drops(world)
+	assert_true(d.shard == 1 and d.rare_shard == 1, "100% chance: one of each")
 
 
 func test_elite_keeps_its_glow_after_a_stun() -> void:
