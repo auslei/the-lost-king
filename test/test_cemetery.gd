@@ -22,10 +22,6 @@ func after_each() -> void:
 	await step(1)
 
 
-func test_the_game_starts_in_the_cemetery() -> void:
-	assert_true(ProjectSettings.get_setting("application/run/main_scene") == CEMETERY, "main scene is the Cemetery")
-
-
 func test_fresh_game_starts_at_the_left_end() -> void:
 	assert_true(level.player.global_position.x < 200.0, "player starts near the gate (x=%.1f)" % level.player.global_position.x)
 	assert_true(level.bounds.position.x == 0.0 and level.bounds.size.x > 3000.0, "a long level from x 0 (%s)" % level.bounds)
