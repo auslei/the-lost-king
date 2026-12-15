@@ -29,7 +29,7 @@ corner_radius_bottom_left = 3
 
 [node name="TitleScreen" type="Control" unique_id=445953247]
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1_r23qo")
@@ -370,3 +370,17 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 text = "Esc / B"
+
+[node name="Credits" type="Label" parent="." unique_id=1012904476]
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -11.0
+offset_bottom = -1.0
+theme_override_font_sizes/font_size = 7
+theme_override_colors/font_color = Color(0.6, 0.6, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Art: Luis Zuno (ansimuz)   ·   Music: Pascal Belisle (soundcloud.com/thetoadz)"
+horizontal_alignment = 1
