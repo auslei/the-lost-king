@@ -24,7 +24,7 @@ From: first conversation with the Human (no backlog item yet).
 | Engine | Godot 4.7.2 (installed), GDScript |
 | Genre | 2D side-scroller with soulslike combat. Original names, story and art — inspired by the genre, not a copy of Elden Ring |
 | Art style | Gothic retro pixel art, detailed (gothic action-platformer feel, our own designs). Screen 640×360, nearest-pixel filtering. Spec: `docs/ops/art-spec.md` |
-| Art for now | Free gothic pixel pack (candidate: ansimuz "Gothicvania" packs). Confirm licence on the page before use. Human downloads it (site blocks automated fetches) |
+| Art for now | "Gothicvania Cemetery" (ansimuz), public domain — imported. Missing animations are faked (see art spec) |
 | Art pipeline later | Sprites made in Gemini/ChatGPT or by an illustrator must follow one spec (frame size, frames per action) — written up in M0 |
 | Data | Weapons, mobs, bosses = Godot **Resources** (`.tres` files: data you edit in the Inspector) |
 | Tests | GUT (Godot Unit Test addon) for logic: damage, stamina, upgrades, parry timing |
@@ -80,5 +80,5 @@ Test focus per milestone (GUT): stamina spend/regen, damage after block, parry w
 
 ## Status
 
-- [~] M0 — git, folders, input map, display settings, art spec done; art pack pending
+- [x] M0 — git, folders, input map, display settings, art spec, Gothicvania Cemetery pack imported (public domain)
 - [ ] M1 … M8
