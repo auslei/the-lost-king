@@ -47,9 +47,9 @@ func _pickups(parent: Node) -> Array:
 	return parent.get_children().filter(func(c): return c.get_script() == script and not c.is_queued_for_deletion())
 
 
-## What's lying on the ground under `parent`: {"ashes": n, "shard": n, "rare_shard": n}.
+## What's lying on the ground under `parent`: {"ashes": n, "shard": n, "rare_shard": n, "red_sapphire": n, "blue_sapphire": n}.
 func drops(parent: Node) -> Dictionary:
-	var out := {"ashes": 0, "shard": 0, "rare_shard": 0}
+	var out := {"ashes": 0, "shard": 0, "rare_shard": 0, "red_sapphire": 0, "blue_sapphire": 0}
 	for c in _pickups(parent):
 		out[c.Kind.keys()[c.kind].to_lower()] += c.amount
 	return out

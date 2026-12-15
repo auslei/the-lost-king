@@ -67,6 +67,7 @@ func _ready() -> void:
 	if GameState.resting:
 		GameState.resting = false
 		player.focus.gain(player.focus.max_focus)  # resting refills Focus
+		GameState.refill_potions()  # ...and your potions
 		ShrineMenu.open(self, player)
 
 
@@ -131,6 +132,7 @@ func _on_player_died() -> void:
 	if not player.is_on_floor():  # died in the air (maybe over a pit): leave the Ashes where you last stood
 		spot = _last_safe_position
 	GameState.drop_ashes(scene_file_path, spot)
+	GameState.refill_potions()  # you wake at the shrine with full potions
 	GameState.save()
 	await get_tree().create_timer(restart_delay).timeout
 	restart()

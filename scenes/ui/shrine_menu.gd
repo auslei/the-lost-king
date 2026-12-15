@@ -3,6 +3,7 @@ extends CanvasLayer
 ## The menu shown after resting at a shrine. The game is paused while it's open.
 ##   Level up       — spend Ashes on one attribute point
 ##   Upgrade weapon — spend shards (rare shards from +3)
+##   Upgrade potions — spend sapphires: red = +1 health potion, blue = +1 mana potion
 ##   Leave
 ## Built from Godot's Button nodes, so arrow keys / d-pad + Enter / A already work,
 ## and so does the mouse. Esc / B goes back.
@@ -65,6 +66,7 @@ func show_main() -> void:
 	_page("Rest", close)
 	_add("Level up  (%d ashes)" % GameState.level_cost(), show_level_up)
 	_add("Upgrade weapon", show_weapons)
+	_add("Upgrade potions", show_potions)
 	_add("Leave", close)
 
 
@@ -83,7 +85,40 @@ func show_weapons() -> void:
 	_add("Back", show_main)
 
 
+func show_potions() -> void:
+	_page("Upgrade potions   Sapphires: %d red, %d blue" % [
+			GameState.sapphires["health"], GameState.sapphires["mana"]], show_main)
+	for k in GameState.POTIONS:
+		_add(_potion_text(k), upgrade_potion.bind(k))
+	_add("Back", show_main)
+
+
 # ---------- Actions (public so tests can call them) ----------
+
+const POTION_NAMES := {"health": "Health potions", "mana": "Mana potions"}
+const SAPPHIRE_NAMES := {"health": "red", "mana": "blue"}
+
+
+func upgrade_potion(kind: String) -> bool:
+	var ok := GameState.try_upgrade_potion(kind)
+	if ok:
+		show_potions()
+		_message.text = "%s: %d" % [POTION_NAMES[kind], GameState.potion_max[kind]]
+	elif GameState.potion_at_max(kind):
+		_message.text = "Already carrying the most"
+	else:
+		_message.text = "Not enough %s sapphires" % SAPPHIRE_NAMES[kind]
+	return ok
+
+
+func _potion_text(kind: String) -> String:
+	var n: int = GameState.potion_max[kind]
+	if GameState.potion_at_max(kind):
+		return "%s  %d   MAX" % [POTION_NAMES[kind], n]
+	var cost: int = GameState.balance.potion_upgrade_cost
+	return "%s  %d -> %d   %d %s sapphire%s" % [POTION_NAMES[kind], n, n + 1, cost,
+			SAPPHIRE_NAMES[kind], "s" if cost > 1 else ""]
+
 
 func level_up(attribute: String) -> bool:
 	var ok := GameState.try_level_up(attribute)

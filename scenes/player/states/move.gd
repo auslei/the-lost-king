@@ -1,6 +1,6 @@
 extends State
-## Free movement: idle, run, jump, fall. Starts attacks, skills, rolls, blocks;
-## switches weapons.
+## Free movement: idle, run, jump, fall. Starts attacks, skills, rolls, blocks,
+## potion drinks; switches weapons and potions.
 
 
 func physics_update(delta: float) -> void:
@@ -34,6 +34,18 @@ func physics_update(delta: float) -> void:
 			machine.change_to(&"Roll")
 	elif p.is_on_floor() and Input.is_action_pressed("block"):
 		machine.change_to(&"Block")
+	elif p.is_on_floor() and p.buffered("drink"):  # like rolling: waits for landing
+		p.consume("drink")
+		var kind := GameState.selected_potion
+		if not p.potion_needed(kind):
+			p.potion_refused.emit()  # already full: don't waste it
+		elif GameState.use_potion(kind):
+			machine.change_to(&"Drink", {"kind": kind})
+		else:
+			p.potion_refused.emit()
+	elif p.buffered("swap_potion"):
+		p.consume("swap_potion")
+		GameState.swap_potion()
 	elif p.buffered("switch_weapon"):
 		p.consume("switch_weapon")
 		p.arsenal.switch_next()  # only while free: no swapping mid-swing

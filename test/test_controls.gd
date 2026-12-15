@@ -3,7 +3,7 @@ extends TestCase
 ## Guards against a key or button being lost or doubled up when the Input Map is edited.
 
 const GAMEPLAY := ["move_left", "move_right", "move_up", "move_down", "jump", "dodge",
-		"attack_light", "attack_heavy", "block", "weapon_skill", "switch_weapon", "heal", "interact", "pause"]
+		"attack_light", "attack_heavy", "block", "weapon_skill", "switch_weapon", "drink", "swap_potion", "interact", "pause"]
 
 
 func _keys(action: String) -> Array:
@@ -21,7 +21,7 @@ func test_no_mouse_buttons() -> void:
 
 
 func test_hollow_knight_keys() -> void:
-	var expect := {"jump": KEY_Z, "attack_light": KEY_X, "dodge": KEY_C, "heal": KEY_A,
+	var expect := {"jump": KEY_Z, "attack_light": KEY_X, "dodge": KEY_C, "drink": KEY_A, "swap_potion": KEY_W,
 			"attack_heavy": KEY_S, "block": KEY_D, "weapon_skill": KEY_F, "move_left": KEY_LEFT,
 			"move_right": KEY_RIGHT, "interact": KEY_UP}
 	for a in expect:
@@ -31,6 +31,8 @@ func test_hollow_knight_keys() -> void:
 
 func test_controller_y_interacts_and_is_used_once() -> void:
 	assert_true(JOY_BUTTON_Y in _pad_buttons("interact"), "Y = talk / rest / enter")
+	assert_true(JOY_BUTTON_X in _pad_buttons("drink"), "X = drink")
+	assert_true(JOY_BUTTON_DPAD_DOWN in _pad_buttons("swap_potion"), "d-pad down = swap potion")
 	var owner := {}
 	for a in GAMEPLAY:
 		for b in _pad_buttons(a):

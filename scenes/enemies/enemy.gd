@@ -70,6 +70,10 @@ signal died
 ## Elite only: chance (0-1) of dropping a shard, and of a rare shard. Luck adds to both.
 @export var shard_chance := 0.5
 @export var rare_shard_chance := 0.1
+## Chance (0-1) of a sapphire (red or blue, 50/50) from any kill; elites use the
+## higher one. Luck adds a little (Balance.luck_sapphire_chance). Each sapphire = +1 potion at a shrine.
+@export var sapphire_chance := 0.03
+@export var elite_sapphire_chance := 0.25
 ## How far apart (px) shard drops land from the Ashes, so they don't overlap.
 @export var drop_spread := 12.0
 ## Solid: blocks the player, so you can't walk or roll past it; kill it or jump
@@ -284,6 +288,8 @@ func _give_rewards() -> void:
 	drop(Pickup.Kind.ASHES, ashes)
 	if elite:
 		_drop_shards()
+	if roll((elite_sapphire_chance if elite else sapphire_chance) + GameState.sapphire_chance_bonus()):
+		drop(Pickup.Kind.RED_SAPPHIRE if roll(0.5) else Pickup.Kind.BLUE_SAPPHIRE, 1, drop_spread * 2.0)
 
 
 func _drop_shards() -> void:

@@ -4,3 +4,5 @@
 
 # Exported game builds
 /builds/
+
+.DS_Store

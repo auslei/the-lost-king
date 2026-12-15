@@ -87,6 +87,7 @@ func test_uncollected_drops_are_not_saved() -> void:
 func test_killed_enemy_drops_where_it_died() -> void:
 	var e: Enemy = load("res://scenes/enemies/skeleton.tscn").instantiate()
 	e.position = Vector2(150, 0)
+	e.sapphire_chance = 0.0  # no lucky extra drop
 	world.add_child(e)
 	await step(2)
 	var spot := e.global_position
@@ -111,3 +112,28 @@ func test_spread_into_a_wall_drops_under_the_body() -> void:
 	assert_near(p.global_position.x, 190.0, 0.01, "not pushed into the wall")
 	var q := Pickup.spawn(world, Vector2(100, 0), Pickup.Kind.SHARD, 1, -20.0)
 	assert_near(q.global_position.x, 80.0, 0.01, "open floor: spread as asked")
+
+
+func test_sapphires_drop_by_chance_and_go_to_the_right_potion() -> void:
+	var lucky: Enemy = load("res://scenes/enemies/skeleton.tscn").instantiate()
+	lucky.sapphire_chance = 1.0
+	lucky.position = Vector2(150, 0)
+	var unlucky: Enemy = load("res://scenes/enemies/skeleton.tscn").instantiate()
+	unlucky.sapphire_chance = 0.0
+	unlucky.position = Vector2(250, 0)
+	world.add_child(lucky)
+	world.add_child(unlucky)
+	await step(2)
+	unlucky.die()
+	var d := drops(world)
+	assert_true(d.red_sapphire + d.blue_sapphire == 0, "0%: no sapphire")
+	lucky.die()
+	d = drops(world)
+	assert_true(d.red_sapphire + d.blue_sapphire == 1, "100%: one sapphire")
+	collect_drops(world)
+	assert_true(GameState.sapphires.health + GameState.sapphires.mana == 1, "red → health, blue → mana")
+	GameState.sapphires = {"health": 0, "mana": 0}
+	Pickup.give(Pickup.Kind.RED_SAPPHIRE, 1)
+	Pickup.give(Pickup.Kind.BLUE_SAPPHIRE, 2)
+	assert_true(GameState.sapphires.health == 1 and GameState.sapphires.mana == 2, "red → health, blue → mana")
+	assert_true(Pickup.text(Pickup.Kind.BLUE_SAPPHIRE, 2) == "+2 blue sapphires", "popup text")

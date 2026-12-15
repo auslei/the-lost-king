@@ -10,6 +10,8 @@ extends CharacterBody2D
 ## without touching code. Distances are in pixels, times in seconds.
 
 signal died
+## Tried to drink with none of the selected potion left, or with that bar full (the HUD flashes it).
+signal potion_refused
 
 @export_group("Run")
 @export var run_speed := 130.0
@@ -53,6 +55,15 @@ signal died
 @export var flurry_interval := 0.09
 ## Small step forward with each stab.
 @export var flurry_step_speed := 40.0
+
+@export_group("Potions")
+## How long a drink takes (s). You walk slowly; get hit before the end and it's wasted.
+@export var drink_time := 0.6
+@export var drink_walk_speed := 40.0
+## Share of max health a health potion gives back (0.5 = half).
+@export var health_potion_heal := 0.5
+## Share of max Focus a mana potion gives back.
+@export var mana_potion_focus := 0.5
 
 @export_group("Enemies")
 ## How fast you slide off an enemy's head (px/s). Enemies are solid: no standing on them.
@@ -131,7 +142,7 @@ var parry_cooldown_left := 0.0
 var _coyote_timer := 0.0
 ## Seconds left on each remembered press (see input_buffer_time).
 var _buffered := {}
-const BUFFERED_ACTIONS := ["dodge", "attack_light", "attack_heavy", "weapon_skill", "switch_weapon"]
+const BUFFERED_ACTIONS := ["dodge", "attack_light", "attack_heavy", "weapon_skill", "switch_weapon", "drink", "swap_potion"]
 var _jump_buffer_timer := 0.0
 var _base_health: float
 var _base_stamina: float
@@ -178,6 +189,23 @@ func _physics_process(delta: float) -> void:
 	# Enemies are solid, so you could land on one's head and stand out of its reach: slide off.
 	if not machine.is_in(&"Dead") and not machine.is_in(&"Scripted"):
 		Enemy.slide_off_heads(self, func(c): return c is Enemy, enemy_slide_off_speed * delta)
+
+
+# ---------- Potions ----------
+
+## False when that bar is already full (drinking would waste the potion).
+func potion_needed(kind: String) -> bool:
+	if kind == "health":
+		return health.current < health.max_health
+	return focus.current < focus.max_focus
+
+
+## The potion did its work (end of the Drink state).
+func apply_potion(kind: String) -> void:
+	if kind == "health":
+		health.heal(health.max_health * health_potion_heal)
+	else:
+		focus.gain(focus.max_focus * mana_potion_focus)
 
 
 # ---------- Input buffer (used by states) ----------

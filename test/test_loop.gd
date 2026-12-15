@@ -248,3 +248,25 @@ func test_menu_pad_a_presses_the_selected_button() -> void:
 	var m := await _open_menu()
 	await _pad(JOY_BUTTON_A)  # first button = Level up
 	assert_true(m.button_texts()[0].begins_with("Strength"), "A opened the level-up page")
+
+
+func test_resting_refills_potions() -> void:
+	GameState.use_potion("health")
+	GameState.use_potion("mana")
+	arena.player.global_position = _shrine().global_position
+	await step(2)
+	_shrine().rest()
+	await _load_arena()
+	assert_true(GameState.potions.health == 1 and GameState.potions.mana == 1, "both refilled")
+	_menu().close()
+	await step(2)
+
+
+func test_dying_refills_potions_and_saves_them() -> void:
+	GameState.use_potion("health")
+	_kill_player()
+	await step(2)
+	GameState.reset()
+	GameState.potions.health = 0  # (reset gives full ones; prove the save had them full)
+	GameState.load_game()
+	assert_true(GameState.potions.health == 1, "you wake with full potions")
