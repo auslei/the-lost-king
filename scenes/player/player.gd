@@ -294,7 +294,15 @@ func _on_hurt(hit: Hitbox) -> void:
 	if not handled:
 		health.take_damage(hit.damage)
 	if health.is_dead():
-		machine.change_to(&"Dead")
-		died.emit()
+		die()
 	elif not handled:
 		machine.change_to(&"Hurt", {"from": hit.global_position})
+
+
+## Lose all health at once and go to the Dead state (a fatal hit, or falling into a pit).
+func die() -> void:
+	if machine.is_in(&"Dead"):
+		return
+	health.take_damage(health.current)
+	machine.change_to(&"Dead")
+	died.emit()

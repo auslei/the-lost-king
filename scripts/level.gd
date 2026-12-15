@@ -1,22 +1,42 @@
 class_name Level
 extends Node2D
-## Shared by every level (the Arena now, real levels in M9).
+## Shared by every level (the Arena and the Cemetery).
 ## On load it: connects the HUD, puts you at your last shrine, lays out your lost
 ## Ashes if you died here, and opens the shrine menu if you just rested.
 ## When you die it drops your Ashes, saves, and reloads the level.
 ##
-## Needs two children named Player and Hud.
+## The level's size comes from its Ground tiles: the camera stops at the tile
+## edges, invisible walls stand just outside the left and right ends, and falling
+## below the lowest tile row (into a pit) kills you. Paint more tiles and all of
+## that follows automatically.
+##
+## Needs children named Player, Hud and Ground (a TileMapLayer).
 
 ## Plays when the level loads, unless its once_flag is already set (a Cutscene script).
 @export var intro_cutscene: Script
 ## Seconds to wait after dying before the level reloads.
 @export var restart_delay := 2.0
+## How high the camera may go (the sky). Tiles don't decide this, so you can jump
+## above the highest platform without the camera stopping.
+@export var camera_limit_top := -1000
+## How far (pixels) below the bottom of the tiles you fall before a pit kills you.
+@export var fall_death_depth := 48.0
 
 @onready var player: Player = $Player
 @onready var hud: Hud = $Hud
+@onready var ground: TileMapLayer = $Ground
+
+## The level's edges in pixels, worked out from the Ground tiles.
+var bounds: Rect2
+## The last spot where the player stood on solid ground. If you die in a pit,
+## your Ashes are left here instead of at the bottom of the pit.
+var _last_safe_position: Vector2
 
 
 func _ready() -> void:
+	bounds = _tile_bounds()
+	_set_camera_limits()
+	_add_end_walls()
 	hud.bind(player)
 	for boss in get_tree().get_nodes_in_group("boss"):
 		if is_ancestor_of(boss):
@@ -25,6 +45,7 @@ func _ready() -> void:
 	var shrine := _find_shrine(GameState.shrine_id)
 	if shrine:
 		player.global_position = shrine.global_position
+	_last_safe_position = player.global_position
 	var pile := GameState.dropped
 	if not pile.is_empty() and pile.scene == scene_file_path:
 		AshPile.spawn(self, Vector2(pile.x, pile.y))
@@ -42,6 +63,44 @@ func _ready() -> void:
 		ShrineMenu.open(self, player)
 
 
+func _physics_process(_delta: float) -> void:
+	if player.machine.is_in(&"Dead"):
+		return
+	if player.is_on_floor():
+		_last_safe_position = player.global_position
+	elif player.global_position.y > bounds.end.y + fall_death_depth:
+		player.die()
+
+
+## The rectangle covered by Ground tiles, in pixels.
+func _tile_bounds() -> Rect2:
+	var cells := ground.get_used_rect()
+	var tile := Vector2(ground.tile_set.tile_size)
+	return Rect2(ground.position + Vector2(cells.position) * tile, Vector2(cells.size) * tile)
+
+
+func _set_camera_limits() -> void:
+	var camera: Camera2D = player.get_node("Camera")
+	camera.limit_left = int(bounds.position.x)
+	camera.limit_right = int(bounds.end.x)
+	camera.limit_top = camera_limit_top
+	camera.limit_bottom = int(bounds.end.y)
+
+
+## Two tall invisible walls just outside the left and right tile edges.
+func _add_end_walls() -> void:
+	var walls := StaticBody2D.new()
+	walls.name = "EndWalls"
+	for x in [bounds.position.x - 16.0, bounds.end.x + 16.0]:
+		var shape := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(32, 4000)
+		shape.shape = rect
+		shape.position = Vector2(x, bounds.end.y - 2000.0)
+		walls.add_child(shape)
+	add_child(walls)
+
+
 func _find_shrine(id: String) -> Shrine:
 	for s in get_tree().get_nodes_in_group("shrine"):
 		if s.shrine_id == id and is_ancestor_of(s):
@@ -57,7 +116,10 @@ func restart() -> void:
 
 
 func _on_player_died() -> void:
-	GameState.drop_ashes(scene_file_path, player.global_position)
+	var spot := player.global_position
+	if spot.y > bounds.end.y:  # fell into a pit: leave the Ashes where you last stood
+		spot = _last_safe_position
+	GameState.drop_ashes(scene_file_path, spot)
 	GameState.save()
 	await get_tree().create_timer(restart_delay).timeout
 	restart()

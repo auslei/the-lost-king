@@ -1,0 +1,69 @@
+extends TestCase
+## M9: things every Level works out from its Ground tiles — camera limits,
+## invisible end walls, and dying when you fall into a pit.
+
+const ARENA := "res://scenes/levels/arena.tscn"
+
+var level: Level
+
+
+func after_each() -> void:
+	Input.action_release("move_left")
+	Input.action_release("move_right")
+	if is_instance_valid(level):
+		level.queue_free()
+	await step(1)
+
+
+## Builds the Arena. `hole` lists tile columns to erase first (to make a pit).
+func _load(hole: Array = []) -> void:
+	GameState.set_flag("intro_seen")
+	level = load(ARENA).instantiate()
+	var ground: TileMapLayer = level.get_node("Ground")
+	for x in hole:
+		for y in range(-8, 3):
+			ground.erase_cell(Vector2i(x, y))
+	tree.root.add_child(level)
+	await step(3)
+
+
+func test_camera_limits_come_from_the_tiles() -> void:
+	await _load()
+	var cam: Camera2D = level.player.get_node("Camera")
+	# Arena tiles run from column -40 to 68 and down to row 2 (16 px tiles).
+	assert_true(cam.limit_left == -640, "left = first tile column (got %d)" % cam.limit_left)
+	assert_true(cam.limit_right == 1104, "right = end of last tile column (got %d)" % cam.limit_right)
+	assert_true(cam.limit_bottom == 48, "bottom = end of lowest tile row (got %d)" % cam.limit_bottom)
+	assert_true(cam.limit_top == level.camera_limit_top, "top from the export")
+
+
+func test_end_walls_stop_you_at_both_edges() -> void:
+	await _load()
+	var p := level.player
+	p.global_position = Vector2(-620, -4)
+	Input.action_press("move_left")
+	await step(40)
+	Input.action_release("move_left")
+	assert_true(p.global_position.x > -640, "left wall holds (x=%.1f)" % p.global_position.x)
+	p.global_position = Vector2(1086, -4)
+	Input.action_press("move_right")
+	await step(40)
+	Input.action_release("move_right")
+	assert_true(p.global_position.x < 1104, "right wall holds (x=%.1f)" % p.global_position.x)
+
+
+func test_falling_into_a_pit_kills_and_leaves_ashes_on_safe_ground() -> void:
+	await _load(range(-3, 4))  # a 7-tile pit around x = 0
+	var p := level.player
+	GameState.ashes = 50
+	p.global_position = Vector2(-90, -4)  # on the floor, just left of the pit (pit starts at x = -48)
+	await step(10)
+	assert_true(not p.machine.is_in(&"Dead"), "standing on the floor: alive")
+	Input.action_press("move_right")  # walk off the edge
+	await step(90)
+	Input.action_release("move_right")
+	assert_true(p.machine.is_in(&"Dead"), "fell below the tiles: dead")
+	assert_true(not GameState.dropped.is_empty(), "Ashes dropped")
+	var x: float = GameState.dropped.get("x", 999.0)
+	assert_true(x > -95.0 and x < -36.0, "pile left at the pit's edge (x=%.1f)" % x)
+	assert_true(GameState.dropped.get("y", 999.0) <= 0.5, "pile is on the floor, not in the pit")
