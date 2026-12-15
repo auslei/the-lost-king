@@ -6,7 +6,8 @@ extends CharacterBody2D
 ## What every enemy gets from here:
 ##   - health, hit flash, damage numbers, small knockback
 ##   - stunned by a parry (state "Stagger") → next hit is a critical
-##   - death puff and removal (state "Dead"), `died` signal (M6 uses it for currency)
+##   - death puff and removal (state "Dead"), `died` signal
+##   - rewards on death: Ashes for everyone; elites may also drop shards
 ##   - helpers: find the player, face them, distance checks, gravity
 ##
 ## A new mob = new scene using this script + its own behaviour states.
@@ -51,6 +52,18 @@ signal died
 @export var critical_multiplier := 3.0
 @export var knockback_speed := 40.0
 
+@export_group("Rewards")
+## Ashes given when killed (Luck adds a bit more).
+@export var ashes_reward := 30
+## Elite: a tougher, glowing version (×2 health, ×2 Ashes) that may drop shards.
+@export var elite := false
+@export var elite_health_multiplier := 2.0
+@export var elite_ashes_multiplier := 2.0
+## Elite only: chance (0-1) of dropping a shard, and of a rare shard. Luck adds to both.
+@export var shard_chance := 0.5
+@export var rare_shard_chance := 0.1
+
+const ELITE_TINT := Color(1.5, 1.3, 0.7)  # golden glow
 const GRAVITY := 900.0
 const FLASH_COLOR := Color(3, 3, 3)
 
@@ -71,6 +84,10 @@ var _flash_tween: Tween
 func _ready() -> void:
 	home_x = global_position.x
 	hurtbox.hurt.connect(_on_hurt)
+	if elite:
+		health.max_health *= elite_health_multiplier
+		health.restore_full()
+		set_color(ELITE_TINT)
 	if starts_dormant:
 		machine.initial_state = machine.get_node("Dormant")
 
@@ -122,6 +139,11 @@ func apply_gravity(delta: float) -> void:
 		velocity.y = minf(velocity.y + GRAVITY * delta, 400.0)
 
 
+## The resting colour: golden for elites, plain otherwise. States return to this.
+func normal_color() -> Color:
+	return ELITE_TINT if elite else Color.WHITE
+
+
 func set_color(color: Color) -> void:
 	base_color = color
 	if not (_flash_tween and _flash_tween.is_running()):
@@ -151,6 +173,7 @@ func _on_hurt(hit: Hitbox) -> void:
 		PopupText.spawn(self, str(roundi(dealt)))
 	if health.is_dead():
 		machine.change_to(&"Dead")
+		_give_rewards()
 		died.emit()
 		return
 	velocity.x = signf(global_position.x - hit.global_position.x) * knockback_speed
@@ -158,6 +181,31 @@ func _on_hurt(hit: Hitbox) -> void:
 		machine.change_to(engage_state)  # the riposte ends the stun
 	elif machine.is_in(&"Patrol"):
 		machine.change_to(engage_state)  # hit from afar: now it's angry
+
+
+func _give_rewards() -> void:
+	var ashes := roundi(ashes_reward * (elite_ashes_multiplier if elite else 1.0) * GameState.ashes_multiplier())
+	GameState.add_ashes(ashes)
+	PopupText.spawn(self, "+%d ashes" % ashes, Color(1.0, 0.7, 0.4), Vector2(-20, -72))
+	if elite:
+		_drop_shards()
+	GameState.save()  # rewards are kept even if you quit right after
+
+
+func _drop_shards() -> void:
+	var bonus := GameState.shard_chance_bonus()
+	if roll(shard_chance + bonus):
+		GameState.shards += 1
+		PopupText.spawn(self, "SHARD", Color(0.6, 0.85, 1.0), Vector2(-14, -84))
+	if roll(rare_shard_chance + bonus):
+		GameState.rare_shards += 1
+		PopupText.spawn(self, "RARE SHARD", Color(0.9, 0.6, 1.0), Vector2(-24, -96))
+	GameState.changed.emit()
+
+
+## True with the given chance (0.3 = 30% of the time).
+func roll(chance: float) -> bool:
+	return randf() < chance
 
 
 func _flash() -> void:

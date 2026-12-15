@@ -1,45 +1,44 @@
 class_name Arsenal
 extends Node
-## The weapons the player carries, which one is in hand, how upgraded each one is,
-## and the shards (upgrade material) in the bag.
+## The weapons the player carries and which one is in hand.
 ##
-## Weapon files hold the fixed numbers; the Arsenal holds YOUR progress.
-## (In M6 the save file will store this progress.)
+## Weapon files hold the fixed numbers. YOUR progress (levels, shards, weapon in
+## hand) lives in GameState, so it survives dying, resting and quitting.
 
-## Something changed: weapon switched, upgraded, or shards gained/spent. The HUD listens.
+## Weapon switched or upgraded. The HUD listens.
 signal changed
 
 ## Drag weapon .tres files here in the Inspector. The first one starts in hand.
 @export var weapons: Array[Weapon] = []
-@export var shards := 0
-
-var current_index := 0
-## Weapon → level (0 to 5). Missing = level 0.
-var _levels := {}
 
 
 func current() -> Weapon:
 	assert(not weapons.is_empty(), "Arsenal has no weapons: drag some .tres files into its Weapons list")
-	return weapons[current_index]
+	return weapons[GameState.weapon_index % weapons.size()]
 
 
 ## Next weapon in the list (wraps around to the first).
 func switch_next() -> void:
 	if weapons.size() < 2:
 		return
-	current_index = (current_index + 1) % weapons.size()
+	GameState.weapon_index = (GameState.weapon_index + 1) % weapons.size()
 	changed.emit()
 
 
 func level_of(weapon: Weapon) -> int:
-	return _levels.get(weapon, 0)
+	return GameState.weapon_levels.get(weapon.resource_path, 0)
 
 
 func max_level(weapon: Weapon) -> int:
 	return weapon.upgrade_costs.size()
 
 
-## Shards needed for the next level, or -1 if the weapon is already at max.
+## Does the NEXT level cost rare shards (instead of normal ones)?
+func needs_rare(weapon: Weapon) -> bool:
+	return level_of(weapon) >= weapon.rare_from_level
+
+
+## Shards (or rare shards, see needs_rare) for the next level; -1 if already at max.
 func upgrade_cost(weapon: Weapon) -> int:
 	var level := level_of(weapon)
 	if level >= max_level(weapon):
@@ -47,21 +46,22 @@ func upgrade_cost(weapon: Weapon) -> int:
 	return weapon.upgrade_costs[level]
 
 
-## Pays shards and raises the level. Returns false (and changes nothing)
+## Pays and raises the level. Returns false (and changes nothing)
 ## if the weapon is maxed out or you can't afford it.
 func try_upgrade(weapon: Weapon) -> bool:
 	var cost := upgrade_cost(weapon)
-	if cost < 0 or shards < cost:
+	var rare := needs_rare(weapon)
+	var have := GameState.rare_shards if rare else GameState.shards
+	if cost < 0 or have < cost:
 		return false
-	shards -= cost
-	_levels[weapon] = level_of(weapon) + 1
+	if rare:
+		GameState.rare_shards -= cost
+	else:
+		GameState.shards -= cost
+	GameState.weapon_levels[weapon.resource_path] = level_of(weapon) + 1
+	GameState.changed.emit()
 	changed.emit()
 	return true
-
-
-func add_shards(amount: int) -> void:
-	shards += amount
-	changed.emit()
 
 
 ## A +0 damage number turned into the current weapon's upgraded value.

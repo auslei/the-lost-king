@@ -99,36 +99,64 @@ func test_switch_cycles_and_wraps() -> void:
 func test_upgrade_pays_shards_and_raises_level() -> void:
 	var a := player.arsenal
 	var w := a.current()
-	a.shards = 5
+	GameState.shards = 5
 	assert_true(a.try_upgrade(w), "1 shard is affordable")
 	assert_true(a.level_of(w) == 1, "now +1")
-	assert_true(a.shards == 4, "paid 1 shard")
+	assert_true(GameState.shards == 4, "paid 1 shard")
 	assert_true(a.upgrade_cost(w) == 2, "next level costs 2")
 
 
 func test_upgrade_refused_when_too_poor() -> void:
 	var a := player.arsenal
 	var w := a.current()
-	a.shards = 0
+	GameState.shards = 0
 	assert_true(not a.try_upgrade(w), "no shards: refused")
-	assert_true(a.level_of(w) == 0 and a.shards == 0, "nothing changed")
+	assert_true(a.level_of(w) == 0 and GameState.shards == 0, "nothing changed")
 
 
 func test_upgrade_stops_at_max_level() -> void:
 	var a := player.arsenal
 	var w := a.current()
-	a.shards = 100
+	GameState.shards = 100
+	GameState.rare_shards = 100
 	for i in 5:
 		assert_true(a.try_upgrade(w), "upgrade %d allowed" % (i + 1))
 	assert_true(a.level_of(w) == 5, "+5 reached")
 	assert_true(a.upgrade_cost(w) == -1, "no next level")
 	assert_true(not a.try_upgrade(w), "+6 refused")
-	assert_true(a.shards == 100 - 15, "+5 costs 15 shards in total")
+	assert_true(GameState.shards == 100 - 6, "+0 to +3 costs 6 shards (1+2+3)")
+	assert_true(GameState.rare_shards == 100 - 3, "+3 to +5 costs 3 rare shards (1+2)")
+
+
+func test_from_plus_three_only_rare_shards_work() -> void:
+	var a := player.arsenal
+	var w := a.current()
+	GameState.shards = 6
+	for i in 3:
+		a.try_upgrade(w)
+	assert_true(a.level_of(w) == 3, "+3 with normal shards")
+	assert_true(a.needs_rare(w), "next level needs rare shards")
+	GameState.shards = 50
+	assert_true(not a.try_upgrade(w), "normal shards can't buy +4")
+	assert_true(GameState.shards == 50 and a.level_of(w) == 3, "nothing spent")
+	GameState.rare_shards = 1
+	assert_true(a.try_upgrade(w), "one rare shard buys +4")
+	assert_true(GameState.rare_shards == 0 and a.level_of(w) == 4, "rare shard spent")
+
+
+func test_weapon_progress_survives_a_new_player() -> void:
+	GameState.shards = 1
+	player.arsenal.switch_next()
+	player.arsenal.try_upgrade(player.weapon())
+	var again: Player = load("res://scenes/player/player.tscn").instantiate()
+	world.add_child(again)
+	assert_true(again.weapon().display_name == "Greatsword", "same weapon in hand after a reload")
+	assert_true(again.arsenal.level_of(again.weapon()) == 1, "same level after a reload")
 
 
 func test_upgrade_level_is_per_weapon() -> void:
 	var a := player.arsenal
-	a.shards = 10
+	GameState.shards = 10
 	a.try_upgrade(a.current())
 	a.switch_next()
 	assert_true(a.level_of(a.current()) == 0, "other weapon still +0")
@@ -137,7 +165,7 @@ func test_upgrade_level_is_per_weapon() -> void:
 func test_upgrade_scales_damage() -> void:
 	var a := player.arsenal
 	var base := player.weapon().light_damage
-	a.shards = 10
+	GameState.shards = 10
 	a.try_upgrade(a.current())
 	a.try_upgrade(a.current())
 	assert_near(player.light_damage, base * 1.2, 0.001, "+2 = 120% damage")
@@ -146,7 +174,7 @@ func test_upgrade_scales_damage() -> void:
 
 func test_upgraded_weapon_hits_harder() -> void:
 	var dummy := _dummy_at(-170)
-	player.arsenal.shards = 10
+	GameState.shards = 10
 	player.arsenal.try_upgrade(player.weapon())
 	await step(2)
 	await _press("attack_light")

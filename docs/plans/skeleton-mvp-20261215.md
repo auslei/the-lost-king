@@ -108,4 +108,37 @@ Test focus per milestone: stamina spend/regen, damage after block, parry window 
 **Tests:** arsenal switch/upgrade (cost paid, refused when poor, refused at +5, damage scales), focus gain/spend both sides, hits fill focus, parry fills focus, skill refused without focus, each skill deals damage, charge is invincible, slam hits behind, switch changes damage dealt.
 
 - [x] M5 — Weapon Resources (lance, greatsword, twin daggers), Arsenal (switch Q, upgrades +0…+5 with shards, debug U in Arena), Focus bar (hits +8, parry +35, no regen), skills Charge/Slam/Flurry (O or F). Review fixes applied. Kept on purpose: Focus is paid when the skill starts, so getting hit in the slam wind-up loses it. 94 tests green
-- [ ] M6 … M8
+- [x] M6 — GameState autoload + save file; character levels (Ashes, 1 point: Str/End/Int/Luck, `data/balance.tres`); weapon upgrades with shards to +3 then rare shards; enemy Ashes + elites (gold, ×2) dropping shards by chance; death drops Ashes as a glowing pile (dead body can't pick it up); Shrine scene (E to rest → save, reload, menu: level up / upgrade / leave; pad + keys); shared `Level` base. Arena: shrine + elite skeleton; debug U = +100 ashes, +1 shard, +1 rare. Review fixes applied. Test runner now fails tests on script errors. 135 tests green
+- [ ] M7 … M8
+
+### M6 — Loop (done)
+
+**Human's choices (2026-12-15):**
+- Two upgrade paths. **Ashes** (every enemy, lost on death, recoverable from where you died) buy **character levels**. **Shards** (special mobs only, never lost) buy **weapon levels**.
+- 1 attribute point per level, spent at the shrine on one of: Strength, Endurance, Intelligence, Luck.
+- Shards take a weapon +0→+3 (costs 1, 2, 3); **rare shards** take it +3→+5 (costs 1, 2).
+- Resting respawns all regular enemies (bosses stay dead, from M7).
+- Rejected: buying shards with Ashes (Human wants shards to come only from special mobs).
+
+**Attributes** (each point; all numbers are exports, first guesses)
+| Attribute | Gives |
+|---|---|
+| Strength | +5 % light/heavy damage |
+| Endurance | +8 max health, +6 max stamina |
+| Intelligence | +6 % skill damage, +5 max Focus |
+| Luck | +5 % Ashes from kills, +3 % shard drop chance |
+Level cost in Ashes: 100 at level 1, ×1.2 each level (rounded).
+
+**Design**
+| Piece | What |
+|---|---|
+| `GameState` autoload | All progress that must survive a scene reload: ashes, level, attribute points, shards, rare shards, weapon levels, weapon in hand, last shrine, dropped-ashes pile (position + amount). `save()` / `load()` to `user://save.json` |
+| `Stats` (on GameState) | Attribute values → bonus helpers (`damage_multiplier()`, `max_health()`…). Player applies them on spawn and after a level-up |
+| Arsenal | Same API; levels and shards stored in GameState. `Weapon.upgrade_costs` stays one list; new `rare_from_level := 3` says from which level the cost is in rare shards |
+| Enemy rewards | `ashes_reward`, `elite` (glowing tint, ×2 health, ×2 ashes), `shard_chance`, `rare_shard_chance` (elite only). Drops become a popup + counter for now (pickups later) |
+| Death | Ashes drop as a glowing pile where you fell → scene reloads → you start at the last shrine. Touch the pile = ashes back. Die before that = old pile gone |
+| Shrine scene | Area2D + art; press E (`interact`) → rest: full health, Focus refilled, sets respawn, saves, enemies respawn (scene reload). Menu: **Level up** (pick an attribute, shows cost) / **Upgrade weapon** (shows shard or rare cost) / **Leave**. Keyboard + pad |
+| HUD | Ashes counter; shards + rare shards next to the weapon label |
+| Arena | One shrine near the start; one elite skeleton; debug U key and free shards removed |
+
+**Tests:** save → load round-trip; level cost curve; each attribute's effect; level-up refused when poor; death drops ashes, pickup recovers, second death loses the first pile; shrine rest heals + sets spawn; weapon upgrade uses shards to +3 then rare shards, refused when short; enemy death gives ashes (Luck bonus), elite drop chances; respawn after rest.

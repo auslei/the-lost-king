@@ -72,6 +72,7 @@ lose_range = 300.0
 detect_height = 120.0
 chase_speed = 60.0
 flying = true
+ashes_reward = 40
 
 [node name="Body" type="Node2D" parent="." unique_id=978566146]
 

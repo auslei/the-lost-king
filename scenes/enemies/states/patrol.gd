@@ -6,7 +6,7 @@ var _direction := 1.0
 
 func enter(_msg := {}) -> void:
 	var e: Enemy = actor
-	e.set_color(Color.WHITE)
+	e.set_color(e.normal_color())
 	e.sprite.play(&"walk")
 
 

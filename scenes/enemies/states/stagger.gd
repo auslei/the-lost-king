@@ -18,7 +18,7 @@ func enter(_msg := {}) -> void:
 
 func exit() -> void:
 	var e: Enemy = actor
-	e.set_color(Color.WHITE)
+	e.set_color(e.normal_color())
 	e.sprite.play()
 
 

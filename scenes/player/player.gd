@@ -101,15 +101,16 @@ signal died
 ## Wide hit zone around the knight, used by the Slam skill. Not inside Body, so it doesn't flip.
 @onready var skill_hitbox: Hitbox = $SkillHitbox
 
-## Attack numbers come from the weapon in hand, with its upgrades applied.
+## Attack numbers come from the weapon in hand, with its upgrades applied,
+## then your attributes (Strength for attacks, Intelligence for skills).
 ## These are read-only "properties": they look like variables, but each one
 ## runs a tiny function every time it's read, so they always match the weapon.
 var light_damage: float:
-	get: return arsenal.scaled(weapon().light_damage)
+	get: return arsenal.scaled(weapon().light_damage) * GameState.attack_multiplier()
 var heavy_damage: float:
-	get: return arsenal.scaled(weapon().heavy_damage)
+	get: return arsenal.scaled(weapon().heavy_damage) * GameState.attack_multiplier()
 var skill_damage: float:
-	get: return arsenal.scaled(weapon().skill_damage)
+	get: return arsenal.scaled(weapon().skill_damage) * GameState.skill_multiplier()
 var light_stamina: float:
 	get: return weapon().light_stamina
 var heavy_stamina: float:
@@ -122,6 +123,9 @@ var _coyote_timer := 0.0
 var _buffered := {}
 const BUFFERED_ACTIONS := ["dodge", "attack_light", "attack_heavy", "weapon_skill", "switch_weapon"]
 var _jump_buffer_timer := 0.0
+var _base_health: float
+var _base_stamina: float
+var _base_focus: float
 
 
 func _ready() -> void:
@@ -133,6 +137,23 @@ func _ready() -> void:
 	hitbox_shape().shape = hitbox_shape().shape.duplicate()
 	arsenal.changed.connect(_equip)
 	_equip()
+	# Remember the scene's own maximums; attributes add on top of them.
+	_base_health = health.max_health
+	_base_stamina = stamina.max_stamina
+	_base_focus = focus.max_focus
+	apply_attributes()
+
+
+## Sets max health/stamina/Focus from Endurance and Intelligence, and fills
+## health and stamina. Called on spawn and after a level-up at a shrine.
+func apply_attributes() -> void:
+	health.max_health = _base_health + GameState.bonus_health()
+	health.restore_full()
+	stamina.max_stamina = _base_stamina + GameState.bonus_stamina()
+	stamina.current = stamina.max_stamina
+	stamina.changed.emit(stamina.current, stamina.max_stamina)
+	focus.max_focus = _base_focus + GameState.bonus_focus()
+	focus.gain(0.0)  # clamps and tells the HUD
 
 
 ## Godot calls this 60 times a second. The current state does the work.

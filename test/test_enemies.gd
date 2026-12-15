@@ -193,3 +193,89 @@ func test_orb_keeps_flying_through_open_air() -> void:
 	var orb := _orb(Vector2(300, -60), Vector2(50, 0))
 	await step(30)
 	assert_true(is_instance_valid(orb), "nothing hit: still flying")
+
+
+# ---------- M6: rewards ----------
+
+func _kill(e: Enemy) -> void:
+	e.hurtbox.receive_hit(make_hit(world, 100000.0, e.global_position + Vector2(-10, -20)))
+
+
+func test_kill_gives_ashes() -> void:
+	var e := _skeleton(300)
+	await step(2)
+	_kill(e)
+	assert_true(GameState.ashes == 30, "skeleton gives 30 ashes")
+	var g := _ghost(Vector2(400, -60))
+	await step(2)
+	_kill(g)
+	assert_true(GameState.ashes == 70, "ghost gives 40 more")
+
+
+func test_luck_adds_ashes() -> void:
+	GameState.attributes.luck = 4
+	var e := _skeleton(300)
+	await step(2)
+	_kill(e)
+	assert_true(GameState.ashes == 36, "+4 luck = +20%: 30 → 36")
+
+
+func test_hit_that_doesnt_kill_gives_nothing() -> void:
+	var e := _skeleton(300)
+	await step(2)
+	e.hurtbox.receive_hit(make_hit(world, 5.0, Vector2(290, -20)))
+	assert_true(GameState.ashes == 0, "no ashes for a hit")
+
+
+func test_normal_enemy_never_drops_shards() -> void:
+	var e := _skeleton(300)
+	e.shard_chance = 1.0
+	e.rare_shard_chance = 1.0
+	await step(2)
+	_kill(e)
+	assert_true(GameState.shards == 0 and GameState.rare_shards == 0, "shards come from elites only")
+
+
+func test_elite_is_tougher_glows_and_gives_double_ashes() -> void:
+	var e: Enemy = load("res://scenes/enemies/skeleton.tscn").instantiate()
+	e.elite = true
+	e.position = Vector2(300, 0)
+	world.add_child(e)
+	var normal := _skeleton(500)
+	await step(2)
+	assert_near(e.health.max_health, normal.health.max_health * 2.0, 0.001, "double health")
+	assert_true(e.base_color == Enemy.ELITE_TINT, "golden glow")
+	_kill(e)
+	assert_true(GameState.ashes == 60, "double ashes")
+
+
+func test_elite_drops_by_chance() -> void:
+	var lucky: Enemy = load("res://scenes/enemies/skeleton.tscn").instantiate()
+	lucky.elite = true
+	lucky.shard_chance = 1.0
+	lucky.rare_shard_chance = 1.0
+	lucky.position = Vector2(300, 0)
+	world.add_child(lucky)
+	var unlucky: Enemy = load("res://scenes/enemies/skeleton.tscn").instantiate()
+	unlucky.elite = true
+	unlucky.shard_chance = 0.0
+	unlucky.rare_shard_chance = 0.0
+	unlucky.position = Vector2(500, 0)
+	world.add_child(unlucky)
+	await step(2)
+	_kill(unlucky)
+	assert_true(GameState.shards == 0 and GameState.rare_shards == 0, "0% chance: nothing")
+	_kill(lucky)
+	assert_true(GameState.shards == 1 and GameState.rare_shards == 1, "100% chance: one of each")
+
+
+func test_elite_keeps_its_glow_after_a_stun() -> void:
+	var e: Enemy = load("res://scenes/enemies/skeleton.tscn").instantiate()
+	e.elite = true
+	e.position = Vector2(300, 0)
+	world.add_child(e)
+	await step(2)
+	e.on_parried()  # stunned: turns purple
+	assert_true(e.base_color != Enemy.ELITE_TINT, "stun colour while stunned")
+	await step(roundi(e.stagger_time * 60) + 5)
+	assert_true(e.base_color == Enemy.ELITE_TINT, "back to gold after the stun, not white")

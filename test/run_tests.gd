@@ -7,7 +7,37 @@ extends SceneTree
 ## (--fixed-fps 60 makes every physics step exactly 1/60 s, so results are repeatable.)
 
 
+const TEST_SAVE := "user://test_save.json"
+
+
+## Catches script errors (e.g. reading a missing key). Without it, a test that
+## crashes halfway just stops — and would count as passed.
+class ErrorCatcher extends Logger:
+	var errors: Array[String] = []
+	var _lock := Mutex.new()  # Godot may report errors from other threads
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String,
+			_editor_notify: bool, error_type: int, _backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type != ERROR_TYPE_SCRIPT:
+			return  # push_error() warnings that tests trigger on purpose are fine
+		_lock.lock()
+		var text := rationale if rationale != "" else code
+		errors.append("script error: %s (%s:%d in %s)" % [text, file.get_file(), line, function])
+		_lock.unlock()
+
+	func take() -> Array[String]:
+		_lock.lock()
+		var out := errors.duplicate()
+		errors.clear()
+		_lock.unlock()
+		return out
+
+
+var catcher := ErrorCatcher.new()
+
+
 func _initialize() -> void:
+	OS.add_logger(catcher)
 	_run.call_deferred()
 
 
@@ -22,11 +52,17 @@ func _run() -> void:
 			var m: String = method.name
 			if not m.begins_with("test_"):
 				continue
+			# Every test starts from a fresh game and saves to its own file, never your real save.
+			var game_state := root.get_node("GameState")
+			game_state.save_path = TEST_SAVE
+			game_state.delete_save()
+			catcher.take()  # forget anything from before this test
 			var t: TestCase = script.new()
 			t.tree = self
 			await t.before_each()
 			await t.call(m)
 			await t.after_each()
+			t.failures.append_array(catcher.take())
 			if t.failures.is_empty():
 				passed += 1
 				print("  ok    %s :: %s" % [file, m])

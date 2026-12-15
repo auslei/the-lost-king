@@ -1,0 +1,50 @@
+class_name Level
+extends Node2D
+## Shared by every level (the Arena now, real levels in M9).
+## On load it: connects the HUD, puts you at your last shrine, lays out your lost
+## Ashes if you died here, and opens the shrine menu if you just rested.
+## When you die it drops your Ashes, saves, and reloads the level.
+##
+## Needs two children named Player and Hud.
+
+## Seconds to wait after dying before the level reloads.
+@export var restart_delay := 2.0
+
+@onready var player: Player = $Player
+@onready var hud: Hud = $Hud
+
+
+func _ready() -> void:
+	hud.bind(player)
+	player.died.connect(_on_player_died)
+	var shrine := _find_shrine(GameState.shrine_id)
+	if shrine:
+		player.global_position = shrine.global_position
+	var pile := GameState.dropped
+	if not pile.is_empty() and pile.scene == scene_file_path:
+		AshPile.spawn(self, Vector2(pile.x, pile.y))
+	if GameState.resting:
+		GameState.resting = false
+		player.focus.gain(player.focus.max_focus)  # resting refills Focus
+		ShrineMenu.open(self, player)
+
+
+func _find_shrine(id: String) -> Shrine:
+	for s in get_tree().get_nodes_in_group("shrine"):
+		if s.shrine_id == id and is_ancestor_of(s):
+			return s
+	return null
+
+
+## Reload the level: every enemy comes back. Only when this level is the running
+## scene (tests build levels by hand and check the result themselves).
+func restart() -> void:
+	if get_tree().current_scene == self:
+		get_tree().reload_current_scene()
+
+
+func _on_player_died() -> void:
+	GameState.drop_ashes(scene_file_path, player.global_position)
+	GameState.save()
+	await get_tree().create_timer(restart_delay).timeout
+	restart()

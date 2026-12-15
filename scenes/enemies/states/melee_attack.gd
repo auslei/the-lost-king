@@ -24,7 +24,7 @@ func enter(_msg := {}) -> void:
 func exit() -> void:
 	var e: Enemy = actor
 	e.hitbox.deactivate()
-	e.set_color(Color.WHITE)
+	e.set_color(e.normal_color())
 	e.sprite.play()
 
 
@@ -36,7 +36,7 @@ func physics_update(delta: float) -> void:
 			if _time >= e.telegraph_time:
 				_phase = Phase.STRIKE
 				_time = 0.0
-				e.set_color(Color.WHITE)
+				e.set_color(e.normal_color())
 				e.hitbox.activate(e.attack_damage)
 				e.velocity.x = e.facing() * e.lunge_speed
 		Phase.STRIKE:

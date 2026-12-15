@@ -18,14 +18,16 @@ func bind(player: Player) -> void:
 	player.focus.changed.connect(_set_bar.bind(focus_bar))
 	player.focus.refused.connect(_flash_bar.bind(focus_bar))
 	_set_bar(player.focus.current, player.focus.max_focus, focus_bar)
-	player.arsenal.changed.connect(_show_weapon.bind(player.arsenal))
-	_show_weapon(player.arsenal)
+	player.arsenal.changed.connect(_show_progress.bind(player.arsenal))
+	GameState.changed.connect(_show_progress.bind(player.arsenal))
+	_show_progress(player.arsenal)
 
 
-## "Greatsword +2   Shards 7"
-func _show_weapon(arsenal: Arsenal) -> void:
+## "Greatsword +2" and, below it, "Ashes 120   Shards 3   Rare 0"
+func _show_progress(arsenal: Arsenal) -> void:
 	var w := arsenal.current()
-	weapon_label.text = "%s +%d   Shards %d" % [w.display_name, arsenal.level_of(w), arsenal.shards]
+	weapon_label.text = "%s +%d\nAshes %d   Shards %d   Rare %d" % [
+		w.display_name, arsenal.level_of(w), GameState.ashes, GameState.shards, GameState.rare_shards]
 
 
 func _set_bar(current: float, maximum: float, bar: ProgressBar) -> void:

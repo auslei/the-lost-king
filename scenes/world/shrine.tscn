@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/shrine.gd" id="1_nin2s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/sliced-objects/statue.png" id="2_m4ngi"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2w1ye"]
+size = Vector2(48, 48)
+
+[node name="Shrine" type="Area2D" unique_id=952893331]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_nin2s")
+
+[node name="Art" type="Sprite2D" parent="." unique_id=1147867515]
+texture = ExtResource("2_m4ngi")
+centered = false
+offset = Vector2(-31.5, -75)
+
+[node name="Zone" type="CollisionShape2D" parent="." unique_id=253303663]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_2w1ye")
+
+[node name="Prompt" type="Label" parent="." unique_id=826544832]
+offset_left = -14.0
+offset_top = -89.0
+offset_right = -14.0
+offset_bottom = -89.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "E  Rest"

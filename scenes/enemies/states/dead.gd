@@ -8,6 +8,6 @@ func enter(_msg := {}) -> void:
 	e.hurtbox.invincible = true
 	if e.hitbox:
 		e.hitbox.deactivate()
-	e.set_color(Color.WHITE)
+	e.set_color(e.normal_color())
 	e.sprite.play(&"death")
 	e.sprite.animation_finished.connect(e.queue_free, CONNECT_ONE_SHOT)

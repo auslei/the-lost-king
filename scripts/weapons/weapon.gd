@@ -36,8 +36,9 @@ extends Resource
 @export var skill_damage := 25.0
 
 @export_group("Upgrades")
-## Shards needed for each level: first number = cost of +0 → +1, and so on.
-## Five numbers = the weapon goes up to +5.
-@export var upgrade_costs: Array[int] = [1, 2, 3, 4, 5]
+## Cost of each level: first number = +0 → +1, and so on. Five numbers = up to +5.
+@export var upgrade_costs: Array[int] = [1, 2, 3, 1, 2]
+## From this level on, upgrades cost RARE shards (3 = +3 → +4 and +4 → +5).
+@export var rare_from_level := 3
 ## Extra damage per level (0.1 = +10% per level, so +5 deals 150%).
 @export var damage_per_level := 0.1

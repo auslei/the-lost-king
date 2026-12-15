@@ -22,7 +22,7 @@ var _bob := 0.0
 func enter(_msg := {}) -> void:
 	var e: Enemy = actor
 	_shot_timer = shot_interval
-	e.set_color(Color.WHITE)
+	e.set_color(e.normal_color())
 	e.sprite.play(&"float")
 
 
@@ -38,7 +38,7 @@ func physics_update(delta: float) -> void:
 		_update_shooting(e, delta)
 	else:
 		_shot_timer = shot_interval
-		e.set_color(Color.WHITE)
+		e.set_color(e.normal_color())
 	target.y += sin(_bob * 3.0) * 4.0  # gentle bobbing
 	e.velocity = (target - e.global_position).limit_length(e.chase_speed)
 	e.move_and_slide()
@@ -46,7 +46,7 @@ func physics_update(delta: float) -> void:
 
 func _update_shooting(e: Enemy, delta: float) -> void:
 	_shot_timer -= delta
-	e.set_color(GLOW if _shot_timer <= shot_telegraph else Color.WHITE)
+	e.set_color(GLOW if _shot_timer <= shot_telegraph else e.normal_color())
 	if _shot_timer <= 0.0:
 		_shot_timer = shot_interval
 		var orb: Orb = ORB.instantiate()
