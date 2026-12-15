@@ -11,6 +11,8 @@ signal changed(current: float, maximum: float)
 @export var regen_rate := 45.0
 @export var regen_delay := 0.6
 
+## Blocking slows refilling (set by the Block state). 1 = normal speed.
+var regen_multiplier := 1.0
 var current: float
 var _delay_left := 0.0
 
@@ -39,5 +41,5 @@ func tick(delta: float) -> void:
 		_delay_left -= delta
 		return
 	if current < max_stamina:
-		current = minf(current + regen_rate * delta, max_stamina)
+		current = minf(current + regen_rate * regen_multiplier * delta, max_stamina)
 		changed.emit(current, max_stamina)

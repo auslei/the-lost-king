@@ -28,3 +28,12 @@ func assert_near(actual: float, expected: float, tolerance: float, message: Stri
 func step(frames: int) -> void:
 	for i in frames:
 		await tree.physics_frame
+
+
+## A fake attack: a Hitbox with some damage, placed at `pos` (where the hit comes from).
+func make_hit(parent: Node, damage: float, pos: Vector2) -> Hitbox:
+	var hit := Hitbox.new()
+	hit.damage = damage
+	parent.add_child(hit)
+	hit.global_position = pos
+	return hit

@@ -31,6 +31,9 @@
 [ext_resource type="Script" path="res://scenes/player/states/attack.gd" id="29_8qxvo"]
 [ext_resource type="Script" path="res://scenes/player/states/hurt.gd" id="30_5q8fn"]
 [ext_resource type="Script" path="res://scenes/player/states/dead.gd" id="31_wva7c"]
+[ext_resource type="Script" path="res://scenes/player/states/roll.gd" id="32_4hvnv"]
+[ext_resource type="Script" path="res://scenes/player/states/block.gd" id="33_bbmj2"]
+[ext_resource type="Script" path="res://scenes/player/states/parry.gd" id="34_kxw46"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ttakn"]
 size = Vector2(14, 40)
@@ -56,6 +59,14 @@ animations = [{
 "loop": 0,
 "name": &"attack",
 "speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_pk8ii")
+}],
+"loop": 0,
+"name": &"block",
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -111,6 +122,22 @@ animations = [{
 "loop": 0,
 "name": &"jump",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_ioxgp")
+}],
+"loop": 0,
+"name": &"parry",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_28m0y")
+}],
+"loop": 0,
+"name": &"roll",
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -204,3 +231,12 @@ script = ExtResource("30_5q8fn")
 
 [node name="Dead" type="Node" parent="StateMachine" unique_id=2095668265]
 script = ExtResource("31_wva7c")
+
+[node name="Roll" type="Node" parent="StateMachine" unique_id=408817078]
+script = ExtResource("32_4hvnv")
+
+[node name="Block" type="Node" parent="StateMachine" unique_id=146017568]
+script = ExtResource("33_bbmj2")
+
+[node name="Parry" type="Node" parent="StateMachine" unique_id=1372128436]
+script = ExtResource("34_kxw46")

@@ -4,7 +4,7 @@ extends Area2D
 ## The owner (player, enemy) listens to `hurt` and decides what happens
 ## (lose health, stagger, block, parry... ).
 
-signal hurt(damage: float, from_position: Vector2)
+signal hurt(hitbox: Hitbox)
 
 ## While true, hits are ignored (e.g. during a dodge roll's invincible frames).
 var invincible := false
@@ -15,8 +15,10 @@ func _ready() -> void:
 	monitorable = true
 
 
-func receive_hit(damage: float, from_position: Vector2) -> bool:
+## Called by a Hitbox. The Hitbox carries everything about the hit:
+## .damage, .global_position (where it came from) and .owner (who swung it).
+func receive_hit(hitbox: Hitbox) -> bool:
 	if invincible:
 		return false
-	hurt.emit(damage, from_position)
+	hurt.emit(hitbox)
 	return true

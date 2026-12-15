@@ -117,15 +117,15 @@ func test_player_dies_at_zero_health() -> void:
 	var died := [false]
 	player.died.connect(func(): died[0] = true)
 	player.health.take_damage(95.0)
-	player.hurtbox.receive_hit(10.0, Vector2(-150, 0))
+	player.hurtbox.receive_hit(make_hit(world, 10.0, Vector2(-150, 0)))
 	await step(1)
 	assert_true(player.machine.is_in(&"Dead"), "player should be dead")
 	assert_true(died[0], "died signal should fire")
-	assert_true(not player.hurtbox.receive_hit(10.0, Vector2.ZERO), "the dead can't be hit again")
+	assert_true(not player.hurtbox.receive_hit(make_hit(world, 10.0, Vector2.ZERO)), "the dead can't be hit again")
 
 
 func test_dead_player_ignores_input() -> void:
-	player.hurtbox.receive_hit(1000.0, Vector2(-150, 0))
+	player.hurtbox.receive_hit(make_hit(world, 1000.0, Vector2(-150, 0)))
 	var x := player.position.x
 	Input.action_press("move_right")
 	await step(20)
@@ -134,7 +134,7 @@ func test_dead_player_ignores_input() -> void:
 
 func test_dummy_health_resets_after_a_pause() -> void:
 	await _add_dummy(-170)
-	dummy.hurtbox.receive_hit(50.0, Vector2.ZERO)
+	dummy.hurtbox.receive_hit(make_hit(world, 50.0, Vector2.ZERO))
 	await step(30)
 	assert_true(dummy.health.current < dummy.health.max_health, "still damaged shortly after")
 	await step(int(dummy.reset_after * 60))
@@ -143,9 +143,9 @@ func test_dummy_health_resets_after_a_pause() -> void:
 
 func test_dummy_colour_recovers_after_rapid_hits() -> void:
 	await _add_dummy(-170)
-	dummy.hurtbox.receive_hit(1.0, Vector2.ZERO)
+	dummy.hurtbox.receive_hit(make_hit(world, 1.0, Vector2.ZERO))
 	await step(2)
-	dummy.hurtbox.receive_hit(1.0, Vector2.ZERO)  # second hit mid-flash
+	dummy.hurtbox.receive_hit(make_hit(world, 1.0, Vector2.ZERO))  # second hit mid-flash
 	await step(20)
 	assert_true(dummy.sprite.modulate.is_equal_approx(TrainingDummy.BASE_COLOR), "flash should fade back to normal")
 
@@ -158,7 +158,7 @@ func test_dummy_flash_during_warning_returns_to_normal_after_swing() -> void:
 	dummy.telegraph_time = 0.3
 	world.add_child(dummy)
 	await step(20)  # warning showing
-	dummy.hurtbox.receive_hit(1.0, Vector2.ZERO)
+	dummy.hurtbox.receive_hit(make_hit(world, 1.0, Vector2.ZERO))
 	await step(3)
 	assert_true(not dummy.sprite.modulate.is_equal_approx(TrainingDummy.BASE_COLOR), "still flashing/warning")
 	await step(15)  # swing has happened

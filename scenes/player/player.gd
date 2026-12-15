@@ -44,6 +44,32 @@ signal died
 ## Small forward step on the strike frame of a heavy attack.
 @export var heavy_lunge_speed := 90.0
 
+@export_group("Roll")
+@export var roll_stamina := 20.0
+@export var roll_speed := 210.0
+@export var roll_time := 0.4
+## Invincible between these two moments of the roll (seconds from its start).
+## Rolling too early or too late still gets you hit: timing matters.
+@export var roll_iframes_start := 0.03
+@export var roll_iframes_end := 0.3
+
+@export_group("Block")
+## Fraction of damage that still gets through a block (0.2 = 20%).
+@export var block_damage_taken := 0.2
+## Stamina lost per point of blocked damage. Run out and your guard breaks.
+@export var block_stamina_per_damage := 1.2
+@export var block_walk_speed := 45.0
+## Stamina refills slower while blocking (0.35 = 35% speed).
+@export var block_regen_multiplier := 0.35
+@export var guard_break_time := 1.0
+
+@export_group("Parry")
+@export var parry_stamina := 12.0
+## The parry only works this soon after pressing: a tight window.
+@export var parry_window := 0.15
+## Total length of the parry move; after the window you're exposed.
+@export var parry_time := 0.45
+
 @export_group("Getting hit")
 @export var hurt_time := 0.35
 @export var knockback_speed := 110.0
@@ -140,12 +166,24 @@ func play_anim(anim: StringName, speed := 1.0) -> void:
 
 # ---------- Getting hit ----------
 
-func _on_hurt(damage: float, from_position: Vector2) -> void:
+## True if `pos` is in front of us (or exactly level with us).
+func is_facing(pos: Vector2) -> bool:
+	var side := signf(pos.x - global_position.x)
+	return side == 0.0 or side == facing()
+
+
+## Every hit comes through here. The current state gets the first say:
+## Block and Parry have an on_hit() that can soften or cancel the hit.
+## If the state doesn't handle it, we take full damage and stagger.
+func _on_hurt(hit: Hitbox) -> void:
 	if machine.is_in(&"Dead"):
 		return
-	health.take_damage(damage)
+	var state := machine.current
+	var handled: bool = state.has_method("on_hit") and state.on_hit(hit)
+	if not handled:
+		health.take_damage(hit.damage)
 	if health.is_dead():
 		machine.change_to(&"Dead")
 		died.emit()
-	else:
-		machine.change_to(&"Hurt", {"from": from_position})
+	elif not handled:
+		machine.change_to(&"Hurt", {"from": hit.global_position})

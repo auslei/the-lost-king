@@ -36,5 +36,5 @@ func _on_area_entered(area: Area2D) -> void:
 	if not monitoring or not area is Hurtbox or area in _already_hit:
 		return
 	_already_hit.append(area)
-	if area.receive_hit(damage, global_position):
+	if area.receive_hit(self):
 		landed.emit(area)

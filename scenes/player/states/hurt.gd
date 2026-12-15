@@ -1,12 +1,13 @@
 extends State
-## Staggered after taking a hit: knocked back, can't act for `hurt_time` seconds.
+## Staggered after taking a hit: knocked back, can't act for `hurt_time` seconds
+## (or msg["time"], e.g. the longer stun of a guard break).
 
 var _time_left := 0.0
 
 
 func enter(msg := {}) -> void:
 	var p: Player = actor
-	_time_left = p.hurt_time
+	_time_left = msg.get("time", p.hurt_time)
 	var from: Vector2 = msg.get("from", p.global_position)
 	var away := signf(p.global_position.x - from.x)
 	if away == 0.0:
