@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://scenes/player/states/roll.gd" id="32_4hvnv"]
 [ext_resource type="Script" path="res://scenes/player/states/block.gd" id="33_bbmj2"]
 [ext_resource type="Script" path="res://scenes/player/states/skill.gd" id="34_7obkq"]
+[ext_resource type="Script" path="res://scenes/player/states/scripted.gd" id="35_genst"]
 [ext_resource type="Script" path="res://scripts/weapons/arsenal.gd" id="35_vo27k"]
 [ext_resource type="Script" path="res://scripts/weapons/weapon.gd" id="36_genst"]
 [ext_resource type="Resource" path="res://data/weapons/lance.tres" id="37_niom3"]
@@ -252,6 +253,9 @@ script = ExtResource("33_bbmj2")
 
 [node name="Skill" type="Node" parent="StateMachine" unique_id=1988095874]
 script = ExtResource("34_7obkq")
+
+[node name="Scripted" type="Node" parent="StateMachine" unique_id=2100222659]
+script = ExtResource("35_genst")
 
 [node name="Arsenal" type="Node" parent="." unique_id=2099521646]
 script = ExtResource("35_vo27k")

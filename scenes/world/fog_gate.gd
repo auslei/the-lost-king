@@ -27,6 +27,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	prompt.visible = _player != null and _player.machine.is_in(&"Move")
 	if _player and _player.machine.is_in(&"Move") and Input.is_action_just_pressed("interact"):
 		enter()
 

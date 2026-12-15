@@ -1,0 +1,64 @@
+class_name Npc
+extends Area2D
+## Someone to talk to. Walk up and press E.
+##   First time: plays `conversation` (a Cutscene script with a once_flag).
+##   After that: says the conversation's `repeat` line (text lives in StoryText).
+
+## How far away the knight stands when talking to it.
+@export var talk_distance := 28.0
+## The first conversation: a script that extends Cutscene.
+@export var conversation: Script
+
+@onready var sprite: Node2D = $Sprite
+@onready var prompt: Label = $Prompt
+
+var _player: Player
+
+
+func _ready() -> void:
+	prompt.visible = false
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+
+
+func _physics_process(_delta: float) -> void:
+	if _player == null:
+		return
+	# Look at the player while they're near.
+	sprite.scale.x = -1.0 if _player.global_position.x < global_position.x else 1.0
+	prompt.visible = _player.machine.is_in(&"Move")
+	if _player.machine.is_in(&"Move") and Input.is_action_just_pressed("interact"):
+		talk()
+
+
+func talk() -> void:
+	var level := _find_level()
+	if level == null:
+		return
+	var first: Cutscene = conversation.new() if conversation else null
+	var scene: Cutscene = null
+	if first and not GameState.has_flag(first.once_flag):
+		scene = first
+	elif first and not first.repeat.is_empty():
+		scene = Cutscene.OneLine.new(first.repeat[0], first.repeat[1])
+	if scene:
+		scene.partner = self
+		CutsceneDirector.run(level, scene)
+
+
+func _find_level() -> Level:
+	var n: Node = get_parent()
+	while n and not n is Level:
+		n = n.get_parent()
+	return n
+
+
+func _on_body_entered(body: Node) -> void:
+	if body is Player:
+		_player = body
+
+
+func _on_body_exited(body: Node) -> void:
+	if body == _player:
+		_player = null
+		prompt.visible = false

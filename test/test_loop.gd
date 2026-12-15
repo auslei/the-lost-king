@@ -26,6 +26,7 @@ func _load_arena() -> void:
 	if is_instance_valid(arena):
 		arena.queue_free()
 		await step(1)
+	GameState.set_flag("intro_seen")  # these tests aren't about the intro
 	arena = load(ARENA).instantiate()
 	tree.root.add_child(arena)
 	await step(3)

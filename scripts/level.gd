@@ -7,6 +7,8 @@ extends Node2D
 ##
 ## Needs two children named Player and Hud.
 
+## Plays when the level loads, unless its once_flag is already set (a Cutscene script).
+@export var intro_cutscene: Script
 ## Seconds to wait after dying before the level reloads.
 @export var restart_delay := 2.0
 
@@ -26,6 +28,14 @@ func _ready() -> void:
 	var pile := GameState.dropped
 	if not pile.is_empty() and pile.scene == scene_file_path:
 		AshPile.spawn(self, Vector2(pile.x, pile.y))
+	if intro_cutscene:
+		var intro: Cutscene = intro_cutscene.new()
+		if GameState.has_flag(intro.once_flag):
+			pass
+		elif GameState.resting or GameState.shrine_id != "":
+			GameState.set_flag(intro.once_flag)  # a save from before the intro existed: already past the start
+		else:
+			CutsceneDirector.run(self, intro)
 	if GameState.resting:
 		GameState.resting = false
 		player.focus.gain(player.focus.max_focus)  # resting refills Focus

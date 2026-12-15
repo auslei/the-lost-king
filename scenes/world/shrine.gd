@@ -22,6 +22,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	prompt.visible = _player != null and _can_rest()  # hidden mid-swing, in cutscenes...
 	if _player and _can_rest() and Input.is_action_just_pressed("interact"):
 		rest()
 

@@ -1,6 +1,7 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scenes/levels/arena.gd" id="1_cp0g4"]
+[ext_resource type="Script" path="res://scenes/cutscenes/intro_wake.gd" id="2_278yd"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/background.png" id="2_fb61o"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/mountains.png" id="3_wh3gv"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/graveyard.png" id="4_6gdmk"]
@@ -13,6 +14,10 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/ghost.tscn" id="9_mnbca"]
 [ext_resource type="PackedScene" path="res://scenes/bosses/hellcat.tscn" id="10_mnbca"]
 [ext_resource type="PackedScene" path="res://scenes/world/fog_gate.tscn" id="11_7bwc2"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/npc.tscn" id="13_3qy7k"]
+[ext_resource type="Script" path="res://scenes/cutscenes/wanderer_first_talk.gd" id="14_qrxf6"]
+[ext_resource type="PackedScene" path="res://scenes/world/trigger_zone.tscn" id="17_aqfbc"]
+[ext_resource type="Script" path="res://scenes/cutscenes/fog_warning.gd" id="18_ylwb8"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7bwc2"]
 size = Vector2(32, 2000)
@@ -22,6 +27,7 @@ size = Vector2(32, 2000)
 
 [node name="Arena" type="Node2D" unique_id=128597898]
 script = ExtResource("1_cp0g4")
+intro_cutscene = ExtResource("2_278yd")
 
 [node name="Background" type="Node2D" parent="." unique_id=758134988]
 
@@ -101,7 +107,15 @@ position = Vector2(920, 0)
 position = Vector2(656, 0)
 boss = NodePath("../Hellcat")
 
+[node name="OldWanderer" parent="." unique_id=1257539104 instance=ExtResource("13_3qy7k")]
+position = Vector2(-600, 0)
+conversation = ExtResource("14_qrxf6")
+
 [node name="Player" parent="." unique_id=1729481754 instance=ExtResource("6_bmaqy")]
 position = Vector2(-560, 0)
 
 [node name="Hud" parent="." unique_id=555048256 instance=ExtResource("9_bmaqy")]
+
+[node name="FogWarning" parent="." unique_id=623446698 instance=ExtResource("17_aqfbc")]
+position = Vector2(580, 0)
+cutscene = ExtResource("18_ylwb8")

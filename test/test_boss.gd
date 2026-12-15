@@ -172,6 +172,7 @@ func test_beaten_boss_stays_dead_and_weapon_stays() -> void:
 func _arena() -> Level:
 	world.queue_free()
 	await step(1)
+	GameState.set_flag("intro_seen")  # skip the intro cutscene
 	var arena: Level = load("res://scenes/levels/arena.tscn").instantiate()
 	world = Node2D.new()  # after_each frees this
 	world.add_child(arena)

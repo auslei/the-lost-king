@@ -110,7 +110,8 @@ Test focus per milestone: stamina spend/regen, damage after block, parry window 
 - [x] M5 — Weapon Resources (lance, greatsword, twin daggers), Arsenal (switch Q, upgrades +0…+5 with shards, debug U in Arena), Focus bar (hits +8, parry +35, no regen), skills Charge/Slam/Flurry (O or F). Review fixes applied. Kept on purpose: Focus is paid when the skill starts, so getting hit in the slam wind-up loses it. 94 tests green
 - [x] M6 — GameState autoload + save file; character levels (Ashes, 1 point: Str/End/Int/Luck, `data/balance.tres`); weapon upgrades with shards to +3 then rare shards; enemy Ashes + elites (gold, ×2) dropping shards by chance; death drops Ashes as a glowing pile (dead body can't pick it up); Shrine scene (E to rest → save, reload, menu: level up / upgrade / leave; pad + keys); shared `Level` base. Arena: shrine + elite skeleton; debug U = +100 ashes, +1 shard, +1 rare. Review fixes applied. Test runner now fails tests on script errors. 135 tests green
 - [x] M7 — Boss room behind a fog gate (Arena extended to x 1088). Hellcat "Ashmaw, the Grave Cat" (`Boss` base: phases, tempo, wake, rewards; states Asleep/Stalk/Pounce/Swipe/Charge/Roar + reused Stagger/Dead). Phase 2 at 50 %: roar, 35 % faster, Charge leaves unblockable fire. Boss bar. Drops Hellfang Scythe (data only, slam skill), 2 rare shards, 400 Ashes; stays dead (GameState.defeated_bosses, found_weapons; weapon in hand now saved by path). Review fixes applied. 154 tests green
-- [ ] M8
+- [x] M8 — Story flags; Cutscene + CutsceneDirector (Scripted player state, steps say/wait/walk/pose/face/fade_in, enemies freeze, 0.4 s grace after); DialogueBox (typewriter, top of screen); Npc (steps beside you, first talk + repeat line); TriggerZone (waits until you're free); all text in `scenes/cutscenes/story_text.gd`. Arena: intro wake-up at the shrine, Old Wanderer (ghostly shader) at x −600, fog warning. Old saves skip the intro. Review fixes applied. 169 tests green
+- Next: M9 levels — a new plan
 
 ### M6 — Loop (done)
 
@@ -163,3 +164,23 @@ Level cost in Ashes: 100 at level 1, ×1.2 each level (rounded).
 **Assumptions:** the boss can be parried (shorter stun, 0.8 s). Resting doesn't revive a beaten boss. Dying in the fight resets the boss (level reload).
 
 **Tests:** sleeps until woken; gate passes one way and blocks; phase 2 at half health (faster, charge unlocked; charge never in phase 1); pounce lands near you; fire hurts then expires; defeat → recorded, weapon + rare shards + Ashes, saved; after reload boss and gate are gone and the weapon is in the Arsenal; boss bar shows/hides.
+
+### M8 — Story placeholders (done)
+
+**Human's story (2026-12-15):** the hero wakes at the shrine with no memory and talks to himself. The first NPC (an old wanderer) answers cryptically: this is the End World, the King is lost, find the King to bring back the light. NPC look: robed (clothed) skeleton tinted pale blue-grey. Dialogue: the draft agreed in chat, all lines in `scenes/cutscenes/story_text.gd`.
+
+**Design**
+| Piece | What |
+|---|---|
+| `GameState.flags` | Saved story facts (`intro_seen`, `met_wanderer`, `fog_warning`) |
+| `Cutscene` (RefCounted) | One script per scene with `once_flag` and an async `play(director)` made of steps |
+| `CutsceneDirector` | Runs one cutscene: locks the player (new `Scripted` player state: invincible, no input, walks/poses on command), steps `say`, `wait`, `walk`, `pose`, `face`, `fade_in`; sets the flag and saves; unlocks once E/accept is released |
+| `DialogueBox` | Bottom box: speaker + typewriter text; E / Enter / pad A finishes the line, then advances |
+| `Npc` | Zone + sprite + "E  Talk". First talk = its conversation cutscene; later = its repeat line |
+| `TriggerZone` | Plays a cutscene once when the player walks in |
+| Level | Plays `intro_cutscene` on load if its flag isn't set |
+| Arena | Intro (wake at shrine, which becomes the respawn point); Old Wanderer at x −470; fog trigger near the gate |
+
+Rejected: cutscenes as Inspector-edited step lists (more machinery than a few lines of script; can come later if the Human wants to author them in the editor).
+
+**Tests:** flags save/load; box typewriter + advance; director locks/unlocks player, sets flag, saves; intro plays once on a new game and not again; NPC first talk vs repeat; trigger fires once; the E that ends a conversation doesn't restart it.

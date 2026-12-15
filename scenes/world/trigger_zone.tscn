@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/trigger_zone.gd" id="1_1420r"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7o30v"]
+size = Vector2(32, 80)
+
+[node name="TriggerZone" type="Area2D" unique_id=623446698]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_1420r")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=739921412]
+position = Vector2(0, -40)
+shape = SubResource("RectangleShape2D_7o30v")

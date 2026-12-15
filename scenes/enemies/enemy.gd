@@ -93,6 +93,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if CutsceneDirector.is_playing(get_tree()):
+		return  # everyone holds still while a scene plays
 	machine.physics_update(delta)
 
 

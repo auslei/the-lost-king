@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/npcs/npc.gd" id="1_m5fb5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton-clothed/skeleton-clothed-1.png" id="2_5ejjj"]
+[ext_resource type="Shader" path="res://scenes/npcs/ghostly.gdshader" id="2_p1a37"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uit3j"]
+shader = ExtResource("2_p1a37")
+shader_parameter/tint = null
+shader_parameter/brightness = null
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p1a37"]
+size = Vector2(48, 52)
+
+[node name="Npc" type="Area2D" unique_id=1257539104]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_m5fb5")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=704910744]
+material = SubResource("ShaderMaterial_uit3j")
+texture = ExtResource("2_5ejjj")
+centered = false
+offset = Vector2(-22, -52)
+flip_h = true
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=202009759]
+position = Vector2(0, -26)
+shape = SubResource("RectangleShape2D_p1a37")
+
+[node name="Prompt" type="Label" parent="." unique_id=233639462]
+offset_left = -14.0
+offset_top = -66.0
+offset_right = -14.0
+offset_bottom = -66.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "E  Talk"

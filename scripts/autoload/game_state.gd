@@ -34,6 +34,8 @@ var dropped := {}
 var defeated_bosses: Array[String] = []
 ## Weapons found in the world (file paths), on top of the ones you start with.
 var found_weapons: Array[String] = []
+## Story facts that are true or not yet ("intro_seen", "met_wanderer"...).
+var flags := {}
 ## Set when resting: after the reload the level opens the shrine menu.
 ## Not saved: it only lives for one reload.
 var resting := false
@@ -59,6 +61,7 @@ func reset() -> void:
 	dropped = {}
 	defeated_bosses = []
 	found_weapons = []
+	flags = {}
 	resting = false
 	changed.emit()
 
@@ -102,6 +105,16 @@ func recover_ashes() -> void:
 	changed.emit()
 
 
+# ---------- Story flags ----------
+
+func has_flag(flag: String) -> bool:
+	return flags.get(flag, false)
+
+
+func set_flag(flag: String) -> void:
+	flags[flag] = true
+
+
 # ---------- What attributes give ----------
 
 func attack_multiplier() -> float:
@@ -135,6 +148,7 @@ func save() -> void:
 		"weapon_levels": weapon_levels, "held_weapon": held_weapon,
 		"shrine_id": shrine_id, "dropped": dropped,
 		"defeated_bosses": defeated_bosses, "found_weapons": found_weapons,
+		"flags": flags,
 	}
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
@@ -175,6 +189,12 @@ func load_game() -> bool:
 		dropped = {"amount": int(pile.amount), "scene": pile.scene, "x": pile.x, "y": pile.y}
 	defeated_bosses = _strings(data.get("defeated_bosses"))
 	found_weapons = _strings(data.get("found_weapons"))
+	flags = {}
+	var saved_flags = data.get("flags")
+	if saved_flags is Dictionary:
+		for f in saved_flags:
+			if saved_flags[f] is bool and saved_flags[f]:
+				flags[str(f)] = true
 	changed.emit()
 	return true
 
