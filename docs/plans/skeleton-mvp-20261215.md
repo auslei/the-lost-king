@@ -82,4 +82,5 @@ Test focus per milestone: stamina spend/regen, damage after block, parry window 
 
 - [x] M0 — git, folders, input map, display settings, art spec, Gothicvania Cemetery pack imported (public domain)
 - [x] M1 — Player (run, jump, short hop, coyote time, jump buffer), Arena (tiles, 3 platforms, parallax), camera. 11 tests green
-- [ ] M2 … M8
+- [x] M2 — Health/Stamina/Hitbox/Hurtbox components, node-based StateMachine (Move/Attack/Hurt/Dead), light+heavy lance attacks with attack queueing, training dummies (passive + telegraphed attacker), HUD bars, restart on death. Named collision layers. 31 tests green
+- [ ] M3 … M8

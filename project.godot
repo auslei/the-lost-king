@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="The Lost King"
-config/features=PackedStringArray("4.7", "Forward Plus")
 run/main_scene="res://scenes/levels/arena.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
 [display]
@@ -117,9 +117,17 @@ pause={
 ]
 }
 
+[layer_names]
+
+2d_physics/layer_1="world"
+2d_physics/layer_2="player"
+2d_physics/layer_3="enemies"
+2d_physics/layer_4="player_hurtbox"
+2d_physics/layer_5="enemy_hurtbox"
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
-2d/snap/snap_2d_transforms_to_pixel=true
-environment/defaults/default_clear_color=Color(0, 0, 0.133, 1)
 rendering_device/driver.windows="d3d12"
+environment/defaults/default_clear_color=Color(0, 0, 0.133, 1)
+2d/snap/snap_2d_transforms_to_pixel=true

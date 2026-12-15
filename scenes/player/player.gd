@@ -1,9 +1,15 @@
 class_name Player
 extends CharacterBody2D
-## The knight. M1: run and jump. Combat states arrive in M2.
+## The knight.
+##
+## This script is a toolbox: movement helpers (gravity, jump, run) and what
+## happens when we get hit. WHICH tools run each frame is decided by the
+## current State in $StateMachine (Move, Attack, Hurt, Dead).
 ##
 ## Every @export number shows up in the Inspector, so you can tune the feel
 ## without touching code. Distances are in pixels, times in seconds.
+
+signal died
 
 @export_group("Run")
 @export var run_speed := 130.0
@@ -27,12 +33,51 @@ extends CharacterBody2D
 @export var jump_buffer_time := 0.12
 @export var max_fall_speed := 420.0
 
-## Body holds everything that flips when we turn around (sprite, later the sword hitbox).
+@export_group("Attacks")
+## These move into weapon data files in M5; for now the knight has one lance.
+@export var light_damage := 12.0
+@export var light_stamina := 18.0
+@export var heavy_damage := 30.0
+@export var heavy_stamina := 32.0
+## Heavy attack plays the same frames slower (0.6 = 60% speed): longer wind-up, more damage.
+@export var heavy_anim_speed := 0.6
+## Small forward step on the strike frame of a heavy attack.
+@export var heavy_lunge_speed := 90.0
+
+@export_group("Getting hit")
+@export var hurt_time := 0.35
+@export var knockback_speed := 110.0
+
+## Body holds everything that flips when we turn around (sprite, sword hitbox).
 @onready var body: Node2D = $Body
 @onready var sprite: AnimatedSprite2D = $Body/Sprite
+@onready var hitbox: Hitbox = $Body/Hitbox
+@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var health: Health = $Health
+@onready var stamina: Stamina = $Stamina
+@onready var machine: StateMachine = $StateMachine
 
 var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
+
+
+func _ready() -> void:
+	hurtbox.hurt.connect(_on_hurt)
+
+
+## Godot calls this 60 times a second. The current state does the work.
+func _physics_process(delta: float) -> void:
+	machine.physics_update(delta)
+
+
+# ---------- Movement toolbox (used by states) ----------
+
+func facing() -> float:
+	return body.scale.x  # 1 = right, -1 = left
+
+
+func input_direction() -> float:
+	return Input.get_axis("move_left", "move_right")  # -1, 0 or +1 (in between on a stick)
 
 
 ## Physics: start speed and gravity worked out from height and time,
@@ -45,18 +90,7 @@ func rise_gravity() -> float:
 	return 2.0 * jump_height / (jump_time_to_peak * jump_time_to_peak)
 
 
-## Godot calls this 60 times a second, in step with the physics engine.
-func _physics_process(delta: float) -> void:
-	var direction := Input.get_axis("move_left", "move_right")  # -1, 0 or +1 (or in between on a stick)
-	_apply_gravity(delta)
-	_handle_jump(delta)
-	_handle_run(direction, delta)
-	move_and_slide()  # Godot moves us by `velocity` and stops us at walls and floors.
-	_update_facing(direction)
-	_update_animation()
-
-
-func _apply_gravity(delta: float) -> void:
+func apply_gravity(delta: float) -> void:
 	if is_on_floor():
 		return
 	var g := rise_gravity()
@@ -65,7 +99,7 @@ func _apply_gravity(delta: float) -> void:
 	velocity.y = minf(velocity.y + g * delta, max_fall_speed)
 
 
-func _handle_jump(delta: float) -> void:
+func handle_jump(delta: float) -> void:
 	# Coyote timer: refilled while standing, counts down once we leave the ground.
 	_coyote_timer = coyote_time if is_on_floor() else _coyote_timer - delta
 	# Jump buffer: remembers a recent press for a short moment.
@@ -81,23 +115,37 @@ func _handle_jump(delta: float) -> void:
 		velocity.y *= jump_cut_multiplier
 
 
-func _handle_run(direction: float, delta: float) -> void:
+func handle_run(direction: float, delta: float) -> void:
 	if direction != 0.0:
 		velocity.x = move_toward(velocity.x, direction * run_speed, acceleration * delta)
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+		apply_friction(delta)
 
 
-func _update_facing(direction: float) -> void:
+func apply_friction(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+
+
+func update_facing(direction: float) -> void:
 	if direction != 0.0:
-		body.scale.x = signf(direction)  # 1 = facing right, -1 = mirrored to face left
+		body.scale.x = signf(direction)
 
 
-func _update_animation() -> void:
-	var anim := "idle"
-	if not is_on_floor():
-		anim = "jump" if velocity.y < 0.0 else "fall"
-	elif absf(velocity.x) > 10.0:
-		anim = "run"
-	if sprite.animation != anim:
-		sprite.play(anim)
+## Plays an animation from the start, even if it is already playing.
+func play_anim(anim: StringName, speed := 1.0) -> void:
+	sprite.speed_scale = speed
+	sprite.stop()
+	sprite.play(anim)
+
+
+# ---------- Getting hit ----------
+
+func _on_hurt(damage: float, from_position: Vector2) -> void:
+	if machine.is_in(&"Dead"):
+		return
+	health.take_damage(damage)
+	if health.is_dead():
+		machine.change_to(&"Dead")
+		died.emit()
+	else:
+		machine.change_to(&"Hurt", {"from": from_position})
