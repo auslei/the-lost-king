@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/enemy.gd" id="1_y2p6q"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-1.png" id="2_1m57m"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-2.png" id="3_05mu1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-3.png" id="4_agce3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-4.png" id="5_fd7dn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-5.png" id="6_dfr5h"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/ghost/ghost-1.png" id="7_n368u"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/ghost/ghost-2.png" id="8_hp215"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/ghost/ghost-3.png" id="9_pyqwo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/ghost/ghost-4.png" id="10_rkfee"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="11_ign71"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="12_u4lgk"]
+[ext_resource type="Script" path="res://scripts/state_machine/state_machine.gd" id="13_idicg"]
+[ext_resource type="Script" path="res://scenes/enemies/states/hover_shoot.gd" id="14_tj120"]
+[ext_resource type="Script" path="res://scenes/enemies/states/stagger.gd" id="15_ynac8"]
+[ext_resource type="Script" path="res://scenes/enemies/states/dead.gd" id="16_y10dd"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_wja5c"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_1m57m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_05mu1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_agce3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_fd7dn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_dfr5h")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_n368u")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_hp215")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_pyqwo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_rkfee")
+}],
+"loop": 1,
+"name": &"float",
+"speed": 8.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_g2kh5"]
+radius = 8.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_28jdp"]
+size = Vector2(20, 40)
+
+[node name="Ghost" type="CharacterBody2D" unique_id=439424811]
+collision_layer = 4
+script = ExtResource("1_y2p6q")
+engage_state = &"Hover"
+detect_range = 170.0
+lose_range = 300.0
+detect_height = 120.0
+chase_speed = 60.0
+flying = true
+
+[node name="Body" type="Node2D" parent="." unique_id=978566146]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Body" unique_id=613548820]
+sprite_frames = SubResource("SpriteFrames_wja5c")
+animation = &"float"
+autoplay = "float"
+offset = Vector2(0, -4)
+
+[node name="Health" type="Node" parent="." unique_id=1456560627]
+script = ExtResource("11_ign71")
+max_health = 40.0
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=690677996]
+shape = SubResource("CircleShape2D_g2kh5")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1547728008]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("12_u4lgk")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox" unique_id=185185360]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_28jdp")
+
+[node name="StateMachine" type="Node" parent="." unique_id=1349731306 node_paths=PackedStringArray("initial_state")]
+script = ExtResource("13_idicg")
+initial_state = NodePath("Hover")
+
+[node name="Hover" type="Node" parent="StateMachine" unique_id=1441707926]
+script = ExtResource("14_tj120")
+
+[node name="Stagger" type="Node" parent="StateMachine" unique_id=1088084910]
+script = ExtResource("15_ynac8")
+
+[node name="Dead" type="Node" parent="StateMachine" unique_id=624127596]
+script = ExtResource("16_y10dd")

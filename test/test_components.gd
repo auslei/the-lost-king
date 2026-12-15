@@ -90,3 +90,54 @@ func test_regen_stops_at_max() -> void:
 	for i in 100:
 		stamina.tick(0.1)
 	assert_near(stamina.current, 100.0, 0.001, "stamina caps at max")
+
+
+
+# ---- Hitbox ----
+
+func _hitbox_world() -> Array:
+	var w := Node2D.new()
+	var hit := Hitbox.new()
+	var hs := CollisionShape2D.new()
+	var r1 := RectangleShape2D.new()
+	r1.size = Vector2(20, 20)
+	hs.shape = r1
+	hit.add_child(hs)
+	hit.collision_mask = 16
+	var hurt := Hurtbox.new()
+	var us := CollisionShape2D.new()
+	var r2 := RectangleShape2D.new()
+	r2.size = Vector2(20, 20)
+	us.shape = r2
+	hurt.add_child(us)
+	hurt.collision_layer = 16
+	w.add_child(hit)
+	w.add_child(hurt)
+	tree.root.add_child(w)
+	var count := [0]
+	hurt.hurt.connect(func(_h): count[0] += 1)
+	return [w, hit, hurt, count]
+
+
+func test_hitbox_hits_overlapping_target_once_per_activation() -> void:
+	var t := _hitbox_world()
+	await step(3)
+	t[1].activate(5.0)
+	assert_true(t[1].is_active(), "on immediately")
+	await step(5)
+	assert_true(t[3][0] == 1, "one hit per activation (got %d)" % t[3][0])
+	t[1].activate(5.0)  # re-activate while already on and still overlapping
+	await step(3)
+	assert_true(t[3][0] == 2, "a new activation hits again (got %d)" % t[3][0])
+	t[0].queue_free()
+
+
+func test_inactive_hitbox_does_not_hit() -> void:
+	var t := _hitbox_world()
+	await step(5)
+	assert_true(t[3][0] == 0, "switched off: no hits")
+	t[1].activate(5.0)
+	t[1].deactivate()
+	await step(3)
+	assert_true(t[3][0] == 0, "switched off again before the next frame: no hits")
+	t[0].queue_free()

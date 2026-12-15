@@ -1,0 +1,168 @@
+class_name Enemy
+extends CharacterBody2D
+## Shared base for every mob. Like the Player, it's a toolbox; the current
+## State in $StateMachine decides what to do each frame.
+##
+## What every enemy gets from here:
+##   - health, hit flash, damage numbers, small knockback
+##   - stunned by a parry (state "Stagger") → next hit is a critical
+##   - death puff and removal (state "Dead"), `died` signal (M6 uses it for currency)
+##   - helpers: find the player, face them, distance checks, gravity
+##
+## A new mob = new scene using this script + its own behaviour states.
+
+signal died
+
+## The state it returns to after a stun or a riposte ("Chase" for walkers, "Hover" for ghosts).
+@export var engage_state: StringName = &"Chase"
+## Start buried; rise out of the ground when the player comes near (needs a "Dormant" state).
+@export var starts_dormant := false
+
+@export_group("Senses")
+## Notices the player within this many pixels (and roughly the same height).
+@export var detect_range := 140.0
+## Gives up the chase beyond this distance.
+@export var lose_range := 260.0
+## Max height difference to notice the player.
+@export var detect_height := 64.0
+
+@export_group("Movement")
+@export var patrol_speed := 30.0
+@export var chase_speed := 70.0
+## Walks back and forth this far either side of where it was placed.
+@export var patrol_distance := 60.0
+## Ghosts and other floaters ignore gravity.
+@export var flying := false
+
+@export_group("Melee attack")
+## Starts a swing when the player is this close.
+@export var attack_range := 34.0
+@export var attack_damage := 18.0
+## The red wind-up before the swing — your cue to roll, block or parry.
+@export var telegraph_time := 0.55
+@export var strike_time := 0.18
+## Forward lunge during the strike.
+@export var lunge_speed := 120.0
+## Vulnerable pause after the swing — your cue to punish.
+@export var recover_time := 0.6
+
+@export_group("Getting hit")
+@export var stagger_time := 1.5
+@export var critical_multiplier := 3.0
+@export var knockback_speed := 40.0
+
+const GRAVITY := 900.0
+const FLASH_COLOR := Color(3, 3, 3)
+
+@onready var body: Node2D = $Body
+@onready var sprite: AnimatedSprite2D = $Body/Sprite
+@onready var hitbox: Hitbox = get_node_or_null("Body/Hitbox")  # ghosts have none (they shoot)
+@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var health: Health = $Health
+@onready var machine: StateMachine = $StateMachine
+
+## Where it was placed; patrols around this point.
+var home_x: float
+## The colour the sprite returns to after a hit flash. States change it (red wind-up, purple stun).
+var base_color := Color.WHITE
+var _flash_tween: Tween
+
+
+func _ready() -> void:
+	home_x = global_position.x
+	hurtbox.hurt.connect(_on_hurt)
+	if starts_dormant:
+		machine.initial_state = machine.get_node("Dormant")
+
+
+func _physics_process(delta: float) -> void:
+	machine.physics_update(delta)
+
+
+# ---------- Toolbox for states ----------
+
+func player() -> Node2D:
+	return get_tree().get_first_node_in_group("player")
+
+
+func player_alive() -> bool:
+	var p := player()
+	return p != null and not p.health.is_dead()
+
+
+func distance_to_player() -> float:
+	var p := player()
+	return INF if p == null else absf(p.global_position.x - global_position.x)
+
+
+func can_see_player() -> bool:
+	var p := player()
+	return player_alive() \
+		and distance_to_player() <= detect_range \
+		and absf(p.global_position.y - global_position.y) <= detect_height
+
+
+func face(direction: float) -> void:
+	if direction != 0.0:
+		body.scale.x = signf(direction)
+
+
+func facing() -> float:
+	return body.scale.x
+
+
+func face_player() -> void:
+	var p := player()
+	if p:
+		face(p.global_position.x - global_position.x)
+
+
+func apply_gravity(delta: float) -> void:
+	if not flying and not is_on_floor():
+		velocity.y = minf(velocity.y + GRAVITY * delta, 400.0)
+
+
+func set_color(color: Color) -> void:
+	base_color = color
+	if not (_flash_tween and _flash_tween.is_running()):
+		sprite.modulate = color
+
+
+# ---------- Being hit / parried ----------
+
+## Called when the player's parry (perfect block) catches our attack.
+func on_parried() -> void:
+	if not machine.is_in(&"Dead"):
+		machine.change_to(&"Stagger")
+
+
+func _on_hurt(hit: Hitbox) -> void:
+	if machine.is_in(&"Dead"):
+		return
+	var damage := hit.damage
+	var critical := machine.is_in(&"Stagger")
+	if critical:
+		damage *= critical_multiplier
+	var dealt := health.take_damage(damage)
+	_flash()
+	if critical:
+		PopupText.spawn(self, "CRITICAL %d" % roundi(dealt), Color(1, 0.5, 0.2), Vector2(-24, -60))
+	else:
+		PopupText.spawn(self, str(roundi(dealt)))
+	if health.is_dead():
+		machine.change_to(&"Dead")
+		died.emit()
+		return
+	velocity.x = signf(global_position.x - hit.global_position.x) * knockback_speed
+	if critical:
+		machine.change_to(engage_state)  # the riposte ends the stun
+	elif machine.is_in(&"Patrol"):
+		machine.change_to(engage_state)  # hit from afar: now it's angry
+
+
+func _flash() -> void:
+	if _flash_tween:
+		_flash_tween.kill()
+	sprite.modulate = FLASH_COLOR
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(sprite, "modulate", base_color, 0.12)

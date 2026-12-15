@@ -89,6 +89,7 @@ var _jump_buffer_timer := 0.0
 
 
 func _ready() -> void:
+	add_to_group("player")  # enemies find us with get_first_node_in_group("player")
 	hurtbox.hurt.connect(_on_hurt)
 
 

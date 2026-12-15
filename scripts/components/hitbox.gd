@@ -5,36 +5,45 @@ extends Area2D
 ##
 ## Collision layers decide who can be hit: the player's hitbox only "sees"
 ## enemy hurtboxes and vice versa (set in the scene's Collision settings).
+##
+## How it works: the area always keeps track of what overlaps it. While switched
+## on, every physics frame it hits anything overlapping that it hasn't hit yet.
+## On/off is a plain flag, so it takes effect immediately.
 
 signal landed(hurtbox: Hurtbox)
 
 var damage := 0.0
+var _active := false
 var _already_hit: Array[Hurtbox] = []
 
 
 func _ready() -> void:
-	monitorable = false
-	area_entered.connect(_on_area_entered)
-	deactivate()
+	# Note: don't set monitorable = false here. Godot then stops reporting static
+	# bodies (walls, floors) to this area. Nothing scans for hitboxes anyway: they sit on layer 0.
+	monitoring = true
 
 
 func activate(amount: float) -> void:
 	damage = amount
 	_already_hit.clear()
-	monitoring = true  # targets already inside also count: Godot reports them as "entered" next physics step
+	_active = true
 
 
 func deactivate() -> void:
-	set_deferred("monitoring", false)
+	_active = false
 
 
 func is_active() -> bool:
-	return monitoring
+	return _active
 
 
-func _on_area_entered(area: Area2D) -> void:
-	if not monitoring or not area is Hurtbox or area in _already_hit:
+func _physics_process(_delta: float) -> void:
+	if not _active:
 		return
-	_already_hit.append(area)
-	if area.receive_hit(self):
-		landed.emit(area)
+	for area in get_overlapping_areas():
+		if not _active:
+			return  # a hit can switch us off (e.g. parried)
+		if area is Hurtbox and not area in _already_hit:
+			_already_hit.append(area)
+			if area.receive_hit(self):
+				landed.emit(area)

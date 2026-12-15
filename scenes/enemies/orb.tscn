@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/orb.gd" id="1_n73ro"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="2_oapvf"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jg5sa"]
+radius = 4.0
+
+[node name="Orb" type="Node2D" unique_id=1143231343]
+script = ExtResource("1_n73ro")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1562937581]
+collision_layer = 0
+collision_mask = 9
+script = ExtResource("2_oapvf")
+
+[node name="Shape" type="CollisionShape2D" parent="Hitbox" unique_id=1838852943]
+shape = SubResource("CircleShape2D_jg5sa")
