@@ -7,6 +7,8 @@ extends Area2D
 
 ## A script that extends Cutscene.
 @export var cutscene: Script
+## Optional: a boss id (e.g. "hellcat"). The zone stays quiet until that boss is beaten.
+@export var after_boss := ""
 
 var _player: Player
 
@@ -20,6 +22,8 @@ func _physics_process(_delta: float) -> void:
 	if _player == null or cutscene == null or not _player.machine.is_in(&"Move"):
 		return
 	if CutsceneDirector.is_playing(get_tree()):
+		return
+	if after_boss != "" and not after_boss in GameState.defeated_bosses:
 		return
 	var scene: Cutscene = cutscene.new()
 	if scene.once_flag != "" and GameState.has_flag(scene.once_flag):

@@ -50,5 +50,6 @@ func physics_update(delta: float) -> void:
 				return
 	if _phase != Phase.STRIKE:
 		e.velocity.x = move_toward(e.velocity.x, 0.0, 800.0 * delta)
+	e.keep_off_ledges()  # the lunge mustn't carry it off a ledge
 	e.apply_gravity(delta)
 	e.move_and_slide()

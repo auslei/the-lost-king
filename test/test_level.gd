@@ -15,10 +15,13 @@ func after_each() -> void:
 	await step(1)
 
 
-## Builds the Arena. `hole` lists tile columns to erase first (to make a pit).
-func _load(hole: Array = []) -> void:
+## Builds the Arena. `hole` lists tile columns to erase first (to make a pit);
+## `remove` lists node names to take out first.
+func _load(hole: Array = [], remove: Array = []) -> void:
 	GameState.set_flag("intro_seen")
 	level = load(ARENA).instantiate()
+	for n in remove:
+		level.get_node(n).free()
 	var ground: TileMapLayer = level.get_node("Ground")
 	for x in hole:
 		for y in range(-8, 3):
@@ -67,3 +70,13 @@ func test_falling_into_a_pit_kills_and_leaves_ashes_on_safe_ground() -> void:
 	var x: float = GameState.dropped.get("x", 999.0)
 	assert_true(x > -95.0 and x < -36.0, "pile left at the pit's edge (x=%.1f)" % x)
 	assert_true(GameState.dropped.get("y", 999.0) <= 0.5, "pile is on the floor, not in the pit")
+
+
+func test_skeleton_chasing_you_stops_at_a_pit_edge() -> void:
+	await _load(range(10, 14), ["EliteSkeleton", "Ghost", "BuriedSkeleton"])  # pit from x 160 to 224
+	var skel: Enemy = level.get_node("Skeleton")  # starts at x 120
+	level.player.global_position = Vector2(250, -4)  # across the pit, in sight
+	await step(240)
+	assert_true(skel.machine.is_in(&"Chase"), "it saw you and chased")
+	assert_true(skel.global_position.x < 160.0, "stopped before the pit (x=%.1f)" % skel.global_position.x)
+	assert_true(skel.global_position.y < 1.0, "still on the floor (y=%.1f)" % skel.global_position.y)

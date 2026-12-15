@@ -18,5 +18,6 @@ func physics_update(delta: float) -> void:
 		machine.change_to(&"Attack")
 		return
 	e.velocity.x = move_toward(e.velocity.x, e.facing() * e.chase_speed, 600.0 * delta)
+	e.keep_off_ledges()  # wait at the edge rather than fall in
 	e.apply_gravity(delta)
 	e.move_and_slide()

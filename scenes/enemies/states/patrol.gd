@@ -22,7 +22,8 @@ func physics_update(delta: float) -> void:
 		_direction = 1.0
 	e.face(_direction)
 	e.velocity.x = _direction * e.patrol_speed
+	var at_ledge := e.keep_off_ledges()
 	e.apply_gravity(delta)
 	e.move_and_slide()
-	if e.is_on_wall():
+	if at_ledge or e.is_on_wall():
 		_direction = -_direction

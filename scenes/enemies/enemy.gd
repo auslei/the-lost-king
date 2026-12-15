@@ -34,6 +34,9 @@ signal died
 @export var patrol_distance := 60.0
 ## Ghosts and other floaters ignore gravity.
 @export var flying := false
+## How far ahead of its feet (pixels) a walker looks for floor, so it stops at
+## ledges instead of walking into a pit.
+@export var ledge_look_ahead := 12.0
 
 @export_group("Melee attack")
 ## Starts a swing when the player is this close.
@@ -134,6 +137,19 @@ func face_player() -> void:
 	var p := player()
 	if p:
 		face(p.global_position.x - global_position.x)
+
+
+## Call before move_and_slide(): if we're about to walk off a ledge, stop.
+## Returns true if it stopped us (Patrol uses that to turn around).
+func keep_off_ledges() -> bool:
+	if flying or not is_on_floor() or velocity.x == 0.0:
+		return false
+	var from := global_position + Vector2(signf(velocity.x) * ledge_look_ahead, -4.0)
+	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 24), 1)  # 1 = world layer
+	if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+		velocity.x = 0.0
+		return true
+	return false
 
 
 func apply_gravity(delta: float) -> void:

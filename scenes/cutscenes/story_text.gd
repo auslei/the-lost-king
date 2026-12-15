@@ -34,6 +34,14 @@ const FOG_WARNING := [
 ]
 
 
+## The far end of the Cemetery, after Ashmaw falls (stand-in for the next area).
+const ROAD_ONWARD := [
+	[KNIGHT, "The road climbs on, past the cemetery wall..."],
+	[KNIGHT, "Wherever the King went, it was this way."],
+	["", "(The next area is still being built. Thanks for playing!)"],
+]
+
+
 ## Says a list of lines in order.
 static func say_all(d: CutsceneDirector, lines: Array) -> void:
 	for line in lines:
