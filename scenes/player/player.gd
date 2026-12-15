@@ -247,6 +247,7 @@ func handle_jump(delta: float) -> void:
 		velocity.y = jump_velocity()
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
+		Sfx.play(self, Sfx.JUMP)
 
 	if Input.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= jump_cut_multiplier
@@ -293,6 +294,7 @@ func _on_hurt(hit: Hitbox) -> void:
 	var handled: bool = state.has_method("on_hit") and state.on_hit(hit)
 	if not handled:
 		health.take_damage(hit.damage)
+		Sfx.play(self, Sfx.HURT)
 	if health.is_dead():
 		die()
 	elif not handled:

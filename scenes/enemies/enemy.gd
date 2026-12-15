@@ -189,6 +189,7 @@ func _on_hurt(hit: Hitbox) -> void:
 	var state_before := machine.current
 	var dealt := health.take_damage(damage)
 	_flash()
+	Sfx.play(self, Sfx.HURT, 1.25)  # a bit higher than the knight's grunt
 	if critical:
 		PopupText.spawn(self, "CRITICAL %d" % roundi(dealt), Color(1, 0.5, 0.2), Vector2(-24, -60))
 	else:
@@ -211,6 +212,7 @@ func die() -> void:
 		return
 	health.take_damage(health.current)
 	machine.change_to(&"Dead")
+	Sfx.play(self, Sfx.KILL)
 	_give_rewards()
 	GameState.save()  # rewards are kept even if you quit right after
 	died.emit()

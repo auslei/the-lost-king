@@ -15,6 +15,8 @@ extends Node2D
 
 ## Plays when the level loads, unless its once_flag is already set (a Cutscene script).
 @export var intro_cutscene: Script
+## Background music for this level (loops; keeps playing through reloads). Empty = silence.
+@export var music: AudioStream
 ## Seconds to wait after dying before the level reloads.
 @export var restart_delay := 2.0
 ## How high the camera may go (the sky). Tiles don't decide this, so you can jump
@@ -39,6 +41,8 @@ func _ready() -> void:
 	_set_camera_limits()
 	_add_end_walls()
 	hud.bind(player)
+	if music:
+		Music.play(self, music)
 	for boss in get_tree().get_nodes_in_group("boss"):
 		if is_ancestor_of(boss):
 			boss.woke.connect(hud.show_boss.bind(boss))
