@@ -37,6 +37,9 @@ signal died
 ## How far ahead of its feet (pixels) a walker looks for floor, so it stops at
 ## ledges instead of walking into a pit.
 @export var ledge_look_ahead := 12.0
+## The biggest drop (pixels) a walker will step down to follow you. Anything
+## deeper — or a pit with no floor at all — counts as a ledge and it stops.
+@export var max_step_down := 72.0
 
 @export_group("Melee attack")
 ## Starts a swing when the player is this close.
@@ -145,7 +148,7 @@ func keep_off_ledges() -> bool:
 	if flying or not is_on_floor() or velocity.x == 0.0:
 		return false
 	var from := global_position + Vector2(signf(velocity.x) * ledge_look_ahead, -4.0)
-	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 24), 1)  # 1 = world layer
+	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 4.0 + max_step_down), 1)  # 1 = world layer
 	if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 		velocity.x = 0.0
 		return true
@@ -191,10 +194,7 @@ func _on_hurt(hit: Hitbox) -> void:
 	else:
 		PopupText.spawn(self, str(roundi(dealt)))
 	if health.is_dead():
-		machine.change_to(&"Dead")
-		_give_rewards()
-		GameState.save()  # rewards are kept even if you quit right after
-		died.emit()
+		die()
 		return
 	if machine.current != state_before:
 		return  # the hit itself changed our state (a boss entering phase 2): leave it
@@ -203,6 +203,17 @@ func _on_hurt(hit: Hitbox) -> void:
 		machine.change_to(engage_state)  # the riposte ends the stun
 	elif machine.is_in(&"Patrol"):
 		machine.change_to(engage_state)  # hit from afar: now it's angry
+
+
+## Out of health (a killing blow, or falling into a pit): rewards, save, `died`.
+func die() -> void:
+	if machine.is_in(&"Dead"):
+		return
+	health.take_damage(health.current)
+	machine.change_to(&"Dead")
+	_give_rewards()
+	GameState.save()  # rewards are kept even if you quit right after
+	died.emit()
 
 
 func _give_rewards() -> void:

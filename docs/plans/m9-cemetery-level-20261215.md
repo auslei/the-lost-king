@@ -52,7 +52,17 @@ From: docs/completed/skeleton-mvp-20261215.md (M9 row)
 
 ## Status
 
-- [ ] 1 — Level base upgrades
-- [ ] 2 — Cemetery scene
-- [ ] 3 — Wire up + tests
-- [ ] 4 — Contact sheet, Human play-test
+- [x] 1 — Level base upgrades. Arena's old right camera limit was 1 tile short (1088); tiles end at 1104
+- [x] 2 — Cemetery scene (`scenes/levels/cemetery.tscn`, uses `scripts/level.gd` directly — no extra script needed)
+- [x] 3 — Wire up + tests (`test/test_level.gd`, `test/test_cemetery.gd`). 183 green after review fixes
+- [ ] 4 — Contact sheet done (scripted walk start → chapel clears both pits); Human play-test pending
+
+**Changes found while building**
+- Enemies walked off ledges into pits → `Enemy.keep_off_ledges()` (Patrol turns, Chase waits at the edge, the attack lunge stops). Export `ledge_look_ahead`.
+- `TriggerZone.after_boss` (boss id): the end-of-level line can't fire mid-fight.
+- `Player.die()`: one way in to death (fatal hit or pit).
+- Ruins platforms raised to 48 px headroom (32 px trapped a skeleton — same as the Arena in M4).
+- Pits narrowed 4 → 3 tiles: a full-speed jump covers ~88 px, so 64 px pits left only ~20 px of take-off room.
+
+**Code review (medium) — fixed:** enemies step down drops up to `max_step_down` (72 px) but still stop at pits; enemies below the level die (`Enemy.die()`, pays out — a boss can't fall forever); dying in mid-air leaves Ashes at your last standing spot; patrol re-centres at a ledge instead of freezing; CLAUDE.md Level contract names `Ground`.
+**Accepted:** Arena is 16 px wider (now matches its tiles). **Known issue:** an old save with Ashes dropped in the Arena can only get them back from the Arena (open it from the editor).

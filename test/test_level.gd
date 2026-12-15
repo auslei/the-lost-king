@@ -80,3 +80,42 @@ func test_skeleton_chasing_you_stops_at_a_pit_edge() -> void:
 	assert_true(skel.machine.is_in(&"Chase"), "it saw you and chased")
 	assert_true(skel.global_position.x < 160.0, "stopped before the pit (x=%.1f)" % skel.global_position.x)
 	assert_true(skel.global_position.y < 1.0, "still on the floor (y=%.1f)" % skel.global_position.y)
+
+
+func test_killed_mid_air_over_a_pit_leaves_ashes_on_safe_ground() -> void:
+	await _load(range(-3, 4))
+	var p := level.player
+	GameState.ashes = 50
+	p.global_position = Vector2(-90, -4)
+	await step(10)
+	Input.action_press("move_right")
+	await step(40)  # off the edge, falling, still above the bottom of the tiles
+	Input.action_release("move_right")
+	assert_true(not p.is_on_floor() and p.global_position.y < 48.0, "falling inside the pit (y=%.1f)" % p.global_position.y)
+	p.hurtbox.receive_hit(make_hit(level, 100000.0, p.global_position + Vector2(10, -20)))
+	await step(2)
+	var x: float = GameState.dropped.get("x", 999.0)
+	assert_true(x > -95.0 and x < -36.0, "pile at the pit's edge (x=%.1f)" % x)
+	assert_true(GameState.dropped.get("y", 999.0) <= 0.5, "pile on the floor")
+
+
+func test_enemy_that_falls_into_a_pit_dies_and_pays_out() -> void:
+	await _load(range(10, 14), ["EliteSkeleton", "Ghost", "BuriedSkeleton"])
+	var skel: Enemy = level.get_node("Skeleton")
+	skel.global_position = Vector2(192, -10)  # over the pit
+	await step(60)
+	assert_true(not is_instance_valid(skel) or skel.machine.is_in(&"Dead"), "fell below the tiles: dead (or already gone)")
+	assert_true(GameState.ashes > 0, "its Ashes still count")
+
+
+func test_patrolling_skeleton_turns_back_at_a_ledge() -> void:
+	await _load(range(10, 14), ["EliteSkeleton", "Ghost", "BuriedSkeleton"])
+	var skel: Enemy = level.get_node("Skeleton")
+	skel.home_x = 400.0  # home is across the pit: patrol keeps wanting to go right
+	await step(90)  # reaches the edge (x ~148)
+	var lowest_x := skel.global_position.x
+	for i in 150:
+		await step(1)
+		lowest_x = minf(lowest_x, skel.global_position.x)
+	assert_true(lowest_x < 125.0, "walks back away from the edge, not stuck at it (min x=%.1f)" % lowest_x)
+	assert_true(skel.global_position.y < 1.0, "still on the floor")

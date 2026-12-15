@@ -10,7 +10,8 @@ extends Node2D
 ## below the lowest tile row (into a pit) kills you. Paint more tiles and all of
 ## that follows automatically.
 ##
-## Needs children named Player, Hud and Ground (a TileMapLayer).
+## Needs children named Player, Hud and Ground (a TileMapLayer). Enemies that
+## should die in pits must be direct children of the level.
 
 ## Plays when the level loads, unless its once_flag is already set (a Cutscene script).
 @export var intro_cutscene: Script
@@ -64,11 +65,15 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	var pit_y := bounds.end.y + fall_death_depth
+	for e in get_children():  # enemies knocked into a pit die too (a boss would otherwise fall forever)
+		if e is Enemy and e.global_position.y > pit_y:
+			e.die()
 	if player.machine.is_in(&"Dead"):
 		return
 	if player.is_on_floor():
 		_last_safe_position = player.global_position
-	elif player.global_position.y > bounds.end.y + fall_death_depth:
+	elif player.global_position.y > pit_y:
 		player.die()
 
 
@@ -117,7 +122,7 @@ func restart() -> void:
 
 func _on_player_died() -> void:
 	var spot := player.global_position
-	if spot.y > bounds.end.y:  # fell into a pit: leave the Ashes where you last stood
+	if not player.is_on_floor():  # died in the air (maybe over a pit): leave the Ashes where you last stood
 		spot = _last_safe_position
 	GameState.drop_ashes(scene_file_path, spot)
 	GameState.save()
