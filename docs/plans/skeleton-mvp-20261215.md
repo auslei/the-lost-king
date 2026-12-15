@@ -75,7 +75,7 @@ Test focus per milestone: stamina spend/regen, damage after block, parry window 
 ## Verification
 
 - Run the Arena from the editor (F5) after each milestone; you play-test and give feel notes.
-- GUT suite green before each milestone is called done.
+- Test suite green before each milestone is called done (`test/run_tests.gd`, see CLAUDE.md).
 - Tuning numbers (jump height, parry window, stamina costs) live in the Inspector so you can tweak them yourself.
 
 ## Status
@@ -84,5 +84,12 @@ Test focus per milestone: stamina spend/regen, damage after block, parry window 
 - [x] M1 — Player (run, jump, short hop, coyote time, jump buffer), Arena (tiles, 3 platforms, parallax), camera. 11 tests green
 - [x] M2 — Health/Stamina/Hitbox/Hurtbox components, node-based StateMachine (Move/Attack/Hurt/Dead), light+heavy lance attacks with attack queueing, training dummies (passive + telegraphed attacker), HUD bars, restart on death. Named collision layers. 31 tests green
 - [x] M3 — Roll (i-frames 0.03–0.3 s, spin + afterimages), Block (hold V: front only, chip 20%, stamina cost, guard break, slow regen, no turning), Parry = perfect block (fresh V press ≤0.18 s before a hit; no damage/stamina, attacker stunned → x3 riposte; 0.4 s anti-mash cooldown; no separate parry key — Human's decision). Keys: LMB light, RMB heavy, Shift dodge, V block. Placeholder anims from existing frames + Spark FX. 52 tests green
-- [x] M4 — Enemy base (toolbox + StateMachine; poise: normal hits don't interrupt; parry → Stagger → x3 critical; death puff; `died` signal). Skeleton: Patrol/Chase/Attack (red wind-up → lunge → recover)/Stagger/Dead, optional buried start (Dormant → rise). Ghost: Hover+shoot orbs with glow telegraph; parried orb reflects at x2 damage. Fixes: Hitbox on/off both deferred; Hitbox must stay monitorable to see walls; Arena low platform raised (was 32 px clearance). 66 tests green
+- [x] M4 — Enemy base (toolbox + StateMachine; poise: normal hits don't interrupt; parry → Stagger → x3 critical; death puff; `died` signal). Skeleton: Patrol/Chase/Attack (red wind-up → lunge → recover)/Stagger/Dead, optional buried start (Dormant → rise). Ghost: Hover+shoot orbs with glow telegraph; parried orb reflects at x2 damage. Hitbox rewritten: always monitoring + instant `_active` flag + per-frame overlap scan (monitorable must stay true to see walls); Arena low platform raised (was 32 px clearance). 66 tests green
+- [x] Roll fix — input buffer (0.2 s) for dodge/attacks; stamina bar flashes on refusal. 73 tests green
+
+### Next: M5 — Weapons (not started)
+Agreed scope (from the plan table): 3 weapons as `.tres` Resources (e.g. lance, greatsword, twin daggers), each with damage/stamina/speed/reach, a special skill using a new "Focus" bar (weapon_skill action: O / gamepad Y), upgrades +0…+5 with materials, a key to switch weapons in the Arena.
+Open questions to settle with the Human before building: weapon names/feel, what the skill per weapon does, how upgrades are bought (in M6 shrine, or a debug key for now), where per-weapon parry/block values live (weapon vs shield).
+Note: only one hero attack animation exists (lance thrust); other weapons need placeholder visuals (tinted/scaled thrust, or code-drawn arcs) until art arrives.
+
 - [ ] M5 … M8
