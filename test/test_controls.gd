@@ -39,3 +39,10 @@ func test_controller_y_interacts_and_is_used_once() -> void:
 	var skill_on_lt := InputMap.action_get_events("weapon_skill").any(
 			func(e): return e is InputEventJoypadMotion and e.axis == JOY_AXIS_TRIGGER_LEFT)
 	assert_true(skill_on_lt, "weapon skill on LT")
+
+
+func test_menus_a_selects_b_goes_back() -> void:
+	assert_true(JOY_BUTTON_A in _pad_buttons("ui_accept"), "pad A selects in menus")
+	assert_true(JOY_BUTTON_B in _pad_buttons("ui_cancel"), "pad B goes back in menus")
+	assert_true(KEY_ENTER in _keys("ui_accept") and KEY_SPACE in _keys("ui_accept"), "Enter / Space still select")
+	assert_true(KEY_ESCAPE in _keys("ui_cancel"), "Esc still goes back")

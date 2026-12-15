@@ -135,3 +135,16 @@ func test_controller_a_presses_the_button_once() -> void:
 		await step(2)
 	assert_true(title.started, "pad A started the game")
 	assert_true(presses[0] == 1, "counted once (%d)" % presses[0])
+
+
+func test_controller_b_closes_the_start_over_question() -> void:
+	await _open(true)
+	title.new_game_button.pressed.emit()
+	for down in [true, false]:
+		var b := InputEventJoypadButton.new()
+		b.button_index = JOY_BUTTON_B
+		b.pressed = down
+		Input.parse_input_event(b)
+		await step(2)
+	assert_true(title.menu.visible and not title.confirm.visible, "B: back to the menu")
+	assert_true(not title.started and GameState.ashes == 120, "nothing wiped")

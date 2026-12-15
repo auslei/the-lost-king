@@ -217,3 +217,29 @@ func test_kill_rewards_are_saved_at_once() -> void:
 	GameState.reset()
 	GameState.load_game()
 	assert_true(GameState.ashes == 30, "ashes from the kill were saved")
+
+
+func _pad(button: JoyButton) -> void:
+	for down in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = button
+		e.pressed = down
+		Input.parse_input_event(e)
+		await step(2)
+
+
+func test_menu_pad_b_goes_back_then_leaves() -> void:
+	var m := await _open_menu()
+	m.show_level_up()
+	await _pad(JOY_BUTTON_B)
+	assert_true(m.button_texts()[0].begins_with("Level up"), "B: back to the main page")
+	await _pad(JOY_BUTTON_B)
+	await step(2)
+	assert_true(not tree.paused, "B on the main page leaves the menu")
+
+
+func test_menu_pad_a_presses_the_selected_button() -> void:
+	GameState.ashes = 100
+	var m := await _open_menu()
+	await _pad(JOY_BUTTON_A)  # first button = Level up
+	assert_true(m.button_texts()[0].begins_with("Strength"), "A opened the level-up page")
