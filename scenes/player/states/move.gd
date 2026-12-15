@@ -17,8 +17,6 @@ func physics_update(delta: float) -> void:
 		machine.change_to(&"Attack", {"heavy": false})
 	elif Input.is_action_just_pressed("attack_heavy") and p.stamina.try_spend(p.heavy_stamina):
 		machine.change_to(&"Attack", {"heavy": true})
-	elif Input.is_action_just_pressed("parry") and p.stamina.try_spend(p.parry_stamina):
-		machine.change_to(&"Parry")
 	elif p.is_on_floor() and Input.is_action_just_pressed("dodge") and p.stamina.try_spend(p.roll_stamina):
 		machine.change_to(&"Roll")
 	elif p.is_on_floor() and Input.is_action_pressed("block"):

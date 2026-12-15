@@ -47,4 +47,4 @@ Every frame of one character uses the **same frame size**, with the feet on the 
 | Enemy death puff | 44 × 52 | 5 |
 | Environment | — | 16 px tileset, background/graveyard/mountains layers (384 px wide, will repeat), props |
 
-**Missing, faked until real art arrives:** roll (crouch frame + slide), block / parry (idle frame + flash), heavy attack (slowed attack), death, heal, weapon skills, a boss. These are the first sprites to request.
+**Missing, faked until real art arrives:** roll (crouch frame spun in code + ghost trail), block (attack wind-up frame held), parry (2-frame lance flick + code-drawn spark), heavy attack (slowed attack), death, heal, weapon skills, a boss. These are the first sprites to request.

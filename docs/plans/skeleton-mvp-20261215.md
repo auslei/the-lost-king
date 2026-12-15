@@ -83,5 +83,5 @@ Test focus per milestone: stamina spend/regen, damage after block, parry window 
 - [x] M0 — git, folders, input map, display settings, art spec, Gothicvania Cemetery pack imported (public domain)
 - [x] M1 — Player (run, jump, short hop, coyote time, jump buffer), Arena (tiles, 3 platforms, parallax), camera. 11 tests green
 - [x] M2 — Health/Stamina/Hitbox/Hurtbox components, node-based StateMachine (Move/Attack/Hurt/Dead), light+heavy lance attacks with attack queueing, training dummies (passive + telegraphed attacker), HUD bars, restart on death. Named collision layers. 31 tests green
-- [x] M3 — Roll (i-frames 0.03–0.3 s), Block (front only, chip 20%, stamina cost, guard break, slow regen, no turning), Parry (0.15 s window, staggers attacker, fast recovery on success → x3 riposte). States handle hits via on_hit(); Hurtbox passes the Hitbox. PopupText helper. 51 tests green
+- [x] M3 — Roll (i-frames 0.03–0.3 s, spin + afterimages), Block (hold V: front only, chip 20%, stamina cost, guard break, slow regen, no turning), Parry = perfect block (fresh V press ≤0.18 s before a hit; no damage/stamina, attacker stunned → x3 riposte; 0.4 s anti-mash cooldown; no separate parry key — Human's decision). Keys: LMB light, RMB heavy, Shift dodge, V block. Placeholder anims from existing frames + Spark FX. 52 tests green
 - [ ] M4 … M8

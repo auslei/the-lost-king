@@ -4,7 +4,7 @@ extends CharacterBody2D
 ##
 ## This script is a toolbox: movement helpers (gravity, jump, run) and what
 ## happens when we get hit. WHICH tools run each frame is decided by the
-## current State in $StateMachine (Move, Attack, Hurt, Dead).
+## current State in $StateMachine (Move, Attack, Roll, Block, Hurt, Dead).
 ##
 ## Every @export number shows up in the Inspector, so you can tune the feel
 ## without touching code. Distances are in pixels, times in seconds.
@@ -63,12 +63,11 @@ signal died
 @export var block_regen_multiplier := 0.35
 @export var guard_break_time := 1.0
 
-@export_group("Parry")
-@export var parry_stamina := 12.0
-## The parry only works this soon after pressing: a tight window.
-@export var parry_window := 0.15
-## Total length of the parry move; after the window you're exposed.
-@export var parry_time := 0.45
+@export_group("Parry (perfect block)")
+## Press block this soon before a hit lands → parry instead of block.
+@export var parry_window := 0.18
+## After pressing block, a new parry window can't open for this long (stops button-mashing).
+@export var parry_cooldown := 0.4
 
 @export_group("Getting hit")
 @export var hurt_time := 0.35
@@ -83,6 +82,8 @@ signal died
 @onready var stamina: Stamina = $Stamina
 @onready var machine: StateMachine = $StateMachine
 
+## Counts down; while above 0 a fresh block press won't open a parry window.
+var parry_cooldown_left := 0.0
 var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
 
@@ -93,6 +94,7 @@ func _ready() -> void:
 
 ## Godot calls this 60 times a second. The current state does the work.
 func _physics_process(delta: float) -> void:
+	parry_cooldown_left = maxf(parry_cooldown_left - delta, 0.0)
 	machine.physics_update(delta)
 
 
@@ -173,7 +175,7 @@ func is_facing(pos: Vector2) -> bool:
 
 
 ## Every hit comes through here. The current state gets the first say:
-## Block and Parry have an on_hit() that can soften or cancel the hit.
+## Block has an on_hit() that can soften (block) or cancel (parry) the hit.
 ## If the state doesn't handle it, we take full damage and stagger.
 func _on_hurt(hit: Hitbox) -> void:
 	if machine.is_in(&"Dead"):

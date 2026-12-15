@@ -33,7 +33,6 @@
 [ext_resource type="Script" path="res://scenes/player/states/dead.gd" id="31_wva7c"]
 [ext_resource type="Script" path="res://scenes/player/states/roll.gd" id="32_4hvnv"]
 [ext_resource type="Script" path="res://scenes/player/states/block.gd" id="33_bbmj2"]
-[ext_resource type="Script" path="res://scenes/player/states/parry.gd" id="34_kxw46"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ttakn"]
 size = Vector2(14, 40)
@@ -62,11 +61,11 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("11_pk8ii")
+"texture": ExtResource("2_ioxgp")
 }],
 "loop": 0,
 "name": &"block",
-"speed": 5.0
+"speed": 1.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -125,11 +124,14 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": ExtResource("3_cnsyf")
+}, {
+"duration": 1.0,
 "texture": ExtResource("2_ioxgp")
 }],
 "loop": 0,
 "name": &"parry",
-"speed": 5.0
+"speed": 14.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -237,6 +239,3 @@ script = ExtResource("32_4hvnv")
 
 [node name="Block" type="Node" parent="StateMachine" unique_id=146017568]
 script = ExtResource("33_bbmj2")
-
-[node name="Parry" type="Node" parent="StateMachine" unique_id=1372128436]
-script = ExtResource("34_kxw46")
