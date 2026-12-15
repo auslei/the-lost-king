@@ -39,13 +39,17 @@ func _ready() -> void:
 		Music.play(self, music)
 
 
-## Z / pad A also press the focused button (Hollow Knight habit), as well as Enter / Space.
+## Z also presses the focused button (Hollow Knight habit). Enter / Space / pad A
+## are "ui_accept", which the button already handles itself — skip those, or one
+## press would count twice.
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("jump"):
+	if event.is_action_pressed("jump") and not event.is_action("ui_accept"):
 		var focused := get_viewport().gui_get_focus_owner() as Button
 		if focused and focused.is_visible_in_tree():
-			focused.pressed.emit()
+			# Mark it handled *before* pressing: pressing can start the game, which
+			# takes this screen out of the tree (then get_viewport() is null).
 			get_viewport().set_input_as_handled()
+			focused.pressed.emit()
 	elif event.is_action_pressed("ui_cancel") and confirm.visible:
 		_close_confirm()
 		get_viewport().set_input_as_handled()

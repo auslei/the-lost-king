@@ -84,6 +84,12 @@ signal died
 ## just before landing) still works. Soulslike games call this an input buffer.
 @export var input_buffer_time := 0.2
 
+@export_group("Sounds")
+## Pitch of the swing sound for heavy attacks (below 1 = deeper whoosh).
+@export var heavy_swing_pitch := 0.8
+## Pitch of the swing sound for weapon skills.
+@export var skill_swing_pitch := 0.7
+
 @export_group("Getting hit")
 @export var hurt_time := 0.35
 @export var knockback_speed := 110.0

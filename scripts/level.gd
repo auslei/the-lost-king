@@ -43,6 +43,8 @@ func _ready() -> void:
 	hud.bind(player)
 	if music:
 		Music.play(self, music)
+	else:
+		Music.stop()
 	for boss in get_tree().get_nodes_in_group("boss"):
 		if is_ancestor_of(boss):
 			boss.woke.connect(hud.show_boss.bind(boss))

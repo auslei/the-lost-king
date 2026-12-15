@@ -103,6 +103,16 @@ func test_kill_sound_outlives_the_enemy() -> void:
 	var kill := _find(Sfx.KILL)
 	assert_true(kill != null, "death sound plays")
 	assert_true(kill != null and kill.get_parent() == level, "it sits on the level, not on the dying enemy")
+	assert_true(_count(Sfx.HURT) == 0, "a killing blow has no grunt on top")
+
+
+func test_a_hit_that_does_not_kill_grunts() -> void:
+	var skel: Enemy = level.get_node("Skeleton")
+	skel.hurtbox.receive_hit(make_hit(level, 1.0, skel.global_position + Vector2(-20, -20)))
+	await step(1)
+	assert_true(_count(Sfx.HURT) == 1 and _count(Sfx.KILL) == 0, "grunt, no death sound")
+	var p := _find(Sfx.HURT)
+	assert_true(p != null and p.pitch_scale > 1.0, "enemy grunt is higher-pitched")
 
 
 func test_buried_skeleton_rising_plays_the_rise_sound() -> void:
@@ -133,3 +143,26 @@ func test_a_different_track_replaces_the_music() -> void:
 	var music := Music.current(tree.root)
 	Music.play(level, Sfx.RISE)
 	assert_true(music.stream == Sfx.RISE and music.playing, "switched to the new track")
+
+
+func test_music_keeps_playing_while_the_game_is_paused() -> void:
+	await _load(CEMETERY)
+	tree.paused = true  # what the shrine menu does
+	var music := Music.current()
+	assert_true(music.can_process(), "music isn't paused with the game")
+	tree.paused = false
+
+
+func test_two_calls_in_one_frame_make_one_player() -> void:
+	Music.play(level, Sfx.RISE)
+	Music.play(level, Sfx.RISE)
+	await step(2)
+	var players := tree.root.get_children().filter(func(n): return n is AudioStreamPlayer)
+	assert_true(players.size() == 1, "one music player (%d)" % players.size())
+
+
+func test_a_level_without_music_stops_the_old_track() -> void:
+	await _load(CEMETERY)
+	assert_true(Music.current().playing, "Cemetery music on")
+	await _load(ARENA)
+	assert_true(not Music.current().playing, "Arena has no music: silence")

@@ -104,3 +104,34 @@ func test_title_starts_the_level_music() -> void:
 	await _open(false)
 	var music := Music.current(tree.root)
 	assert_true(music != null and music.stream == title.music, "Cemetery track playing on the title")
+
+
+## The crash the Human hit: starting the game takes the title out of the tree
+## while it is still handling the press.
+func test_pressing_that_leaves_the_screen_does_not_crash() -> void:
+	await _open(true)
+	title.continue_button.pressed.connect(func(): tree.root.remove_child(title))
+	var press := InputEventAction.new()
+	press.action = "jump"
+	press.pressed = true
+	Input.parse_input_event(press)
+	await step(2)
+	assert_true(title.started, "Continue pressed")
+	var release := InputEventAction.new()
+	release.action = "jump"
+	Input.parse_input_event(release)
+	title.free()
+
+
+func test_controller_a_presses_the_button_once() -> void:
+	await _open(true)
+	var presses := [0]
+	title.continue_button.pressed.connect(func(): presses[0] += 1)
+	for down in [true, false]:
+		var a := InputEventJoypadButton.new()
+		a.button_index = JOY_BUTTON_A
+		a.pressed = down
+		Input.parse_input_event(a)
+		await step(2)
+	assert_true(title.started, "pad A started the game")
+	assert_true(presses[0] == 1, "counted once (%d)" % presses[0])

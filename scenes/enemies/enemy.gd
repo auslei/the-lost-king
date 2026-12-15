@@ -54,6 +54,8 @@ signal died
 @export var recover_time := 0.6
 
 @export_group("Getting hit")
+## Pitch of the hurt sound (1 = normal; higher = squeakier than the knight's grunt).
+@export var hurt_sound_pitch := 1.25
 @export var stagger_time := 1.5
 @export var critical_multiplier := 3.0
 @export var knockback_speed := 40.0
@@ -189,14 +191,14 @@ func _on_hurt(hit: Hitbox) -> void:
 	var state_before := machine.current
 	var dealt := health.take_damage(damage)
 	_flash()
-	Sfx.play(self, Sfx.HURT, 1.25)  # a bit higher than the knight's grunt
 	if critical:
 		PopupText.spawn(self, "CRITICAL %d" % roundi(dealt), Color(1, 0.5, 0.2), Vector2(-24, -60))
 	else:
 		PopupText.spawn(self, str(roundi(dealt)))
 	if health.is_dead():
-		die()
+		die()  # plays the death sound (no grunt on top)
 		return
+	Sfx.play(self, Sfx.HURT, hurt_sound_pitch)
 	if machine.current != state_before:
 		return  # the hit itself changed our state (a boss entering phase 2): leave it
 	velocity.x = signf(global_position.x - hit.global_position.x) * knockback_speed

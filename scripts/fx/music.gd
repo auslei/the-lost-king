@@ -6,24 +6,34 @@ class_name Music
 
 const NODE_NAME := "Music"
 
+## The one music player. Remembered here (not searched for) so two calls in the
+## same frame can't make two players.
+static var _player: AudioStreamPlayer
+
 
 static func play(from: Node, track: AudioStream) -> void:
-	var root := from.get_tree().root
-	var player := root.get_node_or_null(NODE_NAME) as AudioStreamPlayer
-	if player == null:
-		player = AudioStreamPlayer.new()
-		player.name = NODE_NAME
-		player.bus = &"Music"
-		player.stream = track
-		player.autoplay = true  # starts as soon as it joins the tree
-		root.add_child.call_deferred(player)  # deferred: the root may be busy adding the level
+	if not is_instance_valid(_player):
+		_player = AudioStreamPlayer.new()
+		_player.name = NODE_NAME
+		_player.bus = &"Music"
+		_player.process_mode = Node.PROCESS_MODE_ALWAYS  # keep playing while the game is paused (shrine menu)
+		_player.stream = track
+		_player.autoplay = true  # starts as soon as it joins the tree
+		from.get_tree().root.add_child.call_deferred(_player)  # deferred: the root may be busy adding the level
 		return
-	if player.stream == track and player.playing:
+	if _player.stream == track and (_player.playing or not _player.is_inside_tree()):
 		return
-	player.stream = track
-	player.play()
+	_player.stream = track
+	if _player.is_inside_tree():
+		_player.play()
+
+
+## Silence (a level without music).
+static func stop() -> void:
+	if is_instance_valid(_player):
+		_player.stop()
 
 
 ## The music player, or null if nothing has played yet (for tests).
-static func current(from: Node) -> AudioStreamPlayer:
-	return from.get_tree().root.get_node_or_null(NODE_NAME) as AudioStreamPlayer
+static func current(_from: Node = null) -> AudioStreamPlayer:
+	return _player if is_instance_valid(_player) else null
