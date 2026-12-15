@@ -81,6 +81,7 @@ func _parry(p: Player, hit: Hitbox) -> void:
 	hit.deactivate()
 	if hit.owner and hit.owner.has_method("on_parried"):
 		hit.owner.on_parried()
+	p.focus.gain(p.focus_per_parry)
 	p.play_anim(&"parry")  # quick lance flick
 	Spark.spawn(p, Vector2(p.facing() * 16, -28), PARRY_COLOR, 16.0)
 	PopupText.spawn(p, "PARRY", PARRY_COLOR)

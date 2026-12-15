@@ -5,6 +5,8 @@ extends CanvasLayer
 
 @onready var health_bar: ProgressBar = $Bars/HealthBar
 @onready var stamina_bar: ProgressBar = $Bars/StaminaBar
+@onready var focus_bar: ProgressBar = $Bars/FocusBar
+@onready var weapon_label: Label = $Bars/WeaponLabel
 
 
 func bind(player: Player) -> void:
@@ -13,6 +15,17 @@ func bind(player: Player) -> void:
 	player.stamina.refused.connect(_flash_bar.bind(stamina_bar))
 	_set_bar(player.health.current, player.health.max_health, health_bar)
 	_set_bar(player.stamina.current, player.stamina.max_stamina, stamina_bar)
+	player.focus.changed.connect(_set_bar.bind(focus_bar))
+	player.focus.refused.connect(_flash_bar.bind(focus_bar))
+	_set_bar(player.focus.current, player.focus.max_focus, focus_bar)
+	player.arsenal.changed.connect(_show_weapon.bind(player.arsenal))
+	_show_weapon(player.arsenal)
+
+
+## "Greatsword +2   Shards 7"
+func _show_weapon(arsenal: Arsenal) -> void:
+	var w := arsenal.current()
+	weapon_label.text = "%s +%d   Shards %d" % [w.display_name, arsenal.level_of(w), arsenal.shards]
 
 
 func _set_bar(current: float, maximum: float, bar: ProgressBar) -> void:

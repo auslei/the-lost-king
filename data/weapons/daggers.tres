@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon.gd" id="1_weapon"]
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Twin Daggers"
+light_damage = 6.0
+light_stamina = 9.0
+light_speed = 1.8
+heavy_damage = 15.0
+heavy_stamina = 18.0
+heavy_speed = 1.0
+heavy_lunge_speed = 140.0
+reach = 28.0
+tint = Color(0.7, 1, 0.75, 1)
+skill = "flurry"
+skill_focus_cost = 40.0
+skill_damage = 9.0

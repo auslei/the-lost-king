@@ -1,5 +1,6 @@
 extends State
-## Free movement: idle, run, jump, fall. Starts attacks.
+## Free movement: idle, run, jump, fall. Starts attacks, skills, rolls, blocks;
+## switches weapons.
 
 
 func physics_update(delta: float) -> void:
@@ -23,12 +24,19 @@ func physics_update(delta: float) -> void:
 		p.consume("attack_heavy")
 		if p.stamina.try_spend(p.heavy_stamina):
 			machine.change_to(&"Attack", {"heavy": true})
+	elif p.is_on_floor() and p.buffered("weapon_skill"):
+		p.consume("weapon_skill")
+		if p.focus.try_spend(p.weapon().skill_focus_cost):  # refused = bar too low
+			machine.change_to(&"Skill")
 	elif p.is_on_floor() and p.buffered("dodge"):  # in the air, the press waits for landing
 		p.consume("dodge")
 		if p.stamina.try_spend(p.roll_stamina):
 			machine.change_to(&"Roll")
 	elif p.is_on_floor() and Input.is_action_pressed("block"):
 		machine.change_to(&"Block")
+	elif p.buffered("switch_weapon"):
+		p.consume("switch_weapon")
+		p.arsenal.switch_next()  # only while free: no swapping mid-swing
 
 
 func _update_animation(p: Player) -> void:

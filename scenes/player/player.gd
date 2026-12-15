@@ -33,16 +33,26 @@ signal died
 @export var jump_buffer_time := 0.12
 @export var max_fall_speed := 420.0
 
-@export_group("Attacks")
-## These move into weapon data files in M5; for now the knight has one lance.
-@export var light_damage := 12.0
-@export var light_stamina := 18.0
-@export var heavy_damage := 30.0
-@export var heavy_stamina := 32.0
-## Heavy attack plays the same frames slower (0.6 = 60% speed): longer wind-up, more damage.
-@export var heavy_anim_speed := 0.6
-## Small forward step on the strike frame of a heavy attack.
-@export var heavy_lunge_speed := 90.0
+@export_group("Focus")
+## Focus gained each time a light or heavy attack lands.
+@export var focus_per_hit := 8.0
+## Focus gained by a parry. Rewards the riskiest move.
+@export var focus_per_parry := 35.0
+
+@export_group("Weapon skills")
+## Charge (lance): a fast invincible dash, hitting everything on the way.
+@export var charge_speed := 320.0
+@export var charge_time := 0.3
+## Slam (greatsword): wind-up, then a blow that hits both sides at once.
+@export var slam_windup := 0.4
+## How long the slam's hit zone stays switched on.
+@export var slam_active_time := 0.1
+@export var slam_recover := 0.35
+## Flurry (daggers): this many quick hits, this far apart in seconds.
+@export var flurry_hits := 4
+@export var flurry_interval := 0.09
+## Small step forward with each stab.
+@export var flurry_step_speed := 40.0
 
 @export_group("Roll")
 @export var roll_stamina := 20.0
@@ -86,19 +96,43 @@ signal died
 @onready var health: Health = $Health
 @onready var stamina: Stamina = $Stamina
 @onready var machine: StateMachine = $StateMachine
+@onready var arsenal: Arsenal = $Arsenal
+@onready var focus: Focus = $Focus
+## Wide hit zone around the knight, used by the Slam skill. Not inside Body, so it doesn't flip.
+@onready var skill_hitbox: Hitbox = $SkillHitbox
+
+## Attack numbers come from the weapon in hand, with its upgrades applied.
+## These are read-only "properties": they look like variables, but each one
+## runs a tiny function every time it's read, so they always match the weapon.
+var light_damage: float:
+	get: return arsenal.scaled(weapon().light_damage)
+var heavy_damage: float:
+	get: return arsenal.scaled(weapon().heavy_damage)
+var skill_damage: float:
+	get: return arsenal.scaled(weapon().skill_damage)
+var light_stamina: float:
+	get: return weapon().light_stamina
+var heavy_stamina: float:
+	get: return weapon().heavy_stamina
 
 ## Counts down; while above 0 a fresh block press won't open a parry window.
 var parry_cooldown_left := 0.0
 var _coyote_timer := 0.0
 ## Seconds left on each remembered press (see input_buffer_time).
 var _buffered := {}
-const BUFFERED_ACTIONS := ["dodge", "attack_light", "attack_heavy"]
+const BUFFERED_ACTIONS := ["dodge", "attack_light", "attack_heavy", "weapon_skill", "switch_weapon"]
 var _jump_buffer_timer := 0.0
 
 
 func _ready() -> void:
 	add_to_group("player")  # enemies find us with get_first_node_in_group("player")
 	hurtbox.hurt.connect(_on_hurt)
+	hitbox.landed.connect(_on_hit_landed)
+	# Each player gets its own copy of the hitbox shape, so changing its size
+	# for a weapon's reach doesn't change every other copy of the scene.
+	hitbox_shape().shape = hitbox_shape().shape.duplicate()
+	arsenal.changed.connect(_equip)
+	_equip()
 
 
 ## Godot calls this 60 times a second. The current state does the work.
@@ -122,6 +156,34 @@ func buffered(action: String) -> bool:
 ## Use up a remembered press so it doesn't fire twice.
 func consume(action: String) -> void:
 	_buffered[action] = 0.0
+
+
+# ---------- Weapons ----------
+
+func weapon() -> Weapon:
+	return arsenal.current()
+
+
+func hitbox_shape() -> CollisionShape2D:
+	return $Body/Hitbox/Shape
+
+
+## The weapon's hit zone starts at the knight's front (10 px) and ends at its reach.
+const WEAPON_START := 10.0
+
+
+func _equip() -> void:
+	var shape := hitbox_shape()
+	var length := maxf(weapon().reach - WEAPON_START, 1.0)  # reach must be past the body
+	shape.shape.size.x = length
+	shape.position.x = WEAPON_START + length / 2.0
+
+
+## Our light/heavy attack connected: earn some Focus. (Skills don't earn Focus,
+## or one skill could pay for the next.)
+func _on_hit_landed(_target: Hurtbox) -> void:
+	if machine.is_in(&"Attack"):
+		focus.gain(focus_per_hit)
 
 
 # ---------- Movement toolbox (used by states) ----------

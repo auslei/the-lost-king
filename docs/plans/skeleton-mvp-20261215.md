@@ -87,9 +87,25 @@ Test focus per milestone: stamina spend/regen, damage after block, parry window 
 - [x] M4 — Enemy base (toolbox + StateMachine; poise: normal hits don't interrupt; parry → Stagger → x3 critical; death puff; `died` signal). Skeleton: Patrol/Chase/Attack (red wind-up → lunge → recover)/Stagger/Dead, optional buried start (Dormant → rise). Ghost: Hover+shoot orbs with glow telegraph; parried orb reflects at x2 damage. Hitbox rewritten: always monitoring + instant `_active` flag + per-frame overlap scan (monitorable must stay true to see walls); Arena low platform raised (was 32 px clearance). 66 tests green
 - [x] Roll fix — input buffer (0.2 s) for dodge/attacks; stamina bar flashes on refusal. 73 tests green
 
-### Next: M5 — Weapons (not started)
-Agreed scope (from the plan table): 3 weapons as `.tres` Resources (e.g. lance, greatsword, twin daggers), each with damage/stamina/speed/reach, a special skill using a new "Focus" bar (weapon_skill action: O / gamepad Y), upgrades +0…+5 with materials, a key to switch weapons in the Arena.
-Open questions to settle with the Human before building: weapon names/feel, what the skill per weapon does, how upgrades are bought (in M6 shrine, or a debug key for now), where per-weapon parry/block values live (weapon vs shield).
-Note: only one hero attack animation exists (lance thrust); other weapons need placeholder visuals (tinted/scaled thrust, or code-drawn arcs) until art arrives.
+### M5 — Weapons (done)
 
-- [ ] M5 … M8
+**Human's choices (2026-12-15):** Lance / Greatsword / Twin daggers. Skills: Charge / Slam / Flurry. Focus fills from hits and parries only (no regen). Upgrades: rules + a debug key now; shrine menu in M6.
+
+**Design**
+| Piece | What |
+|---|---|
+| `Weapon` Resource (`scripts/weapons/weapon.gd`, `data/weapons/*.tres`) | name, light/heavy damage + stamina, light/heavy anim speed, heavy lunge, reach (hitbox length), tint (stand-in visual), skill (charge/slam/flurry), skill focus cost + damage (skill timings are Player exports), upgrade costs (shards per level), damage bonus per level |
+| `Arsenal` node on the Player | owned weapons, current one, level per weapon, shard count; `switch_next()`, `upgrade_cost()`, `try_upgrade()`, `scaled()` (damage × (1 + bonus × level)). M6's GameState will save it |
+| `Focus` component | 0–100, starts empty, `gain()`, `try_spend()` (needs the full cost, unlike stamina) |
+| Player | light/heavy numbers become read-only properties from the current weapon (states/tests unchanged); `focus_per_hit` (light/heavy hits only) and `focus_per_parry` |
+| `Skill` state | Charge: fast dash, invincible, hitbox on. Slam: wind-up, then hits both sides at once (separate `SkillHitbox`, not flipped). Flurry: 4 quick hits |
+| Input | `weapon_skill` O (+F, near WASD) / pad Y; `switch_weapon` Q / pad Back; `debug_upgrade` U (Arena only) |
+| HUD | Focus bar (blue), weapon name +level, shard count |
+| Visuals | Lance art reused for all three: per-weapon tint + reach until real art arrives |
+
+**Assumptions:** shield values (block/parry) stay on the Player, not the weapon. Material = "shards", Arena starts with 15 (enough for one weapon to +5: costs 1,2,3,4,5). +10 % damage per level. Skills cost Focus only, no stamina.
+
+**Tests:** arsenal switch/upgrade (cost paid, refused when poor, refused at +5, damage scales), focus gain/spend both sides, hits fill focus, parry fills focus, skill refused without focus, each skill deals damage, charge is invincible, slam hits behind, switch changes damage dealt.
+
+- [x] M5 — Weapon Resources (lance, greatsword, twin daggers), Arsenal (switch Q, upgrades +0…+5 with shards, debug U in Arena), Focus bar (hits +8, parry +35, no regen), skills Charge/Slam/Flurry (O or F). Review fixes applied. Kept on purpose: Focus is paid when the skill starts, so getting hit in the slam wind-up loses it. 94 tests green
+- [ ] M6 … M8

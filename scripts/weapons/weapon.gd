@@ -1,0 +1,43 @@
+class_name Weapon
+extends Resource
+## One weapon's numbers. A Resource is a data file: each weapon is a .tres file in
+## data/weapons/ that you open and edit in the Inspector. Adding a weapon = making a
+## new .tres file, no new code (unless it needs a new kind of skill).
+##
+## Damage here is the +0 value. Upgrades multiply it (see Arsenal.scaled).
+
+@export var display_name := "Weapon"
+
+@export_group("Light attack")
+@export var light_damage := 12.0
+@export var light_stamina := 18.0
+## How fast the swing animation plays (1 = normal, 2 = twice as fast).
+@export var light_speed := 1.0
+
+@export_group("Heavy attack")
+@export var heavy_damage := 30.0
+@export var heavy_stamina := 32.0
+@export var heavy_speed := 0.6
+## Small forward step on the strike frame of a heavy attack.
+@export var heavy_lunge_speed := 90.0
+
+@export_group("Look and reach")
+## How far in front of the knight's body the weapon hits, in pixels.
+@export var reach := 46.0
+## Stand-in look until each weapon has its own art: the knight is tinted this colour while swinging.
+@export var tint := Color.WHITE
+
+@export_group("Skill")
+## What the skill button (O / F / pad Y) does with this weapon.
+@export_enum("charge", "slam", "flurry") var skill := "charge"
+## Focus spent per use. The Focus bar holds 100.
+@export var skill_focus_cost := 30.0
+## Damage per skill hit (Flurry hits several times).
+@export var skill_damage := 25.0
+
+@export_group("Upgrades")
+## Shards needed for each level: first number = cost of +0 → +1, and so on.
+## Five numbers = the weapon goes up to +5.
+@export var upgrade_costs: Array[int] = [1, 2, 3, 4, 5]
+## Extra damage per level (0.1 = +10% per level, so +5 deals 150%).
+@export var damage_per_level := 0.1

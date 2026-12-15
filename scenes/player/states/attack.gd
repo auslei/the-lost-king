@@ -1,5 +1,7 @@
 extends State
-## A lance thrust. Three phases, driven by the animation frames:
+## A weapon swing. Speed, damage, reach and colour come from the weapon in hand
+## (p.weapon()); all weapons reuse the lance frames until they get their own art.
+## Three phases, driven by the animation frames:
 ##   wind-up (frame 0)  →  strike (frames 1-2, hitbox ON)  →  recovery (frames 3-4)
 ## You are committed once you swing: no turning, no running. That's the soulslike trade.
 ## Pressing attack again during the strike or recovery queues the next swing.
@@ -17,7 +19,9 @@ func enter(msg := {}) -> void:
 	_queued = ""
 	p.sprite.frame_changed.connect(_on_frame_changed)
 	p.sprite.animation_finished.connect(_on_animation_finished)
-	p.play_anim(&"attack", p.heavy_anim_speed if _heavy else 1.0)
+	var w := p.weapon()
+	p.play_anim(&"attack", w.heavy_speed if _heavy else w.light_speed)
+	p.sprite.modulate = w.tint
 
 
 func exit() -> void:
@@ -26,6 +30,7 @@ func exit() -> void:
 	p.sprite.animation_finished.disconnect(_on_animation_finished)
 	p.hitbox.deactivate()
 	p.sprite.speed_scale = 1.0
+	p.sprite.modulate = Color.WHITE
 
 
 func physics_update(delta: float) -> void:
@@ -49,7 +54,7 @@ func _on_frame_changed() -> void:
 	if p.sprite.frame == STRIKE_START:
 		p.hitbox.activate(p.heavy_damage if _heavy else p.light_damage)
 		if _heavy and p.is_on_floor():
-			p.velocity.x = p.facing() * p.heavy_lunge_speed
+			p.velocity.x = p.facing() * p.weapon().heavy_lunge_speed
 	elif p.sprite.frame == STRIKE_END:
 		p.hitbox.deactivate()
 
