@@ -72,6 +72,15 @@ signal died
 @export var rare_shard_chance := 0.1
 ## How far apart (px) shard drops land from the Ashes, so they don't overlap.
 @export var drop_spread := 12.0
+## Solid: blocks the player, so you can't walk or roll past it; kill it or jump
+## over. Off for flyers (Ghost) and bosses whose charges you're meant to roll through.
+@export var solid := true
+## How fast (px/s) this enemy slides off the player's head if it lands on it.
+@export var slide_off_speed := 150.0
+
+const CLEAR_LOOK := 24.0  # px: wider than two half-bodies, see slide_off_heads()
+
+var _solid_when_clear := false  # waiting for the player to step out before turning solid
 
 const ELITE_TINT := Color(1.5, 1.3, 0.7)  # golden glow
 const GRAVITY := 900.0
@@ -100,15 +109,62 @@ func _ready() -> void:
 		set_color(ELITE_TINT)
 	if starts_dormant:
 		machine.initial_state = machine.get_node("Dormant")
+	set_solid(solid and not starts_dormant)  # buried ones turn solid when they rise
 
 
 func _physics_process(delta: float) -> void:
 	if CutsceneDirector.is_playing(get_tree()):
 		return  # everyone holds still while a scene plays
 	machine.physics_update(delta)
+	if _solid_when_clear and not _overlaps_player():
+		_solid_when_clear = false
+		set_solid(true)
+	if not machine.is_in(&"Dead"):
+		slide_off_heads(self, func(c): return c is Player, slide_off_speed * delta)
 
 
 # ---------- Toolbox for states ----------
+
+## Physics layer 3 = enemy bodies, which the player's body bumps into. Solid enemies
+## also bump into the player (mask layer 2), so neither walks through the other.
+## Turning solid while the player stands inside us (a buried skeleton rising under
+## them) would shove them somewhere odd, so then we wait until they step out.
+func set_solid(on: bool) -> void:
+	_solid_when_clear = on and _overlaps_player()
+	if _solid_when_clear:
+		return
+	set_collision_layer_value(3, on)
+	set_collision_mask_value(2, on)
+
+
+func _overlaps_player() -> bool:
+	var shape_node := get_node_or_null("Collision") as CollisionShape2D
+	if shape_node == null or not is_inside_tree():
+		return false
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape_node.shape
+	query.transform = shape_node.global_transform
+	query.collision_mask = 2  # the player's body
+	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+## Solid characters must not stand on each other's heads. If `body` is standing on
+## something `is_head` says yes to, nudge it `step` px sideways, away from that
+## thing's middle, or the other way if a wall is within `CLEAR_LOOK` px. Used by
+## Player and Enemy. (Looking a full body width ahead stops it wobbling between the two.)
+static func slide_off_heads(body: CharacterBody2D, is_head: Callable, step: float) -> void:
+	for i in body.get_slide_collision_count():
+		var hit := body.get_slide_collision(i)
+		var under := hit.get_collider() as Node2D
+		if under and hit.get_normal().y < -0.5 and is_head.call(under):
+			var away := signf(body.global_position.x - under.global_position.x)
+			if away == 0.0:
+				away = 1.0
+			if body.test_move(body.global_transform, Vector2(away * CLEAR_LOOK, 0)):
+				away = -away  # a wall that way
+			body.move_and_collide(Vector2(away * step, 0))
+			return
+
 
 func player() -> Node2D:
 	return get_tree().get_first_node_in_group("player")

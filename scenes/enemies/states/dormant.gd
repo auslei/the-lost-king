@@ -19,6 +19,7 @@ func enter(_msg := {}) -> void:
 func exit() -> void:
 	var e: Enemy = actor
 	e.hurtbox.invincible = false
+	e.set_solid(e.solid)
 
 
 func physics_update(delta: float) -> void:

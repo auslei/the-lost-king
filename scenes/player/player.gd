@@ -54,6 +54,10 @@ signal died
 ## Small step forward with each stab.
 @export var flurry_step_speed := 40.0
 
+@export_group("Enemies")
+## How fast you slide off an enemy's head (px/s). Enemies are solid: no standing on them.
+@export var enemy_slide_off_speed := 150.0
+
 @export_group("Roll")
 @export var roll_stamina := 20.0
 @export var roll_speed := 210.0
@@ -171,6 +175,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			_buffered[action] = _buffered.get(action, 0.0) - delta
 	machine.physics_update(delta)
+	# Enemies are solid, so you could land on one's head and stand out of its reach: slide off.
+	if not machine.is_in(&"Dead") and not machine.is_in(&"Scripted"):
+		Enemy.slide_off_heads(self, func(c): return c is Enemy, enemy_slide_off_speed * delta)
 
 
 # ---------- Input buffer (used by states) ----------
