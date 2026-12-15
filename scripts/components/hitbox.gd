@@ -13,6 +13,8 @@ extends Area2D
 signal landed(hurtbox: Hurtbox)
 
 var damage := 0.0
+## Hazards (fire, spikes) can't be blocked or parried: there's nothing to deflect.
+var unblockable := false
 var _active := false
 var _already_hit: Array[Hurtbox] = []
 

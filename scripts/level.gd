@@ -16,6 +16,9 @@ extends Node2D
 
 func _ready() -> void:
 	hud.bind(player)
+	for boss in get_tree().get_nodes_in_group("boss"):
+		if is_ancestor_of(boss):
+			boss.woke.connect(hud.show_boss.bind(boss))
 	player.died.connect(_on_player_died)
 	var shrine := _find_shrine(GameState.shrine_id)
 	if shrine:

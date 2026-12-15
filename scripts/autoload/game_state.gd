@@ -24,11 +24,16 @@ var shards := 0
 var rare_shards := 0
 ## Weapon file path → level (0-5).
 var weapon_levels := {}
-var weapon_index := 0
+## File path of the weapon in hand ("" = the first one).
+var held_weapon := ""
 ## Where you respawn: a shrine's id ("" = the level's normal start).
 var shrine_id := ""
 ## Your lost Ashes: {"amount", "scene", "x", "y"}, or empty if none are waiting.
 var dropped := {}
+## Bosses beaten (their boss_id). They never come back.
+var defeated_bosses: Array[String] = []
+## Weapons found in the world (file paths), on top of the ones you start with.
+var found_weapons: Array[String] = []
 ## Set when resting: after the reload the level opens the shrine menu.
 ## Not saved: it only lives for one reload.
 var resting := false
@@ -49,9 +54,11 @@ func reset() -> void:
 	shards = 0
 	rare_shards = 0
 	weapon_levels = {}
-	weapon_index = 0
+	held_weapon = ""
 	shrine_id = ""
 	dropped = {}
+	defeated_bosses = []
+	found_weapons = []
 	resting = false
 	changed.emit()
 
@@ -125,8 +132,9 @@ func save() -> void:
 	var data := {
 		"ashes": ashes, "level": level, "attributes": attributes,
 		"shards": shards, "rare_shards": rare_shards,
-		"weapon_levels": weapon_levels, "weapon_index": weapon_index,
+		"weapon_levels": weapon_levels, "held_weapon": held_weapon,
 		"shrine_id": shrine_id, "dropped": dropped,
+		"defeated_bosses": defeated_bosses, "found_weapons": found_weapons,
 	}
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
@@ -158,15 +166,27 @@ func load_game() -> bool:
 	if levels is Dictionary:
 		for path in levels:
 			weapon_levels[str(path)] = _int(levels[path], 0)
-	weapon_index = _int(data.get("weapon_index"), 0)
+	held_weapon = str(data.get("held_weapon", ""))
 	shrine_id = str(data.get("shrine_id", ""))
 	dropped = {}
 	var pile = data.get("dropped")
 	if pile is Dictionary and pile.get("amount") is float and pile.get("scene") is String \
 			and pile.get("x") is float and pile.get("y") is float:
 		dropped = {"amount": int(pile.amount), "scene": pile.scene, "x": pile.x, "y": pile.y}
+	defeated_bosses = _strings(data.get("defeated_bosses"))
+	found_weapons = _strings(data.get("found_weapons"))
 	changed.emit()
 	return true
+
+
+## A list of words from the save file (anything else in it is skipped).
+func _strings(value) -> Array[String]:
+	var out: Array[String] = []
+	if value is Array:
+		for v in value:
+			if v is String:
+				out.append(v)
+	return out
 
 
 ## A whole number from the save file, or `fallback` if it's missing or not a number.

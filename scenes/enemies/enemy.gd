@@ -165,6 +165,7 @@ func _on_hurt(hit: Hitbox) -> void:
 	var critical := machine.is_in(&"Stagger")
 	if critical:
 		damage *= critical_multiplier
+	var state_before := machine.current
 	var dealt := health.take_damage(damage)
 	_flash()
 	if critical:
@@ -174,8 +175,11 @@ func _on_hurt(hit: Hitbox) -> void:
 	if health.is_dead():
 		machine.change_to(&"Dead")
 		_give_rewards()
+		GameState.save()  # rewards are kept even if you quit right after
 		died.emit()
 		return
+	if machine.current != state_before:
+		return  # the hit itself changed our state (a boss entering phase 2): leave it
 	velocity.x = signf(global_position.x - hit.global_position.x) * knockback_speed
 	if critical:
 		machine.change_to(engage_state)  # the riposte ends the stun
@@ -189,7 +193,6 @@ func _give_rewards() -> void:
 	PopupText.spawn(self, "+%d ashes" % ashes, Color(1.0, 0.7, 0.4), Vector2(-20, -72))
 	if elite:
 		_drop_shards()
-	GameState.save()  # rewards are kept even if you quit right after
 
 
 func _drop_shards() -> void:

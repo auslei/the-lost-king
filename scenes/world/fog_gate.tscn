@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/fog_gate.gd" id="1_nd0ti"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_82ixt"]
+size = Vector2(16, 400)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lmkb7"]
+size = Vector2(40, 60)
+
+[node name="FogGate" type="Node2D" unique_id=794514657]
+script = ExtResource("1_nd0ti")
+
+[node name="Wall" type="StaticBody2D" parent="." unique_id=1725692237]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Wall" unique_id=459016367]
+position = Vector2(0, -200)
+shape = SubResource("RectangleShape2D_82ixt")
+
+[node name="Zone" type="Area2D" parent="." unique_id=481257315]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Zone" unique_id=818087230]
+position = Vector2(-20, -30)
+shape = SubResource("RectangleShape2D_lmkb7")
+
+[node name="Prompt" type="Label" parent="." unique_id=1722782642]
+offset_left = -40.0
+offset_top = -80.0
+offset_right = -40.0
+offset_bottom = -80.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "E  Enter"

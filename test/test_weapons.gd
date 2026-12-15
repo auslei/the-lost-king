@@ -300,3 +300,17 @@ func test_unknown_skill_name_does_not_get_stuck() -> void:
 	await _press("weapon_skill")
 	await step(3)
 	assert_true(player.machine.is_in(&"Move"), "falls back to Move")
+
+
+func test_bad_found_weapon_path_is_skipped() -> void:
+	GameState.found_weapons = ["res://scenes/player/player.tscn", "res://nope.tres"]
+	var again: Player = load("res://scenes/player/player.tscn").instantiate()
+	world.add_child(again)
+	assert_true(again.arsenal.weapons.size() == 3, "only real weapons are added")
+
+
+func test_held_weapon_unknown_falls_back_to_first() -> void:
+	GameState.held_weapon = "res://data/weapons/removed_weapon.tres"
+	assert_true(player.weapon() == player.arsenal.weapons[0], "missing weapon → first one")
+	GameState.held_weapon = "res://data/weapons/daggers.tres"
+	assert_true(player.weapon().display_name == "Twin Daggers", "known weapon found by its file")

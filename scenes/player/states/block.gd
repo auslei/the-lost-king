@@ -67,7 +67,7 @@ func physics_update(delta: float) -> void:
 ## Called by Player when a hit lands. Return true = "I dealt with it".
 func on_hit(hit: Hitbox) -> bool:
 	var p: Player = actor
-	if not p.is_facing(hit.global_position):
+	if hit.unblockable or not p.is_facing(hit.global_position):
 		return false  # hit in the back: no block, no parry
 	if in_parry_window():
 		_parry(p, hit)

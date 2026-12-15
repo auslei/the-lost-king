@@ -4,7 +4,7 @@ extends Level
 ## This adds the camera edges and a debug key.
 
 @export var camera_limit_left := -640
-@export var camera_limit_right := 640
+@export var camera_limit_right := 1088
 @export var camera_limit_top := -1000
 ## Floor surface is y = 0; the camera shows 3 tiles of ground below it.
 @export var camera_limit_bottom := 48

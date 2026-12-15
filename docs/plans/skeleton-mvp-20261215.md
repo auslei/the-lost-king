@@ -109,7 +109,8 @@ Test focus per milestone: stamina spend/regen, damage after block, parry window 
 
 - [x] M5 — Weapon Resources (lance, greatsword, twin daggers), Arsenal (switch Q, upgrades +0…+5 with shards, debug U in Arena), Focus bar (hits +8, parry +35, no regen), skills Charge/Slam/Flurry (O or F). Review fixes applied. Kept on purpose: Focus is paid when the skill starts, so getting hit in the slam wind-up loses it. 94 tests green
 - [x] M6 — GameState autoload + save file; character levels (Ashes, 1 point: Str/End/Int/Luck, `data/balance.tres`); weapon upgrades with shards to +3 then rare shards; enemy Ashes + elites (gold, ×2) dropping shards by chance; death drops Ashes as a glowing pile (dead body can't pick it up); Shrine scene (E to rest → save, reload, menu: level up / upgrade / leave; pad + keys); shared `Level` base. Arena: shrine + elite skeleton; debug U = +100 ashes, +1 shard, +1 rare. Review fixes applied. Test runner now fails tests on script errors. 135 tests green
-- [ ] M7 … M8
+- [x] M7 — Boss room behind a fog gate (Arena extended to x 1088). Hellcat "Ashmaw, the Grave Cat" (`Boss` base: phases, tempo, wake, rewards; states Asleep/Stalk/Pounce/Swipe/Charge/Roar + reused Stagger/Dead). Phase 2 at 50 %: roar, 35 % faster, Charge leaves unblockable fire. Boss bar. Drops Hellfang Scythe (data only, slam skill), 2 rare shards, 400 Ashes; stays dead (GameState.defeated_bosses, found_weapons; weapon in hand now saved by path). Review fixes applied. 154 tests green
+- [ ] M8
 
 ### M6 — Loop (done)
 
@@ -142,3 +143,23 @@ Level cost in Ashes: 100 at level 1, ×1.2 each level (rounded).
 | Arena | One shrine near the start; one elite skeleton; debug U key and free shards removed |
 
 **Tests:** save → load round-trip; level cost curve; each attribute's effect; level-up refused when poor; death drops ashes, pickup recovers, second death loses the first pile; shrine rest heals + sets spawn; weapon upgrade uses shards to +3 then rare shards, refused when short; enemy death gives ashes (Luck bonus), elite drop chances; respawn after rest.
+
+### M7 — Boss (done)
+
+**Human's choices (2026-12-15):** boss = the pack's **hellcat** (scaled ×1.5). Phase 2 (below 50 %) = faster + a new move. Drop = a **4th weapon reusing an existing skill kind** (data only), plus rare shards and Ashes.
+
+**Design**
+| Piece | What |
+|---|---|
+| Boss room | Arena extended right: floor to x = 1072, old right wall becomes the **fog gate** at x = 656, new wall at 1088, camera limit 1072 |
+| `FogGate` (`scenes/world/fog_gate.tscn`) | Solid wall + "E Enter" prompt. E moves you through (one way) and wakes its boss. Gone for good once that boss is beaten |
+| `Boss` (`scenes/bosses/boss.gd`, extends Enemy) | `boss_id`, `display_name`, phases (`phase_two_at` 0.5), `tempo()` (phase 2 speed-up 1.35), `drop_weapon`, `rare_shard_reward`. Asleep until `wake()`. Death → GameState.defeated_bosses + weapon + rare shards + Ashes, saved |
+| Hellcat (`scenes/bosses/hellcat.tscn`) | States: Asleep, Stalk (pick a move by distance + cooldown), Pounce (crouch telegraph → leap at you → landing hit), Swipe (2-hit combo), Charge (phase 2 only: telegraph → dash across the room leaving **fire** that burns for 3 s), Roar (phase change, brief), Stagger/Dead (reused) |
+| `FireTrail` | Hitbox hazard; ticks damage every 0.5 s, fades after 3 s |
+| Boss bar | HUD: name + wide bar at the bottom; shown on wake, hidden on death |
+| GameState | `defeated_bosses`, `found_weapons` (paths) — saved. Arsenal adds found weapons to its list |
+| New weapon | `data/weapons/hellfang_scythe.tres`: long reach, sweeping, medium speed, purple-red tint, skill = slam |
+
+**Assumptions:** the boss can be parried (shorter stun, 0.8 s). Resting doesn't revive a beaten boss. Dying in the fight resets the boss (level reload).
+
+**Tests:** sleeps until woken; gate passes one way and blocks; phase 2 at half health (faster, charge unlocked; charge never in phase 1); pounce lands near you; fire hurts then expires; defeat → recorded, weapon + rare shards + Ashes, saved; after reload boss and gate are gone and the weapon is in the Arsenal; boss bar shows/hides.

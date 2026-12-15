@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon.gd" id="1_weapon"]
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Hellfang Scythe"
+light_damage = 16.0
+light_stamina = 22.0
+light_speed = 0.85
+heavy_damage = 38.0
+heavy_stamina = 38.0
+heavy_speed = 0.55
+heavy_lunge_speed = 80.0
+reach = 58.0
+tint = Color(0.9, 0.5, 0.85, 1)
+skill = "slam"
+skill_focus_cost = 40.0
+skill_damage = 50.0

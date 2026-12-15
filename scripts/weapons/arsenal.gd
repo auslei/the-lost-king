@@ -12,16 +12,39 @@ signal changed
 @export var weapons: Array[Weapon] = []
 
 
+func _ready() -> void:
+	weapons = weapons.duplicate()  # our own list, so adding to it doesn't change other copies
+	# Weapons found in the world (e.g. boss drops) join the starting ones.
+	for path in GameState.found_weapons:
+		var w = load(path) if ResourceLoader.exists(path) else null
+		if w is Weapon:  # the path comes from the save file: don't trust it blindly
+			add_weapon(w)
+
+
+## Adds a weapon to the list (ignored if already carried).
+func add_weapon(weapon: Weapon) -> void:
+	for w in weapons:
+		if w.resource_path == weapon.resource_path:
+			return
+	weapons.append(weapon)
+	changed.emit()
+
+
 func current() -> Weapon:
 	assert(not weapons.is_empty(), "Arsenal has no weapons: drag some .tres files into its Weapons list")
-	return weapons[GameState.weapon_index % weapons.size()]
+	# The weapon in hand is remembered by its file, so it stays right even if the list changes.
+	for w in weapons:
+		if w.resource_path == GameState.held_weapon:
+			return w
+	return weapons[0]
 
 
 ## Next weapon in the list (wraps around to the first).
 func switch_next() -> void:
 	if weapons.size() < 2:
 		return
-	GameState.weapon_index = (GameState.weapon_index + 1) % weapons.size()
+	var next := (weapons.find(current()) + 1) % weapons.size()
+	GameState.held_weapon = weapons[next].resource_path
 	changed.emit()
 
 

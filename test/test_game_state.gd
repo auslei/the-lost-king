@@ -121,7 +121,7 @@ func test_save_and_load_round_trip() -> void:
 	GameState.shards = 2
 	GameState.rare_shards = 1
 	GameState.weapon_levels = {"res://data/weapons/lance.tres": 3}
-	GameState.weapon_index = 2
+	GameState.held_weapon = "res://data/weapons/daggers.tres"
 	GameState.shrine_id = "arena_start"
 	GameState.drop_ashes("res://x.tscn", Vector2(12, 0))
 	GameState.ashes = 7
@@ -132,7 +132,7 @@ func test_save_and_load_round_trip() -> void:
 	assert_true(GameState.level == 4 and GameState.attributes.luck == 3, "level and attributes")
 	assert_true(GameState.shards == 2 and GameState.rare_shards == 1, "shards")
 	assert_true(GameState.weapon_levels.get("res://data/weapons/lance.tres") == 3, "weapon levels")
-	assert_true(GameState.weapon_index == 2 and GameState.shrine_id == "arena_start", "weapon in hand and shrine")
+	assert_true(GameState.held_weapon == "res://data/weapons/daggers.tres" and GameState.shrine_id == "arena_start", "weapon in hand and shrine")
 	assert_true(GameState.dropped.amount == 42 and GameState.dropped.x == 12.0, "dropped pile")
 
 
