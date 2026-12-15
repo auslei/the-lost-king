@@ -1,6 +1,6 @@
 # The Lost King — Claude notes
 
-Godot 4.7.2, GDScript, 2D soulslike side-scroller. Active plan: `docs/plans/skeleton-mvp-20261215.md`. Art rules: `docs/ops/art-spec.md`.
+Godot 4.7.2, GDScript, 2D soulslike side-scroller. Skeleton plan (M0–M8) done: `docs/completed/skeleton-mvp-20261215.md`. Next: M9 levels (new plan in `docs/plans/`). Art rules: `docs/ops/art-spec.md`.
 
 ## Commands
 - Godot binary: `/Applications/Godot.app/Contents/MacOS/Godot`

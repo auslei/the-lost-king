@@ -1,6 +1,7 @@
 # The Lost King — Skeleton / MVP Plan
 
 From: first conversation with the Human (no backlog item yet).
+Outcome: M0–M8 shipped to main on 2026-12-15 (169 tests green). M9 (levels) continues in a new plan.
 
 ## Preamble
 
