@@ -68,6 +68,20 @@ func test_up_at_the_bottom_grabs_and_climbs() -> void:
 	assert_true(player.machine.is_in(&"Climb"), "still on the ladder")
 
 
+func test_climb_animation_steps_per_rung_not_by_time() -> void:
+	await _grab_from_bottom()
+	assert_true(player.sprite.animation == &"climb", "climbing art, seen from behind")
+	var facing := player.facing()
+	var start := player.sprite.frame
+	await step(20)  # about 23 px climbed: a couple of rungs
+	assert_true(player.sprite.frame != start, "hands move while climbing")
+	assert_true(player.facing() == facing, "no more mirroring the body to fake it")
+	Input.action_release("move_up")
+	var held := player.sprite.frame
+	await step(20)
+	assert_true(player.sprite.frame == held, "hanging still: the pose holds")
+
+
 func test_left_right_ignored_while_climbing() -> void:
 	await _grab_from_bottom()
 	Input.action_press("move_right")

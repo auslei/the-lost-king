@@ -210,6 +210,31 @@ func test_swings_carry_their_knockback() -> void:
 	assert_near(player.hitbox.knockback, player.heavy_knockback, 0.001, "heavy chop shoves harder")
 
 
+func test_light_is_a_thrust_and_heavy_a_chop() -> void:
+	await _press("attack_light")
+	assert_true(player.sprite.animation == &"attack_light", "light plays the thrust")
+	await step(40)
+	await _press("attack_heavy")
+	assert_true(player.sprite.animation == &"attack_heavy", "heavy plays the chop")
+
+
+func test_heavy_hits_only_when_the_chop_comes_down() -> void:
+	await _press("attack_heavy")
+	var first_active := -1
+	for i in 90:
+		if player.hitbox.is_active():
+			first_active = player.sprite.frame
+			break
+		await step(1)
+	assert_true(first_active == 4, "hitbox comes on with the downswing, frame 4 (got %d)" % first_active)
+
+
+func test_dying_plays_the_death_animation() -> void:
+	player.hurtbox.receive_hit(make_hit(world, 1000.0, Vector2(-150, 0)))
+	await step(2)
+	assert_true(player.sprite.animation == &"death", "falls back, not just a flinch")
+
+
 func test_no_attack_when_stamina_empty() -> void:
 	await _add_dummy(-170)
 	player.stamina.try_spend(1000.0)

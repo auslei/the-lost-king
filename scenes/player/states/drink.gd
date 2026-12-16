@@ -18,7 +18,7 @@ func enter(msg := {}) -> void:
 	_time = 0.0
 	_done = false
 	_wasted = false
-	p.play_anim(&"idle")
+	p.play_anim(&"drink")
 
 
 func exit() -> void:

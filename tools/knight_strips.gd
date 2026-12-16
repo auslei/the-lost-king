@@ -14,19 +14,35 @@ const FEET_ROW := 58  # last row of the old hero's feet
 const CENTRE_X := 52  # the old hero's body centre
 const LEG_ROWS := 16  # rows above the feet that count as "legs and hips"
 
-## PixelLab animation folder -> strip name.
+## Strip name -> [PixelLab animation folder, direction, frames to use (0-based; [] = all),
+## optional "each"]. One clip can feed several strips (the jump clip has take-off, air and landing).
+## "each" lines up every frame on its own: for air poses, where the clip itself moves the knight
+## up and forward, but in the game the physics does that.
 const STRIPS := {
-	"idle_skel": "knight_idle",
-	"run_skel": "knight_run",
+	"knight_idle": ["idle_skel", "east", []],
+	"knight_run": ["run_skel", "east", []],
+	"knight_jump": ["jump_skel", "east", [3, 4], "each"],
+	"knight_fall": ["jump_skel", "east", [5, 6], "each"],
+	"knight_roll": ["jump_skel", "east", [4], "each"],  # tucked in the air; roll.gd spins it
+	"knight_hurt": ["hurt_skel", "east", [2, 3]],
+	"knight_death": ["death_skel", "east", []],
+	"knight_drink": ["drink_skel", "east", []],
+	"knight_block": ["block", "east", [2, 3]],
+	"knight_parry": ["parry", "east", []],
+	"knight_climb": ["climb", "north", []],
+	"knight_attack_light": ["attack_light_skel", "east", []],
+	"knight_attack_heavy": ["attack_heavy", "east", []],
 }
 
 
 func _initialize() -> void:
-	for anim in STRIPS:
-		var frames := _load_frames(anim)
+	for strip_name in STRIPS:
+		var spec: Array = STRIPS[strip_name]
+		var frames := _load_frames(spec[0], spec[1], spec[2])
 		if frames.is_empty():
-			push_error("no frames for " + anim)
+			push_error("no frames for " + strip_name)
 			continue
+		var each: bool = spec.size() > 3 and spec[3] == "each"
 		var feet := 0
 		for img in frames:
 			feet = maxi(feet, _bottom(img))
@@ -40,19 +56,24 @@ func _initialize() -> void:
 		strip.fill(Color(0, 0, 0, 0))
 		for i in frames.size():
 			var img: Image = frames[i]
-			strip.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(i * CELL.x + shift_x, FEET_ROW - feet))
-		strip.save_png(OUT + STRIPS[anim] + ".png")
-		print("%s: %d frames, shift %d" % [STRIPS[anim], frames.size(), shift_x])
+			var at := Vector2i(i * CELL.x + shift_x, FEET_ROW - feet)
+			if each:  # this frame's own bottom on the feet row, its own body centred
+				var b := _bottom(img)
+				at = Vector2i(i * CELL.x + CENTRE_X - roundi(_centre_x(img, 0, b)), FEET_ROW - b)
+			strip.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), at)
+		strip.save_png(OUT + strip_name + ".png")
+		print("%s: %d frames, shift %d" % [strip_name, frames.size(), shift_x])
 	quit()
 
 
-func _load_frames(anim: String) -> Array[Image]:
+func _load_frames(anim: String, direction: String, pick: Array) -> Array[Image]:
 	var frames: Array[Image] = []
 	var i := 0
-	while FileAccess.file_exists(RAW + "%s/east/frame_%03d.png" % [anim, i]):
-		var img := Image.load_from_file(RAW + "%s/east/frame_%03d.png" % [anim, i])
-		img.convert(Image.FORMAT_RGBA8)
-		frames.append(img)
+	while FileAccess.file_exists(RAW + "%s/%s/frame_%03d.png" % [anim, direction, i]):
+		if pick.is_empty() or i in pick:
+			var img := Image.load_from_file(RAW + "%s/%s/frame_%03d.png" % [anim, direction, i])
+			img.convert(Image.FORMAT_RGBA8)
+			frames.append(img)
 		i += 1
 	return frames
 

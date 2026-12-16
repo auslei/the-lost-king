@@ -28,10 +28,10 @@ func enter(_msg := {}) -> void:
 	match _skill:
 		"charge":
 			p.hurtbox.invincible = true
-			_pose(p, 1)  # thrust pose
+			_pose(p, &"attack_light", 1)  # thrust pose: arm out
 			p.hitbox.activate(p.skill_damage)
 		"slam":
-			_pose(p, 0)  # weapon drawn back
+			_pose(p, &"attack_heavy", 3)  # wind-up: arms high
 		"flurry":
 			_stab(p)
 		_:
@@ -73,7 +73,7 @@ func _slam(p: Player, delta: float) -> void:
 	p.apply_friction(delta)
 	if _hits == 0 and _time >= p.slam_windup:
 		_hits = 1
-		_pose(p, 2)  # the blow
+		_pose(p, &"attack_heavy", 5)  # the blow: chopped down
 		p.skill_hitbox.activate(p.skill_damage)
 		for side in [-1.0, 1.0]:
 			Spark.spawn(p, Vector2(side * SLAM_SPARKS_AT, -4), SLAM_COLOR, 14.0)
@@ -95,13 +95,13 @@ func _flurry(p: Player, delta: float) -> void:
 ## One flurry stab. Switching the hitbox on again lets it hit the same enemy again.
 func _stab(p: Player) -> void:
 	_hits += 1
-	_pose(p, 1 + _hits % 2)  # flick between two thrust frames
+	_pose(p, &"attack_light", 1 + _hits % 2)  # flick between arm out and pulling back
 	p.hitbox.activate(p.skill_damage)
 	p.velocity.x = p.facing() * p.flurry_step_speed  # small step forward each stab
 
 
-## Freeze the attack animation on one frame.
-func _pose(p: Player, frame: int) -> void:
-	p.sprite.play(&"attack")
+## Freeze an attack animation on one frame.
+func _pose(p: Player, anim: StringName, frame: int) -> void:
+	p.sprite.play(anim)
 	p.sprite.pause()
 	p.sprite.frame = frame

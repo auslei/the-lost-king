@@ -11,24 +11,23 @@ sprite) · **code-drawn** (shapes drawn in code) · **planned** (downloaded, not
 
 Frame sizes are width × height in pixels. Folder = `assets/sprites/gothicvania-cemetery/characters/`.
 
-### Hero (`scenes/player/player.tscn`) — frame 100 × 59, faces right, **lance drawn into the sprite**
+### Hero (`scenes/player/player.tscn`) — our knight (PixelLab), cell 100 × 80, faces right, empty hands
 
-| Game action | Sprite used | Frames | Status |
+Built by `tools/knight_strips.gd` from `assets/sprites/knight/pixellab_test/raw/`; recipe in `docs/ops/sprite-prompts.md`.
+
+| Animation | File | Frames | Status |
 |---|---|---|---|
-| idle | `knight/knight_idle.png` (PixelLab, cell 100 × 80) | 4 | **ours** (trial) |
-| run | `knight/knight_run.png` (PixelLab, cell 100 × 80) | 8 | **ours** (trial) |
-| jump / fall | `hero/hero-jump` | 4 | placeholder |
-| light attack | `hero/hero-attack` | 5 | placeholder |
-| heavy attack | `hero-attack`, played slower | 5 | faked |
-| block | `hero-attack` wind-up frame, held | 1 | faked |
-| parry | 2-frame lance flick + code-drawn spark | 2 | faked |
-| climb (ladder) | `hero-jump` pose, paused, mirrored every 8 px climbed | 1 | faked |
-| roll (dodge) | `hero/hero-crouch` frame, spun in code + ghost trail | 1 | faked |
-| hurt | `hero/hero-hurt` | 1 | placeholder |
-| drink potion | idle frames | — | faked |
-| weapon skills (charge / slam / flurry) | attack frames + code effects | — | faked |
-| death | — (body just stops) | — | missing |
-| switch weapon | colour tint per weapon (`Weapon.tint`) | — | faked |
+| idle | `knight/knight_idle.png` | 4 | ours |
+| run | `knight/knight_run.png` | 8 | ours |
+| jump / fall | `knight/knight_jump.png`, `knight_fall.png` | 2 + 2 | ours |
+| light attack (thrust) | `knight/knight_attack_light.png` | 3 | ours (hit on frame 1) |
+| heavy attack (chop) | `knight/knight_attack_heavy.png` | 8 | ours (hit on frames 4–5) |
+| block / parry | `knight/knight_block.png`, `knight_parry.png` | 2 + 4 | ours |
+| climb (from behind) | `knight/knight_climb.png` | 4 | ours (one frame per rung) |
+| roll | `knight/knight_roll.png` (tucked frame) | 1 | ours, spun in code |
+| hurt / death / drink | `knight/knight_hurt.png`, `knight_death.png`, `knight_drink.png` | 2 + 7 + 6 | ours |
+| weapon skills | attack frames, frozen | — | reused |
+| the lance | — | — | not drawn yet (plan section 3) |
 
 ### Mobs and boss
 
@@ -96,8 +95,6 @@ Nothing in the game draws these yet, or it fakes them. Our own art should cover 
 
 | Character | Action | Why / when |
 |---|---|---|
-| Hero | climb (ladder, up/down loop + top exit) | faked with the jump pose |
-| Hero | death, drink, land, block, parry, roll, heavy attack | faked today |
 | Hero | weapon skills: charge, slam, flurry | faked today |
 | Hero | one attack set per weapon *type* (thrust, swing, quick stabs) | weapons change hitbox and look; see `docs/research/weapon-sprites-20261216.md` |
 | Skeleton | attack (wind-up telegraph), hurt, stagger | reuses walk |

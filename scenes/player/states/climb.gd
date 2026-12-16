@@ -6,10 +6,10 @@ extends State
 ## Reaching the top steps you off onto the floor there; reaching the ground
 ## (or the ladder's foot) puts you back in Move.
 ##
-## There's no climbing art, so we fake it: the jump pose, mirrored every rung
-## (8 px) climbed, which reads as hand-over-hand climbing.
+## The climb animation (seen from behind) steps one frame per rung (8 px) climbed,
+## so the hands move only while you actually climb.
 
-## Px climbed per "rung": the climbing pose flips every this many px.
+## Px climbed per "rung": the climbing animation steps one frame every this many px.
 @export var rung := 8.0
 
 var ladder: Ladder
@@ -23,8 +23,8 @@ func enter(msg := {}) -> void:
 	p.velocity = Vector2.ZERO
 	# Pass through one-way platforms both ways (the ladder's top is usually one).
 	p.set_collision_mask_value(Player.PLATFORM_LAYER, false)
-	p.play_anim(&"jump")
-	p.sprite.pause()
+	p.play_anim(&"climb")
+	p.sprite.pause()  # frames advance by distance climbed, not by time
 	_climbed = 0.0
 
 
@@ -53,7 +53,7 @@ func physics_update(delta: float) -> void:
 	_climbed += absf(direction * p.climb_speed * delta)
 	if _climbed >= rung:
 		_climbed -= rung
-		p.body.scale.x = -p.body.scale.x
+		p.sprite.frame = (p.sprite.frame + 1) % p.sprite.sprite_frames.get_frame_count(&"climb")
 
 	var top := ladder.global_position.y
 	if p.global_position.y <= top:
