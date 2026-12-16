@@ -15,8 +15,8 @@ Frame sizes are width × height in pixels. Folder = `assets/sprites/gothicvania-
 
 | Game action | Sprite used | Frames | Status |
 |---|---|---|---|
-| idle | `hero/hero-idle` | 4 | placeholder |
-| run | `hero/hero-run` | 6 | placeholder |
+| idle | `knight/knight_idle.png` (PixelLab, cell 100 × 80) | 4 | **ours** (trial) |
+| run | `knight/knight_run.png` (PixelLab, cell 100 × 80) | 8 | **ours** (trial) |
 | jump / fall | `hero/hero-jump` | 4 | placeholder |
 | light attack | `hero/hero-attack` | 5 | placeholder |
 | heavy attack | `hero-attack`, played slower | 5 | faked |

@@ -10,18 +10,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-jump/hero-jump-3.png" id="8_uniwh"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-jump/hero-jump-4.png" id="9_iqsei"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-hurt/hero-hurt.png" id="10_tffgl"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-idle/hero-idle-1.png" id="11_pk8ii"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-idle/hero-idle-2.png" id="12_5mf0n"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-idle/hero-idle-3.png" id="13_4hvnv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-idle/hero-idle-4.png" id="14_bbmj2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/knight/knight_idle.png" id="11_bbmj2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/knight/knight_run.png" id="14_kxw46"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-jump/hero-jump-1.png" id="15_kxw46"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-jump/hero-jump-2.png" id="16_8qxvo"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-run/hero-run-1.png" id="17_5q8fn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-run/hero-run-2.png" id="18_wva7c"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-run/hero-run-3.png" id="19_7obkq"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-run/hero-run-4.png" id="20_vo27k"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-run/hero-run-5.png" id="21_genst"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hero/hero-run/hero-run-6.png" id="22_niom3"]
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="23_tffgl"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="24_pk8ii"]
 [ext_resource type="Script" path="res://scripts/components/health.gd" id="25_5mf0n"]
@@ -38,14 +30,62 @@
 [ext_resource type="Script" path="res://scripts/weapons/arsenal.gd" id="35_vo27k"]
 [ext_resource type="Script" path="res://scripts/weapons/weapon.gd" id="36_genst"]
 [ext_resource type="Script" path="res://scenes/player/states/drink.gd" id="36_niom3"]
-[ext_resource type="Script" path="res://scenes/player/states/climb.gd" id="41_climb"]
 [ext_resource type="Resource" path="res://data/weapons/lance.tres" id="37_niom3"]
 [ext_resource type="Resource" path="res://data/weapons/greatsword.tres" id="38_ttakn"]
 [ext_resource type="Resource" path="res://data/weapons/daggers.tres" id="39_rw8a5"]
 [ext_resource type="Script" path="res://scripts/components/focus.gd" id="40_iwuka"]
+[ext_resource type="Script" path="res://scenes/player/states/climb.gd" id="41_climb"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ttakn"]
 size = Vector2(14, 40)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8qxvo"]
+atlas = ExtResource("11_bbmj2")
+region = Rect2(0, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5q8fn"]
+atlas = ExtResource("11_bbmj2")
+region = Rect2(100, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wva7c"]
+atlas = ExtResource("11_bbmj2")
+region = Rect2(200, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7obkq"]
+atlas = ExtResource("11_bbmj2")
+region = Rect2(300, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vo27k"]
+atlas = ExtResource("14_kxw46")
+region = Rect2(0, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_genst"]
+atlas = ExtResource("14_kxw46")
+region = Rect2(100, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_niom3"]
+atlas = ExtResource("14_kxw46")
+region = Rect2(200, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ttakn"]
+atlas = ExtResource("14_kxw46")
+region = Rect2(300, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rw8a5"]
+atlas = ExtResource("14_kxw46")
+region = Rect2(400, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iwuka"]
+atlas = ExtResource("14_kxw46")
+region = Rect2(500, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hyqqp"]
+atlas = ExtResource("14_kxw46")
+region = Rect2(600, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ds1xl"]
+atlas = ExtResource("14_kxw46")
+region = Rect2(700, 0, 100, 80)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_rw8a5"]
 animations = [{
@@ -106,16 +146,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("11_pk8ii")
+"texture": SubResource("AtlasTexture_8qxvo")
 }, {
 "duration": 1.0,
-"texture": ExtResource("12_5mf0n")
+"texture": SubResource("AtlasTexture_5q8fn")
 }, {
 "duration": 1.0,
-"texture": ExtResource("13_4hvnv")
+"texture": SubResource("AtlasTexture_wva7c")
 }, {
 "duration": 1.0,
-"texture": ExtResource("14_bbmj2")
+"texture": SubResource("AtlasTexture_7obkq")
 }],
 "loop": 1,
 "name": &"idle",
@@ -153,26 +193,32 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("17_5q8fn")
+"texture": SubResource("AtlasTexture_vo27k")
 }, {
 "duration": 1.0,
-"texture": ExtResource("18_wva7c")
+"texture": SubResource("AtlasTexture_genst")
 }, {
 "duration": 1.0,
-"texture": ExtResource("19_7obkq")
+"texture": SubResource("AtlasTexture_niom3")
 }, {
 "duration": 1.0,
-"texture": ExtResource("20_vo27k")
+"texture": SubResource("AtlasTexture_ttakn")
 }, {
 "duration": 1.0,
-"texture": ExtResource("21_genst")
+"texture": SubResource("AtlasTexture_rw8a5")
 }, {
 "duration": 1.0,
-"texture": ExtResource("22_niom3")
+"texture": SubResource("AtlasTexture_iwuka")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hyqqp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ds1xl")
 }],
 "loop": 1,
 "name": &"run",
-"speed": 10.0
+"speed": 12.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7obkq"]

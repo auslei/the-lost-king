@@ -1,4 +1,20 @@
-# Making our own sprites with AI (ChatGPT / Gemini) — prompts and workflow
+# Making our own sprites with AI — prompts and workflow
+
+## PixelLab (preferred, tried 2026-12-16)
+PixelLab is connected to Claude Code (MCP `pixellab`), so Claude makes and wires sprites directly.
+- **Knight character id:** `baee0d37-9d80-4451-af37-032158742d39` (64 px, side view, 4 directions,
+  built from the front + side views of `assets/sprites/knight/reference.png`, each converted with
+  `image_to_pixelart` faithful 64 × 64).
+- **What worked:** `animate_character` with a **template clip** (`template_animation_id`, skeleton mode),
+  `directions=["east"]` only: ~3 generations each, stable frames. Free-form `v3` text animations (1 gen)
+  drifted between frames — use them only for moves no template covers, and retry.
+- **Into the game:** frames are lined up on the old hero anchor (cell 100 × 80, feet on row 58, head at
+  x = 52) into `assets/sprites/knight/knight_<anim>.png`, then swapped into `Body/Sprite`'s SpriteFrames.
+- Trial raw downloads and GIFs: `assets/sprites/knight/pixellab_test/` (ignored by Godot).
+
+The ChatGPT route below still works for drafts; PixelLab replaces its cleanup steps.
+
+# ChatGPT / Gemini route
 
 Goal: replace the placeholder art (`docs/ops/sprites.md`) with our own, in the style
 rules of `docs/ops/art-spec.md`. This file holds the prompts. Start: **the hero**.
