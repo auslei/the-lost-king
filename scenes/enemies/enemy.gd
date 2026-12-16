@@ -4,7 +4,7 @@ extends CharacterBody2D
 ## State in $StateMachine decides what to do each frame.
 ##
 ## What every enemy gets from here:
-##   - health, hit flash, damage numbers, small knockback
+##   - health, hit flash, damage numbers, knockback (a short flinch)
 ##   - stunned by a parry (state "Stagger") → next hit is a critical
 ##   - death puff and removal (state "Dead"), `died` signal
 ##   - rewards on death: Ashes for everyone; elites may also drop shards (as pickups)
@@ -58,7 +58,10 @@ signal died
 @export var hurt_sound_pitch := 1.25
 @export var stagger_time := 1.5
 @export var critical_multiplier := 3.0
-@export var knockback_speed := 40.0
+## How heavy this mob is, in px of shove it shrugs off. A hit pushes it back by
+## (the hit's knockback - this). 0 = light mob, takes the full push; a big
+## number (bosses) = never moves.
+@export var knockback_resistance := 0.0
 
 @export_group("Rewards")
 ## Ashes given when killed (Luck adds a bit more).
@@ -89,6 +92,8 @@ var _solid_when_clear := false  # waiting for the player to step out before turn
 const ELITE_TINT := Color(1.5, 1.3, 0.7)  # golden glow
 const GRAVITY := 900.0
 const FLASH_COLOR := Color(3, 3, 3)
+## A knockback push lasts this long (s). The mob's AI pauses meanwhile (a flinch).
+const PUSH_TIME := 0.15
 
 @onready var body: Node2D = $Body
 @onready var sprite: AnimatedSprite2D = $Body/Sprite
@@ -102,6 +107,9 @@ var home_x: float
 ## The colour the sprite returns to after a hit flash. States change it (red wind-up, purple stun).
 var base_color := Color.WHITE
 var _flash_tween: Tween
+var _push_left := 0.0  # px of knockback push still to go
+var _push_dir := 0.0  # -1 = pushed left, +1 = right
+var _push_speed := 0.0  # px/s
 
 
 func _ready() -> void:
@@ -121,7 +129,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if CutsceneDirector.is_playing(get_tree()):
 		return  # everyone holds still while a scene plays
-	machine.physics_update(delta)
+	if _push_left > 0.0:
+		_push(delta)  # flinching: the push replaces the AI for a moment
+	else:
+		machine.physics_update(delta)
 	if _solid_when_clear and not _overlaps_player():
 		_solid_when_clear = false
 		set_solid(true)
@@ -265,11 +276,42 @@ func _on_hurt(hit: Hitbox) -> void:
 	Sfx.play(self, Sfx.HURT, hurt_sound_pitch)
 	if machine.current != state_before:
 		return  # the hit itself changed our state (a boss entering phase 2): leave it
-	velocity.x = signf(global_position.x - hit.global_position.x) * knockback_speed
+	knock_back(signf(global_position.x - hit.global_position.x), hit.knockback)
 	if critical:
 		machine.change_to(engage_state)  # the riposte ends the stun
 	elif machine.is_in(&"Patrol"):
 		machine.change_to(engage_state)  # hit from afar: now it's angry
+
+
+## Shove us `distance` px (minus our resistance) away in `direction` (-1 / +1).
+func knock_back(direction: float, distance: float) -> void:
+	var shove := distance - knockback_resistance
+	if shove <= 0.0 or direction == 0.0:
+		return  # too heavy to move
+	if not flying and not is_on_floor():
+		return  # mid-leap: let the jump play out
+	_push_dir = signf(direction)
+	_push_speed = shove / PUSH_TIME
+	_push_left = shove
+	velocity.x = 0.0  # don't carry the old run on afterwards
+
+
+func is_flinching() -> bool:
+	return _push_left > 0.0
+
+
+## One frame of knockback. Walls stop it; walkers are never pushed off a ledge.
+func _push(delta: float) -> void:
+	var step := minf(_push_speed * delta, _push_left)  # never overshoot the shove
+	_push_left -= step
+	velocity.x = _push_dir * step / delta
+	if keep_off_ledges():
+		_push_left = 0.0
+	apply_gravity(delta)
+	move_and_slide()
+	velocity.x = 0.0
+	if is_on_wall():
+		_push_left = 0.0  # pinned against a wall: the flinch ends
 
 
 ## Out of health (a killing blow, or falling into a pit): rewards, save, `died`.
@@ -277,6 +319,7 @@ func die() -> void:
 	if machine.is_in(&"Dead"):
 		return
 	health.take_damage(health.current)
+	_push_left = 0.0  # stop any flinch so the Dead state runs at once
 	machine.change_to(&"Dead")
 	Sfx.play(self, Sfx.KILL)
 	_give_rewards()

@@ -44,6 +44,10 @@ signal potion_refused
 @export var heavy_zone_top := 56.0
 ## The heavy chop reaches this many times further than the weapon's normal reach.
 @export var heavy_reach_bonus := 1.25
+## How far (px) a light hit shoves a mob back. Heavy mobs shrug some of it off.
+@export var light_knockback := 12.0
+## How far (px) a heavy chop shoves a mob back.
+@export var heavy_knockback := 30.0
 
 @export_group("Focus")
 ## Focus gained each time a light or heavy attack lands.

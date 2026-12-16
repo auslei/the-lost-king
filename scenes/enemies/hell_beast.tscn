@@ -165,7 +165,7 @@ detect_height = 120.0
 attack_damage = 16.0
 telegraph_time = 0.7
 recover_time = 1.6
-knockback_speed = 0.0
+knockback_resistance = 16.0
 ashes_reward = 70
 
 [node name="Body" type="Node2D" parent="." unique_id=756593620]

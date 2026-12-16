@@ -13,6 +13,9 @@ extends Area2D
 signal landed(hurtbox: Hurtbox)
 
 var damage := 0.0
+## How far (px) this hit shoves a mob back. Set by the attacker; mobs subtract
+## their own knockback_resistance.
+var knockback := 0.0
 ## Hazards (fire, spikes) can't be blocked or parried: there's nothing to deflect.
 var unblockable := false
 var _active := false
@@ -25,8 +28,9 @@ func _ready() -> void:
 	monitoring = true
 
 
-func activate(amount: float) -> void:
+func activate(amount: float, push := 0.0) -> void:
 	damage = amount
+	knockback = push
 	_already_hit.clear()
 	_active = true
 

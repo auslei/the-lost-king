@@ -56,7 +56,8 @@ func physics_update(delta: float) -> void:
 func _on_frame_changed() -> void:
 	var p: Player = actor
 	if p.sprite.frame == STRIKE_START:
-		p.hitbox.activate(p.heavy_damage if _heavy else p.light_damage)
+		p.hitbox.activate(p.heavy_damage if _heavy else p.light_damage,
+			p.heavy_knockback if _heavy else p.light_knockback)
 		if _heavy:
 			# Show the chop: an arc from over your head down to the ground.
 			SlashArc.spawn(p.body, p.weapon().reach * p.heavy_reach_bonus, p.weapon().tint)

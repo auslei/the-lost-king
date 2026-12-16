@@ -142,6 +142,74 @@ func test_only_heavy_shows_the_slash_arc() -> void:
 	assert_true(_arcs() == 0, "the arc frees itself")
 
 
+# ---------- Knockback ----------
+
+func _mob(path: String, x: float) -> Enemy:
+	var e: Enemy = load(path).instantiate()
+	e.position = Vector2(x, 0)
+	world.add_child(e)
+	return e
+
+
+## Hit `e` from its left with a shove of `push` px; returns how far it moved.
+func _shove(e: Enemy, push: float) -> float:
+	await step(2)
+	var x0 := e.global_position.x
+	var hit := make_hit(world, 1.0, e.global_position + Vector2(-20, -10))
+	hit.knockback = push
+	e.hurtbox.receive_hit(hit)
+	for i in 30:
+		if not e.is_flinching():
+			break
+		await step(1)
+	return e.global_position.x - x0
+
+
+func test_light_hit_pushes_a_mob_back_a_little() -> void:
+	var e := _mob("res://scenes/enemies/skeleton.tscn", 100)
+	var moved := await _shove(e, player.light_knockback)
+	assert_near(moved, player.light_knockback, 2.0, "light hit: pushed back about %d px" % player.light_knockback)
+
+
+func test_heavy_hit_pushes_a_mob_further() -> void:
+	var e := _mob("res://scenes/enemies/skeleton.tscn", 100)
+	var moved := await _shove(e, player.heavy_knockback)
+	assert_near(moved, player.heavy_knockback, 2.0, "heavy hit: pushed back further")
+
+
+func test_heavy_mob_shrugs_off_light_hits() -> void:
+	var e := _mob("res://scenes/enemies/hell_beast.tscn", 100)
+	assert_true(e.knockback_resistance > player.light_knockback, "Hell Beast is heavier than a light shove")
+	var moved := await _shove(e, player.light_knockback)
+	assert_near(moved, 0.0, 0.5, "light hit doesn't move it")
+	moved = await _shove(e, player.heavy_knockback)
+	assert_near(moved, player.heavy_knockback - e.knockback_resistance, 2.0, "heavy hit nudges it a little")
+
+
+func test_boss_never_moves() -> void:
+	var e := _mob("res://scenes/bosses/hellcat.tscn", 100)
+	await step(2)
+	e.knock_back(1.0, player.heavy_knockback)
+	assert_true(not e.is_flinching(), "the boss shrugs off even a heavy chop")
+
+
+func test_push_stops_at_a_ledge() -> void:
+	var e := _mob("res://scenes/enemies/skeleton.tscn", 395)  # floor ends at x = 400
+	var moved := await _shove(e, player.heavy_knockback)
+	assert_true(moved < 6.0, "not shoved off the edge")
+	assert_true(e.is_on_floor(), "still standing on the floor")
+
+
+func test_swings_carry_their_knockback() -> void:
+	await _press("attack_light")
+	await step(10)
+	assert_near(player.hitbox.knockback, player.light_knockback, 0.001, "light swing shoves lightly")
+	await step(40)
+	await _press("attack_heavy")
+	await step(30)
+	assert_near(player.hitbox.knockback, player.heavy_knockback, 0.001, "heavy chop shoves harder")
+
+
 func test_no_attack_when_stamina_empty() -> void:
 	await _add_dummy(-170)
 	player.stamina.try_spend(1000.0)
