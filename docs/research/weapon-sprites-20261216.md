@@ -41,3 +41,9 @@ each weapon = its frames for the animations where it is visible.
 Only when our own hero art arrives: the placeholder hero has the lance drawn in, so it can't
 be split. Until then keep the tint. The hitbox-as-data part (step 3) can be done any time
 it's needed (e.g. a weapon that hits above the hero).
+
+## Decision (Human, 2026-12-16)
+- Way **B** (separate weapon layer), grouped by weapon type.
+- Weapon is **in hand only for attacks, skill and block/parry**; **on the back** in every other animation (less art).
+- Art is generated **with** the weapon, then split onto its own layer in cleanup (prompts: `docs/ops/sprite-prompts.md`).
+- Code side scoped in `docs/backlog/weapon-layer-20261216.md`.

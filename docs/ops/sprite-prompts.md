@@ -25,9 +25,10 @@ prompts: it pushes the AI toward copies of their designs, which we can't use (an
 
 1. **Character sheet** (prompt A below). You have this for the hero. It is the reference:
    attach it to **every** animation prompt.
-2. **One animation per request.** Copy a prompt from "Hero animation prompts" below as it is;
+2. **One animation per request.** (Read "Weapons" below first: the lance is in every picture.) Copy a prompt from "Hero animation prompts" below as it is;
    nothing to fill in. A new chat now and then helps if the knight starts drifting.
-3. **Clean up** (checklist below): shrink to real size, snap colours to the palette, line the frames up.
+3. **Clean up** (checklist below): shrink to real size, snap colours to the palette, line the frames up,
+   move the weapon to its own layer.
 4. Save the PNGs in `assets/sprites/knight/` and tell Claude "new knight sprites are in".
    Claude slices them and wires them into the game.
 
@@ -39,12 +40,22 @@ Tips when frames drift:
 - Ask for **fewer frames** (just the key poses) and draw the in-betweens yourself.
 - If one frame is bad, ask to redo only that frame, then paste it in during cleanup.
 
-## Weapons: decide before drawing attacks
+## Weapons: a separate layer, split off in cleanup (decided 2026-12-16)
 
-`docs/research/weapon-sprites-20261216.md` recommends, long term, a hero with empty hands plus
-a separate weapon layer. AI handles that badly (the weapon won't line up frame to frame).
-**First pass: draw the knight holding his lance**, like today's placeholder. That works in the
-game straight away (other weapons keep their colour tint). Split weapons into layers later.
+The weapon is its own sprite on top of the knight (see `docs/research/weapon-sprites-20261216.md`).
+AI can't draw a separate weapon that lines up with the hand, so:
+
+1. **Generate every animation with the lance in the picture.** The prompts below already say where:
+   - **In hand:** attacks, skill, block / block_hit / parry.
+   - **On the back** (strapped diagonally): everything else (idle, run, jump, roll, hurt, death, drink, climb).
+2. **In cleanup, move the lance pixels to their own layer** and export two strips with the same frames:
+   `knight_run.png` (knight only) and `lance_run.png` (lance only).
+   They line up exactly because they came from one picture.
+3. **Other weapons of the same type** (thrust: lance; swing: greatsword, scythe; quick: daggers):
+   redraw only the weapon layer. For "on the back" animations that is one small picture, pasted
+   on every frame and nudged 1 px with the body.
+4. **Attacks per type:** the thrust set (lance) is below. Swing and quick attack sets come later,
+   when those weapons get art; until then they reuse the lance poses.
 
 ---
 
@@ -105,7 +116,7 @@ For the shared sheets: in cleanup, cut them into the separate files listed (e.g.
 #### 1. idle
 ```
 Idle breathing, 6 frames.
-Frames: 1 neutral stand, lance upright in the right hand · 2 chest rises slightly · 3 shoulders up a little, cape sways back · 4 hold · 5 exhale, shoulders down · 6 same as frame 1. Subtle: only breathing and the cape move.
+Frames: 1 neutral stand, hands empty and relaxed, lance strapped diagonally across his back · 2 chest rises slightly · 3 shoulders up a little, cape sways back · 4 hold · 5 exhale, shoulders down · 6 same as frame 1. Subtle: only breathing and the cape move.
 
 Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
 Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
@@ -116,7 +127,7 @@ The knight is about 192 px tall in every cell, centred horizontally, feet on the
 #### 2. run
 ```
 Running cycle, 8 frames.
-Frames: lance held forward and low at the hip. 1 right foot touches down · 2 body lowest · 3 legs passing · 4 body highest · 5 left foot touches down · 6 body lowest · 7 legs passing · 8 body highest. Cape streams behind and bounces.
+Frames: hands empty, arms pumping, lance strapped diagonally across his back. 1 right foot touches down · 2 body lowest · 3 legs passing · 4 body highest · 5 left foot touches down · 6 body lowest · 7 legs passing · 8 body highest. Cape streams behind and bounces.
 
 Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
 Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
@@ -127,7 +138,7 @@ The knight is about 192 px tall in every cell, centred horizontally, feet on the
 #### 3. jump / fall / land
 ```
 Jump, fall and land, 6 frames.
-Frames: 1 take-off: knees bent, pushing up · 2 rising: legs tucked, cape flowing down behind · 3 falling: legs reaching down, cape lifting up · 4 falling, cape higher · 5 landing impact: deep crouch, cape settling · 6 rising back to stand.
+Frames: 1 take-off: knees bent, pushing up · 2 rising: legs tucked, cape flowing down behind · 3 falling: legs reaching down, cape lifting up · 4 falling, cape higher · 5 landing impact: deep crouch, cape settling · 6 rising back to stand. Hands empty, lance strapped diagonally across his back.
 
 Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
 Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
@@ -160,7 +171,7 @@ The knight is about 192 px tall in every cell, centred horizontally, feet on the
 #### 6. roll
 ```
 Forward dodge roll, 6 frames.
-Frames: 1 duck and lean forward · 2 tucked into a ball, cape wrapping round · 3 upside down mid-roll · 4 tucked ball · 5 coming up on one knee · 6 standing. Lance held close along the body.
+Frames: 1 duck and lean forward · 2 tucked into a ball, cape wrapping round · 3 upside down mid-roll · 4 tucked ball · 5 coming up on one knee · 6 standing. Lance strapped across his back the whole time.
 
 Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
 Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
@@ -182,7 +193,7 @@ The knight is about 192 px tall in every cell, centred horizontally, feet on the
 #### 8. hurt
 ```
 Getting hit, 2 frames.
-Frames: 1 recoil: head and shoulders thrown back, one foot lifted · 2 stagger, hunched.
+Frames: 1 recoil: head and shoulders thrown back, one foot lifted · 2 stagger, hunched. Hands empty, lance strapped across his back.
 
 Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
 Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
@@ -193,7 +204,7 @@ The knight is about 192 px tall in every cell, centred horizontally, feet on the
 #### 9. death
 ```
 Death, 8 frames.
-Frames: 1 hit hard, recoil · 2 lance slips · 3 falls to one knee · 4 on one knee, head bowed, lance dropping · 5 tipping forward · 6 falling · 7 face down on the ground, cape over him · 8 lying still. The lance lies beside him.
+Frames: 1 hit hard, recoil · 2 staggers, arms hanging · 3 falls to one knee · 4 on one knee, head bowed · 5 tipping forward · 6 falling · 7 face down on the ground, cape over him · 8 lying still. The lance stays strapped across his back.
 
 Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
 Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
@@ -204,7 +215,7 @@ The knight is about 192 px tall in every cell, centred horizontally, feet on the
 #### 10. drink
 ```
 Drinking a potion, 6 frames.
-Frames: 1 lance planted upright, free hand to the belt · 2 brings the small flask up · 3 lifts the flask to the visor slit · 4 drinking, the ember glow in the slit brightens · 5 lowers the flask · 6 back to stance.
+Frames: 1 lance strapped across his back, hand to the belt · 2 brings the small flask up · 3 lifts the flask to the visor slit · 4 drinking, the ember glow in the slit brightens · 5 lowers the flask · 6 back to stance.
 
 Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
 Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
@@ -214,7 +225,7 @@ The knight is about 192 px tall in every cell, centred horizontally, feet on the
 
 #### 11. climb
 ```
-Climbing a ladder, 4 frames, seen from BEHIND (back to the camera), lance strapped across his back.
+Climbing a ladder, 4 frames, seen from BEHIND (back to the camera), lance strapped diagonally across his back.
 Frames: 1 right hand up, left foot up · 2 pulling up · 3 left hand up, right foot up · 4 pulling up. Loops. (Draw the ladder rungs faintly or not at all.)
 
 Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
@@ -251,7 +262,8 @@ Later, when other weapon types get their own sets: `skill_slam` (greatsword), `s
 5. Play the animation at the FPS in the table. Fix jitter by nudging frames 1 px.
 6. **File → Export Sprite Sheet**: Horizontal strip, no padding, PNG, transparent.
    Name it as in the table (`knight_run.png`…) and save into `assets/sprites/knight/`.
-7. Ask Claude to wire it in. (Credits: our own art — add a row "AI-assisted, cleaned by us" in `docs/ops/credits.md`.)
+7. Hide the knight layer and export again as the weapon strip (`lance_<animation>.png`), same frames.
+8. Ask Claude to wire it in. (Credits: our own art — add a row "AI-assisted, cleaned by us" in `docs/ops/credits.md`.)
 
 ## Mobs (to do)
 Same workflow: A character sheet → one prompt per animation. Sizes from the art spec
