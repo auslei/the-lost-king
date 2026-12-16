@@ -114,6 +114,8 @@ func _ready() -> void:
 	if starts_dormant:
 		machine.initial_state = machine.get_node("Dormant")
 	set_solid(solid and not starts_dormant)  # buried ones turn solid when they rise
+	if not flying:
+		set_collision_mask_value(6, true)  # walkers stand on one-way platforms too
 
 
 func _physics_process(delta: float) -> void:
@@ -212,7 +214,7 @@ func keep_off_ledges() -> bool:
 	if flying or not is_on_floor() or velocity.x == 0.0:
 		return false
 	var from := global_position + Vector2(signf(velocity.x) * ledge_look_ahead, -4.0)
-	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 4.0 + max_step_down), 1)  # 1 = world layer
+	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 4.0 + max_step_down), 1 | 32)  # world + platforms
 	if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 		velocity.x = 0.0
 		return true

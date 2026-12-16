@@ -105,6 +105,15 @@ signal potion_refused
 ## Pitch of the swing sound for weapon skills.
 @export var skill_swing_pitch := 0.7
 
+@export_group("Ladders and platforms")
+## Climbing speed on a ladder (px/s).
+@export var climb_speed := 70.0
+## Jumping off a ladder gives this share of a full jump (a small hop).
+@export var ladder_hop := 0.45
+## After jumping off a ladder, it can't be grabbed again for this long (s),
+## so holding Up doesn't snap you straight back on.
+@export var ladder_regrab_time := 0.3
+
 @export_group("Getting hit")
 @export var hurt_time := 0.35
 @export var knockback_speed := 110.0
@@ -144,6 +153,14 @@ var _coyote_timer := 0.0
 var _buffered := {}
 const BUFFERED_ACTIONS := ["dodge", "attack_light", "attack_heavy", "weapon_skill", "switch_weapon", "drink", "swap_potion"]
 var _jump_buffer_timer := 0.0
+## Physics layer 6 = one-way platforms (see scenes/world/platform.gd).
+const PLATFORM_LAYER := 6
+## While dropping through a platform: seconds left, and how low the feet must get
+## before platforms collide again.
+var _drop_time_left := 0.0
+var _drop_below_y := 0.0
+## Counts down after letting go of a ladder (see ladder_regrab_time).
+var ladder_cooldown := 0.0
 var _base_health: float
 var _base_stamina: float
 var _base_focus: float
@@ -180,6 +197,8 @@ func apply_attributes() -> void:
 ## Godot calls this 60 times a second. The current state does the work.
 func _physics_process(delta: float) -> void:
 	parry_cooldown_left = maxf(parry_cooldown_left - delta, 0.0)
+	ladder_cooldown = maxf(ladder_cooldown - delta, 0.0)
+	_update_drop(delta)
 	for action in BUFFERED_ACTIONS:
 		if Input.is_action_just_pressed(action):
 			_buffered[action] = input_buffer_time
@@ -243,8 +262,8 @@ func _equip() -> void:
 
 ## Our light/heavy attack connected: earn some Focus. (Skills don't earn Focus,
 ## or one skill could pay for the next.)
-func _on_hit_landed(_target: Hurtbox) -> void:
-	if machine.is_in(&"Attack"):
+func _on_hit_landed(target: Hurtbox) -> void:
+	if machine.is_in(&"Attack") and not target.owner is BreakableWall:  # walls give no Focus
 		focus.gain(focus_per_hit)
 
 
@@ -283,6 +302,14 @@ func handle_jump(delta: float) -> void:
 	# Jump buffer: remembers a recent press for a short moment.
 	_jump_buffer_timer = jump_buffer_time if Input.is_action_just_pressed("jump") else _jump_buffer_timer - delta
 
+	# Down + Jump while standing on a one-way platform: drop through it instead.
+	# (On normal ground Down + Jump is just a jump.)
+	if _jump_buffer_timer > 0.0 and Input.is_action_pressed("move_down") and standing_on_platform():
+		_jump_buffer_timer = 0.0
+		_coyote_timer = 0.0
+		drop_through()
+		return
+
 	var can_jump := is_on_floor() or _coyote_timer > 0.0
 	if _jump_buffer_timer > 0.0 and can_jump:
 		velocity.y = jump_velocity()
@@ -292,6 +319,39 @@ func handle_jump(delta: float) -> void:
 
 	if Input.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= jump_cut_multiplier
+
+
+## True when everything we stand on is a one-way platform (not half on solid ground).
+func standing_on_platform() -> bool:
+	if not is_on_floor():
+		return false
+	var found := false
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		if c.get_normal().y < -0.5:  # something under our feet
+			if not c.get_collider() is OneWayPlatform:
+				return false
+			found = true
+	return found
+
+
+## Stop colliding with platforms until our feet are below the one we stood on.
+const DROP_DEPTH := 10.0  # px: a bit more than a platform's collision is thick
+
+func drop_through() -> void:
+	set_collision_mask_value(PLATFORM_LAYER, false)
+	_drop_below_y = global_position.y + DROP_DEPTH
+	_drop_time_left = 0.5  # safety net: platforms come back after this anyway
+
+
+func _update_drop(delta: float) -> void:
+	if _drop_time_left <= 0.0:
+		return
+	_drop_time_left -= delta
+	if global_position.y > _drop_below_y or _drop_time_left <= 0.0:
+		_drop_time_left = 0.0
+		if not machine.is_in(&"Climb"):  # climbing manages platforms itself
+			set_collision_mask_value(PLATFORM_LAYER, true)
 
 
 func handle_run(direction: float, delta: float) -> void:
