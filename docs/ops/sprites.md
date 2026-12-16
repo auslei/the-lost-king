@@ -22,6 +22,7 @@ Frame sizes are width × height in pixels. Folder = `assets/sprites/gothicvania-
 | heavy attack | `hero-attack`, played slower | 5 | faked |
 | block | `hero-attack` wind-up frame, held | 1 | faked |
 | parry | 2-frame lance flick + code-drawn spark | 2 | faked |
+| climb (ladder) | `hero-jump` pose, paused, mirrored every 8 px climbed | 1 | faked |
 | roll (dodge) | `hero/hero-crouch` frame, spun in code + ghost trail | 1 | faked |
 | hurt | `hero/hero-hurt` | 1 | placeholder |
 | drink potion | idle frames | — | faked |
@@ -64,7 +65,9 @@ Folder = `assets/sprites/gothicvania-cemetery/environment/`.
 | Graveyard (front layer) | `graveyard.png` | 384 × 123, repeats | Cemetery, Arena, title | placeholder |
 | Trees, bushes, stones | `sliced-objects/tree-*`, `bush-*`, `stone-*` | various | Cemetery | placeholder |
 | Shrine | `sliced-objects/statue.png` | 63 × 75 | `scenes/world/shrine.tscn` | placeholder |
-| Fog gate, pickups (Ashes, shards, sapphires), HUD potion icons, enemy orb | — | — | world / HUD | code-drawn |
+| Fog gate, pickups (Ashes, shards, sapphires), HUD potion icons, enemy orb, Dark Ghost blast ring | — | — | world / HUD | code-drawn |
+| Ladder | — (rails + rungs drawn in `scenes/world/ladder.gd`) | 16 px wide | anywhere | code-drawn |
+| Jump-through platform, breakable wall | cemetery `tileset.png` regions, repeated (`platform.gd`, `breakable_wall.gd`; wall adds a code-drawn crack) | 16 px tiles | anywhere | placeholder |
 
 ## Downloaded, not in the game yet (for the village + new mobs plan)
 
@@ -93,7 +96,7 @@ Nothing in the game draws these yet, or it fakes them. Our own art should cover 
 
 | Character | Action | Why / when |
 |---|---|---|
-| Hero | climb (ladder, up/down loop + top exit) | village ladder (planned) |
+| Hero | climb (ladder, up/down loop + top exit) | faked with the jump pose |
 | Hero | death, drink, land, block, parry, roll, heavy attack | faked today |
 | Hero | weapon skills: charge, slam, flurry | faked today |
 | Hero | one attack set per weapon *type* (thrust, swing, quick stabs) | weapons change hitbox and look; see `docs/research/weapon-sprites-20261216.md` |

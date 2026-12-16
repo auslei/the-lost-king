@@ -57,8 +57,8 @@ Each: HP / damage / Ashes are `@export`s; drops like other mobs; tests for its a
 ## Status
 - [x] 0 — Packs downloaded and checked (public domain).
 - [x] 1 — Import art (town tiles/props/villagers, 4 mobs; credits)
-- [ ] 2 — New mobs
-- [ ] 3 — Traversal + secrets
+- [x] 2 — New mobs: Hell Hound + Hell Beast (fireball extends Orb), Fire Skull (0.6 scale) + Dark Ghost. Tests in `test/test_{hell_hound,hell_beast,fire_skull,dark_ghost}.gd`
+- [x] 3 — Traversal + secrets: `OneWayPlatform`, `Ladder` + `Climb`, `BreakableWall`, `Treasure`. Tests in `test/test_{platforms,ladder,secrets}.gd`. 339 green after merging all three
 - [ ] 4 — Level build. Done ahead of it: villagers Elder Tobin / Mara / Bram (`scenes/npcs/villager_*.tscn`, talks in `story_text.gd`), `HiddenDoor` (`scenes/world/hidden_door.tscn`, goes over a House C roof window), `EndScreen`. Tests: `test/test_village.gd`
 - [ ] 5 — Place mobs
 - [ ] 6 — Integrate, review, run-through
