@@ -46,6 +46,23 @@ From: Human request, 2026-12-16. Builds on docs/plans/m9-cemetery-level-20261215
 
 Each: HP / damage / Ashes are `@export`s; drops like other mobs; tests for its attack hurting, its telegraph, being killable, and its own trick (lunge recovery, swoop return, fireball blocked, can't be hit while vanished).
 
+## Level layout (draft; the Human reshapes it in the editor after)
+
+Today: 0–3900 px, ground surface mostly at row -1, pits at ~1600 and ~2560, the hill (rows -3/-5) 2100–2750, chapel shrine 3000, fog gate 3200, Hellcat 3470, RoadOnward trigger 3840.
+
+| x (px) | Section | Height / secrets | Mobs |
+|---|---|---|---|
+| 0–500 | Gate | as now | — |
+| 500–1300 | Grave field | **Upper route**: a ladder (~1000) up to a run of jump-through platforms (~7 tiles up) over 1000–1250, ending at a **breakable wall** (`wall_id` "grave_alcove") into a small tile alcove: **Treasure shards ×3** | 2 skeletons + **2 Hell Hounds** on the ground (replace one skeleton), **1 Fire Skull** over the platforms |
+| 1300–2100 | Ruins | Stepped jump-through platforms up to the high ledge (-7) | **Hell Beast** on the high ledge (spits across the pit), **Fire Skull** above the pit, skeletons as now |
+| 2100–2900 | The hill | **Hidden room inside the hill**: a breakable wall in the hill's left face (~2140, "hill_crypt") opens a carved room (erase tiles) with **Treasure rare shard ×1** | **Dark Ghost** on the hill, **Hell Hound**, elite skeleton as now; one skeleton → **Hell Beast** on a hill platform |
+| 2900–3150 | Chapel | as now | **Dark Ghost** before the shrine |
+| 3150–3700 | Boss yard | as now | Hellcat |
+| 3700–3900 | Road | RoadOnward trigger **removed**; ground continues right | — |
+| 3900–5600 | **Hollowmere** (new) | Ground extended. Shrine "hollowmere" at the entrance (~3980). Houses/props as background sprites (house-a, house-b, church, well, wagon, lamps, crates, sign). Villagers: Elder Tobin ~4150, Mara ~4500 (by the well), Bram ~4900 (by the Weaver house). **Weaver house** = house-c ~5100: a **ladder** on its side up to a jump-through **roof walkway** at the dormer level; **HiddenDoor** over a dormer window on the walkway (out of jump reach from the ground). **Secret 3**: platforms up over house-b's roof to a breakable wall ("village_attic") → **Treasure red + blue sapphire**. Far right: end wall (tiles) | none (safe village) |
+
+Platforms in the village use a town tileset plank strip; in the Cemetery the default grass/earth strip.
+
 ## Sections
 1. **Import art** — unzip into `assets/sprites/<pack>/`, rows in `docs/ops/credits.md`, update `docs/ops/art-spec.md` "Have" table.
 2. **New mobs** (4, see table) — scenes + new states; tests per mob. Can run in parallel with 3.
