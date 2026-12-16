@@ -63,13 +63,13 @@ Folder = `assets/sprites/gothicvania-cemetery/environment/`.
 
 ## Downloaded, not in the game yet (for the village + new mobs plan)
 
-Both by ansimuz, public domain (CC0). Originals in `~/Downloads/`; only the files we use get copied into `assets/sprites/`.
+Both by ansimuz, public domain (CC0). Imported (only the files we use) into `assets/sprites/gothicvania-town/` (`environment/`, `environment/props/`, `villagers/`) and `assets/sprites/gothicvania-patreon/` (`hell-hound/`, `fire-skull/`, `hell-beast/`, `dark-ghost/`). Rows below move up into the tables above as each goes into the game.
 
 **Gothicvania Town** — `GothicVania-town-files/PNG/`
 
 | Thing | Files | Frame / size | Notes |
 |---|---|---|---|
-| Town tiles | `environment/layers/tileset.png` (+ `sliced-tileset/`) | 592 × 192, 16 px | roofs, walls, door, windows, wooden platforms, stairs. **No ladder** |
+| Town tiles | `environment/layers/tileset.png` | 592 × 192, 16 px | roofs, walls, door, windows, wooden platforms, stairs. **No ladder: ladders are code-drawn** |
 | Town background / middle layers | `environment/layers/background.png`, `middleground.png` | 384 × 288 | |
 | Props | `environment/props-sliced/` | — | house-a/b/c, church, well, wagon, crates, barrel, sign, street lamp |
 | Villagers (4) | `spritesheets/{bearded,hat-man,oldman,woman}-{idle,walk}.png` | 42–52 tall | idle + walk each |

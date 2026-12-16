@@ -19,6 +19,8 @@ From: Human request, 2026-12-16. Builds on docs/plans/m9-cemetery-level-20261215
 | Art | CC0 packs by ansimuz, downloaded to `~/Downloads/` (checked): **Gothicvania Town** (tiles, houses, props, 4 villagers) and **Gothicvania Patreon's Collection**. Details: `docs/ops/sprites.md` |
 | New mobs | All four: Hell Hound, Fire Skull, Hell Beast, Dark Ghost |
 | Ladder art | Town pack has none: draw a simple 16 px ladder tile to match |
+| Height (Human, later the same day) | Levels get upper routes: ladders where there's a ladder, jump-through platforms where there isn't |
+| Secrets | Breakable walls hide rooms with shards, rare shards and sapphires |
 
 ## Assumptions (defaults; say if wrong)
 - The village has a shrine at its entrance (so dying there doesn't send you back before the boss).
@@ -27,6 +29,12 @@ From: Human request, 2026-12-16. Builds on docs/plans/m9-cemetery-level-20261215
 - Ladders are a new reusable `Ladder` node (an Area2D you place and size); climbing is a new player state `Climb`. Jump lets go of the ladder. No attacking while climbing.
 - If the Town pack has no ladder art, a simple 16 px ladder tile is drawn to match.
 - New mobs reuse the existing `Enemy` base and states where possible; each new kind gets its own scene in `scenes/enemies/`.
+
+## Height, platforms, secrets
+- **Jump-through platforms**: tiles on their own physics layer (6, `platforms`) with one-way collision. Jump up through them; **Down + Jump** drops through (touch: stick down + JMP). Enemies stand on them too.
+- **Ladders**: `Ladder` node (Area2D, sized in the editor, drawn with a 16 px ladder tile). Up/Down grabs it, climb both ways, step off at the top onto the floor above, Jump lets go. Works on touch (stick up/down).
+- **Breakable walls**: `BreakableWall` node (solid body + Hurtbox), drawn with the level's wall tiles plus a faint code-drawn crack. Takes `hits_to_break` hits (default 3), crumbles with a dust puff, and stays broken (`GameState` flag by `wall_id`).
+- **Hidden rooms**: 3–4, behind breakable walls, some only reachable by ladder/platforms. Rewards are placed pickups with a `once_id`: collected once, never respawn (`GameState` flag). Spread: shards ×2 rooms, rare shard ×1, sapphires (red + blue) ×1.
 
 ## New mobs
 | Mob | Behaviour | Built from | Placed in |
@@ -41,10 +49,16 @@ Each: HP / damage / Ashes are `@export`s; drops like other mobs; tests for its a
 ## Sections
 1. **Import art** — unzip into `assets/sprites/<pack>/`, rows in `docs/ops/credits.md`, update `docs/ops/art-spec.md` "Have" table.
 2. **New mobs** (4, see table) — scenes + new states; tests per mob. Can run in parallel with 3.
-3. **Ladder + Climb state** — tests: grab with Up/Down, climb both ways, jump off, top/bottom exit, can't grab mid-roll.
-4. **Village + ending** — extend `cemetery.tscn` (load/edit/re-pack, never rebuild): road, houses, NPCs + dialogue in `story_text.gd`, shrine, ladder, hidden door → `EndScreen` (to be continued → title). Tests: NPC lines, door only reachable via ladder, end screen shows and returns to title.
+3. **Traversal + secrets** — `Ladder` + `Climb` state; one-way platforms + drop-through; `BreakableWall`; once-only pickups (`once_id`). Tests: grab with Up/Down, climb both ways, jump off, top exit, can't grab mid-roll; jump up through a platform and land, Down+Jump drops, plain Down doesn't; wall needs N hits, blocks until broken, stays broken after reload; once-only pickup doesn't come back after collecting + reload.
+4. **Level build** — Cemetery gets upper routes (ladders, platforms) and 2 hidden rooms; then the village: extend `cemetery.tscn` (load/edit/re-pack, never rebuild): road, houses, NPCs + dialogue in `story_text.gd`, shrine, ladder, hidden door → `EndScreen` (to be continued → title). Tests: NPC lines, door only reachable via ladder, end screen shows and returns to title.
 5. **Place mobs** in the Cemetery sections between start and boss; check every enemy stands on ground (existing test pattern).
 6. Full suite, `/code-review`, `--write-movie` run-through, Human play-test.
 
 ## Status
-- [ ] 0 — Waiting for the Human to download the two packs.
+- [x] 0 — Packs downloaded and checked (public domain).
+- [ ] 1 — Import art
+- [ ] 2 — New mobs
+- [ ] 3 — Traversal + secrets
+- [ ] 4 — Level build
+- [ ] 5 — Place mobs
+- [ ] 6 — Integrate, review, run-through
