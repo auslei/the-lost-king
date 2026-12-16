@@ -235,6 +235,41 @@ func test_dying_plays_the_death_animation() -> void:
 	assert_true(player.sprite.animation == &"death", "falls back, not just a flinch")
 
 
+# ---------- The lance (weapon sprite) ----------
+
+func test_lance_shows_only_in_combat_moves() -> void:
+	assert_true(not player.weapon_sprite.visible, "idle: no lance in hand")
+	await _press("attack_light")
+	assert_true(player.weapon_sprite.visible, "thrust: lance in hand")
+	await step(40)
+	assert_true(not player.weapon_sprite.visible, "back to idle: hidden again")
+
+
+func test_lance_follows_the_fist_frame_by_frame() -> void:
+	await _press("attack_heavy")
+	var seen := {}
+	for i in 60:
+		if player.sprite.animation != &"attack_heavy":
+			break
+		var pose: Array = Player.HAND[&"attack_heavy"][player.sprite.frame]
+		assert_near(player.weapon_sprite.rotation_degrees, pose[1], 0.01, "angle of frame %d" % player.sprite.frame)
+		assert_true(player.weapon_sprite.position.is_equal_approx(player.sprite.offset + pose[0]),
+			"fist of frame %d" % player.sprite.frame)
+		seen[player.sprite.frame] = true
+		await step(1)
+	assert_true(seen.has(2) and seen.has(5), "raised overhead, then chopped down")
+
+
+func test_each_weapon_has_its_own_lance_length_and_colour() -> void:
+	var lance_scale := player.weapon_sprite.scale.x
+	player.arsenal.switch_next()
+	await step(1)
+	var w := player.weapon()
+	assert_near(player.weapon_sprite.scale.x, w.reach / Player.LANCE_REACH, 0.001, "%s length" % w.display_name)
+	assert_true(player.weapon_sprite.scale.x != lance_scale, "a different weapon looks different")
+	assert_true(player.weapon_sprite.modulate == w.tint, "and has its colour")
+
+
 func test_no_attack_when_stamina_empty() -> void:
 	await _add_dummy(-170)
 	player.stamina.try_spend(1000.0)

@@ -23,4 +23,5 @@ Strips are built by `tools/knight_strips.gd` (cell 100 × 80, feet row 58, legs 
    skill.gd poses use the new frames. Tests: strike timing for both, skills still hit. — **DONE**
 3. **Lance layer**: `Body/Weapon` Sprite2D, a lance image drawn by a tool script; a per-animation,
    per-frame hand table (position + angle) places it; shown only in attacks, block, parry, skill.
-   Tests: visible/hidden per state, follows the frame.
+   Tests: visible/hidden per state, follows the frame. — **DONE** (other weapons: the lance stretched to
+   their reach and tinted; the whole-body tint on attacks is gone).

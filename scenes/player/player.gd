@@ -141,6 +141,8 @@ signal potion_refused
 @onready var body: Node2D = $Body
 @onready var sprite: AnimatedSprite2D = $Body/Sprite
 @onready var hitbox: Hitbox = $Body/Hitbox
+## The weapon in hand, drawn as its own sprite on top of the knight (see HAND).
+@onready var weapon_sprite: Sprite2D = $Body/Weapon
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var health: Health = $Health
 @onready var stamina: Stamina = $Stamina
@@ -189,6 +191,8 @@ func _ready() -> void:
 	add_to_group("player")  # enemies find us with get_first_node_in_group("player")
 	hurtbox.hurt.connect(_on_hurt)
 	hitbox.landed.connect(_on_hit_landed)
+	sprite.frame_changed.connect(_place_weapon)
+	sprite.animation_changed.connect(_place_weapon)
 	# Each player gets its own copy of the hitbox shape, so changing its size
 	# for a weapon's reach doesn't change every other copy of the scene.
 	hitbox_shape().shape = hitbox_shape().shape.duplicate()
@@ -274,6 +278,38 @@ const WEAPON_START := 10.0
 
 func _equip() -> void:
 	set_swing_zone(false)
+	# Until each weapon has its own art, the lance picture stands in for all of them:
+	# stretched to the weapon's reach and coloured with its tint.
+	weapon_sprite.scale.x = weapon().reach / LANCE_REACH
+	weapon_sprite.modulate = weapon().tint
+
+
+## The reach the lance picture is drawn for (tools/make_lance.gd); other weapons stretch it.
+const LANCE_REACH := 46.0
+
+## Where the knight's fist is on each frame that shows the weapon, and the weapon's angle.
+## Fist = pixel in the 100 x 80 animation cell (read off a grid of the frames); angle in
+## degrees: 0 = pointing forward, -90 = straight up, +45 = down into the ground in front.
+## Animations not listed here (idle, run, roll...) hide the weapon.
+const HAND := {
+	&"attack_light": [[Vector2(65, 21), 0.0], [Vector2(72, 21), 0.0], [Vector2(67, 22), 0.0]],
+	&"attack_heavy": [
+		[Vector2(56, 28), -60.0], [Vector2(51, 9), -100.0], [Vector2(50, 3), -110.0],
+		[Vector2(52, 4), -120.0], [Vector2(66, 35), 35.0], [Vector2(62, 38), 45.0],
+		[Vector2(64, 38), 45.0], [Vector2(62, 38), 40.0]],
+	&"block": [[Vector2(64, 20), -60.0], [Vector2(61, 17), -75.0]],
+	&"parry": [[Vector2(62, 30), -30.0], [Vector2(64, 17), -70.0], [Vector2(71, 13), -40.0], [Vector2(72, 16), -20.0]],
+}
+
+
+## Puts the weapon in the knight's fist for the current frame (or hides it).
+func _place_weapon() -> void:
+	var poses: Array = HAND.get(sprite.animation, [])
+	weapon_sprite.visible = sprite.frame < poses.size()
+	if weapon_sprite.visible:
+		var pose: Array = poses[sprite.frame]
+		weapon_sprite.position = sprite.position + sprite.offset + pose[0]
+		weapon_sprite.rotation_degrees = pose[1]
 
 
 ## Shape the sword's hit zone for a light swing or a heavy chop.

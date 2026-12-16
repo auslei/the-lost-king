@@ -27,7 +27,7 @@ Built by `tools/knight_strips.gd` from `assets/sprites/knight/pixellab_test/raw/
 | roll | `knight/knight_roll.png` (tucked frame) | 1 | ours, spun in code |
 | hurt / death / drink | `knight/knight_hurt.png`, `knight_death.png`, `knight_drink.png` | 2 + 7 + 6 | ours |
 | weapon skills | attack frames, frozen | — | reused |
-| the lance | — | — | not drawn yet (plan section 3) |
+| the lance | `knight/lance.png` (drawn by `tools/make_lance.gd`), placed on the fist per frame (`Player.HAND`) | — | ours; other weapons stretch + tint it |
 
 ### Mobs and boss
 
