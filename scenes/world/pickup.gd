@@ -19,6 +19,9 @@ const COLORS := {
 	Kind.BLUE_SAPPHIRE: Color(0.25, 0.4, 1.0),
 }
 
+## Picked up (Treasure listens, to remember it was taken).
+signal collected
+
 var kind := Kind.ASHES
 var amount := 1
 var _floor_y := 0.0
@@ -34,7 +37,7 @@ static func spawn(level: Node2D, pos: Vector2, what: Kind, how_many: int, spread
 	var side := pos + Vector2(spread, -8)
 	if spread != 0.0 and not space.intersect_ray(PhysicsRayQueryParameters2D.create(pos + Vector2(0, -8), side, 1)).is_empty():
 		side.x = pos.x  # a wall right there: drop under the body instead
-	var hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(side, side + Vector2(0, FLOOR_SEARCH), 1))
+	var hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(side, side + Vector2(0, FLOOR_SEARCH), 1 | 32))  # world + platforms
 	if hit.is_empty():
 		give(what, how_many)
 		return null
@@ -115,6 +118,7 @@ func _on_body_entered(body: Node) -> void:
 	if not body is Player or body.health.is_dead():
 		return
 	give(kind, amount)
+	collected.emit()  # before saving, so a listener's flags are saved too
 	GameState.save()
 	PopupText.spawn(body, text(kind, amount), COLORS[kind].lightened(0.3), Vector2(-24, -60 - 12 * kind))  # stacked by kind
 	queue_free()

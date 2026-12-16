@@ -5,7 +5,8 @@ extends State
 func enter(_msg := {}) -> void:
 	var e: Enemy = actor
 	e.set_color(e.normal_color())
-	e.sprite.play(&"walk")
+	# Mobs with a "run" animation (the Hell Hound) use it here; others walk.
+	e.sprite.play(&"run" if e.sprite.sprite_frames.has_animation(&"run") else &"walk")
 
 
 func physics_update(delta: float) -> void:

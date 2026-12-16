@@ -41,6 +41,7 @@ func _ready() -> void:
 	_set_camera_limits()
 	_add_end_walls()
 	hud.bind(player)
+	add_child(preload("res://scenes/ui/touch_controls.tscn").instantiate())  # on-screen buttons; only shown on touch screens
 	if music:
 		Music.play(self, music)
 	else:

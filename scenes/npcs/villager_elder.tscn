@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/npcs/npc.gd" id="1_dkvwe"]
+[ext_resource type="Script" path="res://scenes/cutscenes/elder_talk.gd" id="2_qlqwn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-town/villagers/oldman-idle.png" id="3_kvpr4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jhxlu"]
+atlas = ExtResource("3_kvpr4")
+region = Rect2(0, 0, 34, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iu6bm"]
+atlas = ExtResource("3_kvpr4")
+region = Rect2(34, 0, 34, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7j8dv"]
+atlas = ExtResource("3_kvpr4")
+region = Rect2(68, 0, 34, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xqjwi"]
+atlas = ExtResource("3_kvpr4")
+region = Rect2(102, 0, 34, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dujhi"]
+atlas = ExtResource("3_kvpr4")
+region = Rect2(136, 0, 34, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k7nbv"]
+atlas = ExtResource("3_kvpr4")
+region = Rect2(170, 0, 34, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3sa8p"]
+atlas = ExtResource("3_kvpr4")
+region = Rect2(204, 0, 34, 42)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xa6b2"]
+atlas = ExtResource("3_kvpr4")
+region = Rect2(238, 0, 34, 42)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_u7ve1"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jhxlu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iu6bm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7j8dv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xqjwi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dujhi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k7nbv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3sa8p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xa6b2")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hsyct"]
+size = Vector2(48, 52)
+
+[node name="VillagerElder" type="Area2D" unique_id=2040669474]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_dkvwe")
+conversation = ExtResource("2_qlqwn")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1664339161]
+sprite_frames = SubResource("SpriteFrames_u7ve1")
+animation = &"idle"
+autoplay = "idle"
+centered = false
+offset = Vector2(-17, -42)
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1794855327]
+position = Vector2(0, -26)
+shape = SubResource("RectangleShape2D_hsyct")
+
+[node name="Prompt" type="Label" parent="." unique_id=723481848]
+offset_left = -16.0
+offset_top = -56.0
+offset_right = -16.0
+offset_bottom = -56.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Up/Y  Talk"

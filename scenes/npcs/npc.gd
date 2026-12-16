@@ -16,6 +16,7 @@ var _player: Player
 
 
 func _ready() -> void:
+	prompt.text = TouchControls.prompt(prompt.text)  # "Stick up" on phones
 	prompt.visible = false
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)

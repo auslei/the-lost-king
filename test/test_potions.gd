@@ -129,6 +129,13 @@ func test_mana_potion_refills_focus() -> void:
 	assert_true(GameState.potions.mana == 0 and GameState.potions.health == 1, "a mana potion used")
 
 
+func test_drinking_plays_the_drink_animation() -> void:
+	_hurt_player(50.0)  # full health refuses the potion
+	await _tap("drink")
+	await step(2)
+	assert_true(player.sprite.animation == &"drink", "flask to the visor")
+
+
 func test_hit_while_drinking_wastes_the_potion() -> void:
 	_hurt_player(50.0)
 	await _tap("drink")

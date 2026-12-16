@@ -4,6 +4,9 @@ class_name StoryText
 
 const KNIGHT := "Knight"
 const WANDERER := "Old Wanderer"
+const ELDER := "Elder Tobin"
+const MARA := "Mara"
+const BRAM := "Bram"
 
 ## The knight wakes at the shrine (first time the game starts).
 const INTRO := [
@@ -34,11 +37,42 @@ const FOG_WARNING := [
 ]
 
 
-## The far end of the Cemetery, after Ashmaw falls (stand-in for the next area).
-const ROAD_ONWARD := [
-	[KNIGHT, "The road climbs on, past the cemetery wall..."],
-	[KNIGHT, "Wherever the King went, it was this way."],
-	["", "(The next area is still being built. Thanks for playing!)"],
+## --- Hollowmere, the village past Ashmaw's yard ---
+
+## The village elder: what happened to the King.
+const ELDER_FIRST := [
+	[ELDER, "A knight... walking in from the cemetery road? Then the Grave Cat is dead."],
+	[ELDER, "Ashmaw kept us shut in Hollowmere for longer than I can count."],
+	[KNIGHT, "I'm looking for the King."],
+	[ELDER, "The King? He passed through here once. Before the light began to fail."],
+	[ELDER, "He stayed a night in the old Weaver house, at the end of the street."],
+	[ELDER, "Nobody has opened its door since. Nobody can."],
+]
+const ELDER_REPEAT := [ELDER, "The Weaver house. The King slept there, once."]
+
+## Mara: thanks, and a hint about the secret walls.
+const MARA_FIRST := [
+	[MARA, "You're the one who slew the beast? Thank you. Truly."],
+	[MARA, "My brother used to hide in the cemetery as a boy."],
+	[MARA, "He swore some of the old walls there were hollow. Strike one hard enough, and it crumbles."],
+	[MARA, "He found shards and sapphires behind them. Or so he said."],
+]
+const MARA_REPEAT := [MARA, "Hollow walls. Strike them. My brother always did."]
+
+## Bram: the hint to the hidden door.
+const BRAM_FIRST := [
+	[KNIGHT, "The Weaver house. How do I get in?"],
+	[BRAM, "Not through the front. That door hasn't moved in years."],
+	[BRAM, "But my grandfather said there's a way in from above."],
+	[BRAM, "There's a ladder round the side. Up to the roof. Look at the windows."],
+]
+const BRAM_REPEAT := [BRAM, "From above. The roof windows."]
+
+## The hidden door: a loose shutter on the Weaver house roof. The end of the game for now.
+const HIDDEN_DOOR := [
+	[KNIGHT, "This shutter... it's loose."],
+	[KNIGHT, "There's a crest scratched into the frame. A crown."],
+	[KNIGHT, "He was here."],
 ]
 
 

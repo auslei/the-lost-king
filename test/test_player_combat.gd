@@ -83,6 +83,195 @@ func test_heavy_attack_costs_and_deals_more() -> void:
 		"one heavy hit should land")
 
 
+## The sword's hit zone as a rectangle in the player's local space (facing right).
+func _zone() -> Rect2:
+	var shape := player.hitbox_shape()
+	var size: Vector2 = shape.shape.size
+	return Rect2(shape.position - size / 2.0, size)
+
+
+func _arcs() -> int:
+	var n := 0
+	for c in player.body.get_children():
+		if c is SlashArc:
+			n += 1
+	return n
+
+
+func test_light_swing_hits_a_low_hound() -> void:
+	# Hounds are short (18 px). The old chest-high sword zone passed over them.
+	var hound: Enemy = load("res://scenes/enemies/hell_hound.tscn").instantiate()
+	hound.position = Vector2(-170, 0)
+	world.add_child(hound)
+	await step(1)
+	var hp := hound.health.current
+	await _press("attack_light")
+	await step(20)
+	assert_true(hound.health.current < hp, "a light swing reaches a hound on the ground")
+
+
+func test_heavy_chop_zone_is_taller_and_longer() -> void:
+	var light := _zone()
+	assert_near(light.end.x, player.weapon().reach, 0.001, "light zone ends at the weapon's reach")
+	assert_true(light.end.y > -18.0, "light zone reaches down to hound height")
+	await _press("attack_heavy")
+	var heavy := _zone()
+	assert_near(heavy.end.x, player.weapon().reach * player.heavy_reach_bonus, 0.001, "heavy reaches further")
+	assert_near(heavy.end.y, 0.0, 0.001, "heavy chop reaches the ground")
+	assert_near(heavy.position.y, -player.heavy_zone_top, 0.001, "heavy chop starts above the head")
+	assert_true(heavy.size.y > light.size.y, "heavy zone is taller than light")
+	await step(80)
+	assert_true(player.machine.is_in(&"Move"), "swing over")
+	assert_near(_zone().end.x, player.weapon().reach, 0.001, "back to the light zone after the chop")
+
+
+func test_only_heavy_shows_the_slash_arc() -> void:
+	await _press("attack_light")
+	await step(12)
+	assert_true(_arcs() == 0, "light swing: no chop arc")
+	await step(40)
+	await _press("attack_heavy")
+	var seen := false
+	for i in 30:
+		if _arcs() > 0:
+			seen = true
+			break
+		await step(1)
+	assert_true(seen, "heavy chop draws its arc")
+	await step(40)
+	assert_true(_arcs() == 0, "the arc frees itself")
+
+
+# ---------- Knockback ----------
+
+func _mob(path: String, x: float) -> Enemy:
+	var e: Enemy = load(path).instantiate()
+	e.position = Vector2(x, 0)
+	world.add_child(e)
+	return e
+
+
+## Hit `e` from its left with a shove of `push` px; returns how far it moved.
+func _shove(e: Enemy, push: float) -> float:
+	await step(2)
+	var x0 := e.global_position.x
+	var hit := make_hit(world, 1.0, e.global_position + Vector2(-20, -10))
+	hit.knockback = push
+	e.hurtbox.receive_hit(hit)
+	for i in 30:
+		if not e.is_flinching():
+			break
+		await step(1)
+	return e.global_position.x - x0
+
+
+func test_light_hit_pushes_a_mob_back_a_little() -> void:
+	var e := _mob("res://scenes/enemies/skeleton.tscn", 100)
+	var moved := await _shove(e, player.light_knockback)
+	assert_near(moved, player.light_knockback, 2.0, "light hit: pushed back about %d px" % player.light_knockback)
+
+
+func test_heavy_hit_pushes_a_mob_further() -> void:
+	var e := _mob("res://scenes/enemies/skeleton.tscn", 100)
+	var moved := await _shove(e, player.heavy_knockback)
+	assert_near(moved, player.heavy_knockback, 2.0, "heavy hit: pushed back further")
+
+
+func test_heavy_mob_shrugs_off_light_hits() -> void:
+	var e := _mob("res://scenes/enemies/hell_beast.tscn", 100)
+	assert_true(e.knockback_resistance > player.light_knockback, "Hell Beast is heavier than a light shove")
+	var moved := await _shove(e, player.light_knockback)
+	assert_near(moved, 0.0, 0.5, "light hit doesn't move it")
+	moved = await _shove(e, player.heavy_knockback)
+	assert_near(moved, player.heavy_knockback - e.knockback_resistance, 2.0, "heavy hit nudges it a little")
+
+
+func test_boss_never_moves() -> void:
+	var e := _mob("res://scenes/bosses/hellcat.tscn", 100)
+	await step(2)
+	e.knock_back(1.0, player.heavy_knockback)
+	assert_true(not e.is_flinching(), "the boss shrugs off even a heavy chop")
+
+
+func test_push_stops_at_a_ledge() -> void:
+	var e := _mob("res://scenes/enemies/skeleton.tscn", 395)  # floor ends at x = 400
+	var moved := await _shove(e, player.heavy_knockback)
+	assert_true(moved < 6.0, "not shoved off the edge")
+	assert_true(e.is_on_floor(), "still standing on the floor")
+
+
+func test_swings_carry_their_knockback() -> void:
+	await _press("attack_light")
+	await step(10)
+	assert_near(player.hitbox.knockback, player.light_knockback, 0.001, "light swing shoves lightly")
+	await step(40)
+	await _press("attack_heavy")
+	await step(30)
+	assert_near(player.hitbox.knockback, player.heavy_knockback, 0.001, "heavy chop shoves harder")
+
+
+func test_light_is_a_thrust_and_heavy_a_chop() -> void:
+	await _press("attack_light")
+	assert_true(player.sprite.animation == &"attack_light", "light plays the thrust")
+	await step(40)
+	await _press("attack_heavy")
+	assert_true(player.sprite.animation == &"attack_heavy", "heavy plays the chop")
+
+
+func test_heavy_hits_only_when_the_chop_comes_down() -> void:
+	await _press("attack_heavy")
+	var first_active := -1
+	for i in 90:
+		if player.hitbox.is_active():
+			first_active = player.sprite.frame
+			break
+		await step(1)
+	assert_true(first_active == 4, "hitbox comes on with the downswing, frame 4 (got %d)" % first_active)
+
+
+func test_dying_plays_the_death_animation() -> void:
+	player.hurtbox.receive_hit(make_hit(world, 1000.0, Vector2(-150, 0)))
+	await step(2)
+	assert_true(player.sprite.animation == &"death", "falls back, not just a flinch")
+
+
+# ---------- The lance (weapon sprite) ----------
+
+func test_lance_shows_only_in_combat_moves() -> void:
+	assert_true(not player.weapon_sprite.visible, "idle: no lance in hand")
+	await _press("attack_light")
+	assert_true(player.weapon_sprite.visible, "thrust: lance in hand")
+	await step(40)
+	assert_true(not player.weapon_sprite.visible, "back to idle: hidden again")
+
+
+func test_lance_follows_the_fist_frame_by_frame() -> void:
+	await _press("attack_heavy")
+	var seen := {}
+	for i in 60:
+		if player.sprite.animation != &"attack_heavy":
+			break
+		var pose: Array = Player.HAND[&"attack_heavy"][player.sprite.frame]
+		assert_near(player.weapon_sprite.rotation_degrees, pose[1], 0.01, "angle of frame %d" % player.sprite.frame)
+		assert_true(player.weapon_sprite.position.is_equal_approx(player.sprite.offset + pose[0]),
+			"fist of frame %d" % player.sprite.frame)
+		seen[player.sprite.frame] = true
+		await step(1)
+	assert_true(seen.has(2) and seen.has(5), "raised overhead, then chopped down")
+
+
+func test_each_weapon_shows_its_own_picture() -> void:
+	var seen := {}
+	for i in player.arsenal.weapons.size():
+		var w := player.weapon()
+		assert_true(player.weapon_sprite.texture == w.sprite and w.sprite != null, "%s in hand" % w.display_name)
+		assert_true(player.weapon_sprite.offset == -w.grip, "%s held by its grip" % w.display_name)
+		seen[w.sprite] = true
+		player.arsenal.switch_next()
+		await step(1)
+	assert_true(seen.size() == player.arsenal.weapons.size(), "every weapon looks different")
+
+
 func test_no_attack_when_stamina_empty() -> void:
 	await _add_dummy(-170)
 	player.stamina.try_spend(1000.0)

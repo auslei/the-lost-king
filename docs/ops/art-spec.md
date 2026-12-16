@@ -31,20 +31,13 @@ Every frame of one character uses the **same frame size**, with the feet on the 
 | Boss | idle, walk, 2–4 attacks (each with telegraph), stagger, phase_change, death |
 
 ## Tips for AI tools (Gemini / ChatGPT)
+Full workflow and ready-to-paste prompts: **`docs/ops/sprite-prompts.md`**.
+
 - They are good for **concept art and single key poses**. They are weak at frames that stay identical across an animation.
 - Ask for: "pixel art sprite, 64x64, side view facing right, transparent background, no anti-aliasing, limited palette".
 - Expect to clean up and line frames up by hand (e.g. in Aseprite or LibreSprite) or have an illustrator do it.
 
-## Current placeholder pack
-`assets/sprites/gothicvania-cemetery/` — "Gothicvania Cemetery" by Luis Zuno (ansimuz). Public domain (see `LICENSE.txt`). Sound effects in `assets/audio/sfx/`. The pack's music was **not** imported: it needs a credit to Pascal Belisle if we add it.
+## What we use now
 
-| Have | Size | Animations |
-|---|---|---|
-| Hero | 100 × 59 frame | idle 4, run 6, jump 4, attack 5, crouch 1, hurt 1 |
-| Skeleton (+ clothed) | 44 × 52 | walk 8, rise-from-grave 6 |
-| Ghost | 37 × 65 | float 4 |
-| Hell-gato (beast) | 96 × 53 | run 4 |
-| Enemy death puff | 44 × 52 | 5 |
-| Environment | — | 16 px tileset, background/graveyard/mountains layers (384 px wide, will repeat), props |
-
-**Missing, faked until real art arrives:** roll (crouch frame spun in code + ghost trail), block (attack wind-up frame held), parry (2-frame lance flick + code-drawn spark), heavy attack (slowed attack), death, heal, weapon skills, a boss. These are the first sprites to request.
+Every sprite and background in the game, its animations, and what is faked or missing:
+**`docs/ops/sprites.md`**. All of it is placeholder until our own art replaces it.

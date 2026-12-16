@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="Weapon" format=3]
 
 [ext_resource type="Script" path="res://scripts/weapons/weapon.gd" id="1_weapon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/daggers.png" id="2_fqq6e"]
 
 [resource]
 script = ExtResource("1_weapon")
@@ -14,6 +15,8 @@ heavy_speed = 1.0
 heavy_lunge_speed = 140.0
 reach = 28.0
 tint = Color(0.7, 1, 0.75, 1)
+sprite = ExtResource("2_fqq6e")
+grip = Vector2(3, 2)
 skill = "flurry"
 skill_focus_cost = 40.0
 skill_damage = 9.0

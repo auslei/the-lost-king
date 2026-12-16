@@ -19,6 +19,7 @@ var wallet_label: Label
 
 
 func _ready() -> void:
+	boss_box.position.x = (get_viewport().get_visible_rect().size.x - 480) / 2  # centred on wide phones
 	var row := HBoxContainer.new()
 	row.position = weapon_label.position + Vector2(0, 11)
 	row.add_theme_constant_override("separation", 3)

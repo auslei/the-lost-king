@@ -76,7 +76,6 @@ size = Vector2(100, 50)
 [node name="Hellcat" type="CharacterBody2D" unique_id=425548576]
 collision_layer = 4
 script = ExtResource("1_iashp")
-solid = false
 boss_id = "hellcat"
 display_name = "Ashmaw, the Grave Cat"
 drop_weapon = ExtResource("2_mrj4a")
@@ -86,7 +85,9 @@ attack_range = 50.0
 attack_damage = 20.0
 telegraph_time = 0.5
 stagger_time = 0.8
+knockback_resistance = 100.0
 ashes_reward = 400
+solid = false
 
 [node name="Body" type="Node2D" parent="." unique_id=1752727424]
 

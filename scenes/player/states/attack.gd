@@ -1,13 +1,18 @@
 extends State
 ## A weapon swing. Speed, damage, reach and colour come from the weapon in hand
-## (p.weapon()); all weapons reuse the lance frames until they get their own art.
-## Three phases, driven by the animation frames:
-##   wind-up (frame 0)  →  strike (frames 1-2, hitbox ON)  →  recovery (frames 3-4)
+## (p.weapon()); every weapon uses the knight's two attack animations for now.
+## Three phases, driven by the animation frames (see STRIKE):
+##   wind-up  →  strike (hitbox ON)  →  recovery
+## Light is a quick thrust (attack_light). Heavy is an overhead chop (attack_heavy):
+## a taller, longer hit zone (head to feet) and a slash arc.
 ## You are committed once you swing: no turning, no running. That's the soulslike trade.
 ## Pressing attack again during the strike or recovery queues the next swing.
 
-const STRIKE_START := 1
-const STRIKE_END := 3  # hitbox switches off when this frame begins
+## Per animation: [first strike frame, frame where the hitbox switches off again].
+const STRIKE := {
+	&"attack_light": [1, 2],  # frame 1: arm fully out
+	&"attack_heavy": [4, 6],  # frames 4-5: the chop comes down
+}
 
 var _heavy := false
 var _queued := ""  # "", "light" or "heavy"
@@ -20,9 +25,13 @@ func enter(msg := {}) -> void:
 	p.sprite.frame_changed.connect(_on_frame_changed)
 	p.sprite.animation_finished.connect(_on_animation_finished)
 	var w := p.weapon()
-	p.play_anim(&"attack", w.heavy_speed if _heavy else w.light_speed)
-	p.sprite.modulate = w.tint
+	p.set_swing_zone(_heavy)  # the heavy chop covers more ground
+	p.play_anim(_anim(), w.heavy_speed if _heavy else w.light_speed)
 	Sfx.play(p, Sfx.ATTACK, p.heavy_swing_pitch if _heavy else 1.0)
+
+
+func _anim() -> StringName:
+	return &"attack_heavy" if _heavy else &"attack_light"
 
 
 func exit() -> void:
@@ -30,6 +39,7 @@ func exit() -> void:
 	p.sprite.frame_changed.disconnect(_on_frame_changed)
 	p.sprite.animation_finished.disconnect(_on_animation_finished)
 	p.hitbox.deactivate()
+	p.set_swing_zone(false)
 	p.sprite.speed_scale = 1.0
 	p.sprite.modulate = Color.WHITE
 
@@ -41,7 +51,7 @@ func physics_update(delta: float) -> void:
 		p.apply_friction(delta)
 	p.move_and_slide()
 
-	if p.sprite.frame >= STRIKE_START and _queued == "":
+	if p.sprite.frame >= STRIKE[_anim()][0] and _queued == "":
 		if p.buffered("attack_light"):
 			p.consume("attack_light")
 			_queued = "light"
@@ -52,11 +62,15 @@ func physics_update(delta: float) -> void:
 
 func _on_frame_changed() -> void:
 	var p: Player = actor
-	if p.sprite.frame == STRIKE_START:
-		p.hitbox.activate(p.heavy_damage if _heavy else p.light_damage)
-		if _heavy and p.is_on_floor():
-			p.velocity.x = p.facing() * p.weapon().heavy_lunge_speed
-	elif p.sprite.frame == STRIKE_END:
+	if p.sprite.frame == STRIKE[_anim()][0]:
+		p.hitbox.activate(p.heavy_damage if _heavy else p.light_damage,
+			p.heavy_knockback if _heavy else p.light_knockback)
+		if _heavy:
+			# Show the chop: an arc from over your head down to the ground.
+			SlashArc.spawn(p.body, p.weapon().reach * p.heavy_reach_bonus, p.weapon().tint)
+			if p.is_on_floor():
+				p.velocity.x = p.facing() * p.weapon().heavy_lunge_speed
+	elif p.sprite.frame == STRIKE[_anim()][1]:
 		p.hitbox.deactivate()
 
 

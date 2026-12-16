@@ -1,10 +1,15 @@
 extends State
 ## Free movement: idle, run, jump, fall. Starts attacks, skills, rolls, blocks,
-## potion drinks; switches weapons and potions.
+## potion drinks, ladder climbs; switches weapons and potions.
 
 
 func physics_update(delta: float) -> void:
 	var p: Player = actor
+	# Up at a ladder (or Down on its top) grabs it.
+	var ladder := Ladder.grabbable(p)
+	if ladder:
+		machine.change_to(&"Climb", {"ladder": ladder})
+		return
 	var direction := p.input_direction()
 	p.apply_gravity(delta)
 	p.handle_jump(delta)

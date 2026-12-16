@@ -35,6 +35,20 @@ signal potion_refused
 @export var jump_buffer_time := 0.12
 @export var max_fall_speed := 420.0
 
+@export_group("Attack zone")
+## How tall the light attack's hit zone is (px). It is centred on the body,
+## so a taller zone also reaches low mobs (hounds) and ones just above you.
+@export var light_zone_height := 32.0
+## The heavy attack is an overhead chop: its zone runs from this high above
+## your feet (px) all the way down to the ground.
+@export var heavy_zone_top := 56.0
+## The heavy chop reaches this many times further than the weapon's normal reach.
+@export var heavy_reach_bonus := 1.25
+## How far (px) a light hit shoves a mob back. Heavy mobs shrug some of it off.
+@export var light_knockback := 12.0
+## How far (px) a heavy chop shoves a mob back.
+@export var heavy_knockback := 30.0
+
 @export_group("Focus")
 ## Focus gained each time a light or heavy attack lands.
 @export var focus_per_hit := 8.0
@@ -105,6 +119,20 @@ signal potion_refused
 ## Pitch of the swing sound for weapon skills.
 @export var skill_swing_pitch := 0.7
 
+@export_group("Ladders and platforms")
+## Climbing speed on a ladder (px/s).
+@export var climb_speed := 70.0
+## Jumping off a ladder gives this share of a full jump (a small hop).
+@export var ladder_hop := 0.45
+## After jumping off a ladder, it can't be grabbed again for this long (s),
+## so holding Up doesn't snap you straight back on.
+@export var ladder_regrab_time := 0.3
+## Dropping through a platform: it stays solid again once your feet are this far
+## (px) below where you stood. A bit more than a platform's collision is thick.
+@export var drop_depth := 10.0
+## Safety net (s): platforms become solid again after this, even mid-drop.
+@export var drop_max_time := 0.5
+
 @export_group("Getting hit")
 @export var hurt_time := 0.35
 @export var knockback_speed := 110.0
@@ -113,6 +141,8 @@ signal potion_refused
 @onready var body: Node2D = $Body
 @onready var sprite: AnimatedSprite2D = $Body/Sprite
 @onready var hitbox: Hitbox = $Body/Hitbox
+## The weapon in hand, drawn as its own sprite on top of the knight (see HAND).
+@onready var weapon_sprite: Sprite2D = $Body/Weapon
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var health: Health = $Health
 @onready var stamina: Stamina = $Stamina
@@ -144,6 +174,14 @@ var _coyote_timer := 0.0
 var _buffered := {}
 const BUFFERED_ACTIONS := ["dodge", "attack_light", "attack_heavy", "weapon_skill", "switch_weapon", "drink", "swap_potion"]
 var _jump_buffer_timer := 0.0
+## Physics layer 6 = one-way platforms (see scenes/world/platform.gd).
+const PLATFORM_LAYER := 6
+## While dropping through a platform: seconds left, and how low the feet must get
+## before platforms collide again.
+var _drop_time_left := 0.0
+var _drop_below_y := 0.0
+## Counts down after letting go of a ladder (see ladder_regrab_time).
+var ladder_cooldown := 0.0
 var _base_health: float
 var _base_stamina: float
 var _base_focus: float
@@ -153,6 +191,8 @@ func _ready() -> void:
 	add_to_group("player")  # enemies find us with get_first_node_in_group("player")
 	hurtbox.hurt.connect(_on_hurt)
 	hitbox.landed.connect(_on_hit_landed)
+	sprite.frame_changed.connect(_place_weapon)
+	sprite.animation_changed.connect(_place_weapon)
 	# Each player gets its own copy of the hitbox shape, so changing its size
 	# for a weapon's reach doesn't change every other copy of the scene.
 	hitbox_shape().shape = hitbox_shape().shape.duplicate()
@@ -180,6 +220,8 @@ func apply_attributes() -> void:
 ## Godot calls this 60 times a second. The current state does the work.
 func _physics_process(delta: float) -> void:
 	parry_cooldown_left = maxf(parry_cooldown_left - delta, 0.0)
+	ladder_cooldown = maxf(ladder_cooldown - delta, 0.0)
+	_update_drop(delta)
 	for action in BUFFERED_ACTIONS:
 		if Input.is_action_just_pressed(action):
 			_buffered[action] = input_buffer_time
@@ -235,16 +277,53 @@ const WEAPON_START := 10.0
 
 
 func _equip() -> void:
+	set_swing_zone(false)
+	weapon_sprite.texture = weapon().sprite
+	weapon_sprite.offset = -weapon().grip  # the grip sits on the fist
+
+## Where the knight's fist is on each frame that shows the weapon, and the weapon's angle.
+## Fist = pixel in the 100 x 80 animation cell (read off a grid of the frames); angle in
+## degrees: 0 = pointing forward, -90 = straight up, +45 = down into the ground in front.
+## Animations not listed here (idle, run, roll...) hide the weapon.
+const HAND := {
+	# Thrust: the fist is at the shoulder, so the weapon angles down to stab at waist height.
+	&"attack_light": [[Vector2(65, 21), 25.0], [Vector2(72, 21), 25.0], [Vector2(67, 22), 25.0]],
+	&"attack_heavy": [
+		[Vector2(56, 28), -60.0], [Vector2(51, 9), -100.0], [Vector2(50, 3), -110.0],
+		[Vector2(52, 4), -120.0], [Vector2(66, 35), 35.0], [Vector2(62, 38), 45.0],
+		[Vector2(64, 38), 45.0], [Vector2(62, 38), 40.0]],
+	&"block": [[Vector2(64, 20), -60.0], [Vector2(61, 17), -75.0]],
+	&"parry": [[Vector2(62, 30), -30.0], [Vector2(64, 17), -70.0], [Vector2(71, 13), -40.0], [Vector2(72, 16), -20.0]],
+}
+
+
+## Puts the weapon in the knight's fist for the current frame (or hides it).
+func _place_weapon() -> void:
+	var poses: Array = HAND.get(sprite.animation, [])
+	weapon_sprite.visible = sprite.frame < poses.size()
+	if weapon_sprite.visible:
+		var pose: Array = poses[sprite.frame]
+		weapon_sprite.position = sprite.position + sprite.offset + pose[0]
+		weapon_sprite.rotation_degrees = pose[1]
+
+
+## Shape the sword's hit zone for a light swing or a heavy chop.
+## Remember: +y points DOWN in Godot, and y = 0 is at our feet.
+func set_swing_zone(heavy: bool) -> void:
 	var shape := hitbox_shape()
-	var length := maxf(weapon().reach - WEAPON_START, 1.0)  # reach must be past the body
-	shape.shape.size.x = length
+	var reach := weapon().reach * (heavy_reach_bonus if heavy else 1.0)
+	var length := maxf(reach - WEAPON_START, 1.0)  # reach must be past the body
+	var height := heavy_zone_top if heavy else light_zone_height
+	shape.shape.size = Vector2(length, height)
 	shape.position.x = WEAPON_START + length / 2.0
+	# Light: centred on the body (20 px up). Heavy: bottom edge on the ground.
+	shape.position.y = -height / 2.0 if heavy else -20.0
 
 
 ## Our light/heavy attack connected: earn some Focus. (Skills don't earn Focus,
 ## or one skill could pay for the next.)
-func _on_hit_landed(_target: Hurtbox) -> void:
-	if machine.is_in(&"Attack"):
+func _on_hit_landed(target: Hurtbox) -> void:
+	if machine.is_in(&"Attack") and not target.owner is BreakableWall:  # walls give no Focus
 		focus.gain(focus_per_hit)
 
 
@@ -283,6 +362,14 @@ func handle_jump(delta: float) -> void:
 	# Jump buffer: remembers a recent press for a short moment.
 	_jump_buffer_timer = jump_buffer_time if Input.is_action_just_pressed("jump") else _jump_buffer_timer - delta
 
+	# Down + Jump while standing on a one-way platform: drop through it instead.
+	# (On normal ground Down + Jump is just a jump.)
+	if _jump_buffer_timer > 0.0 and Input.is_action_pressed("move_down") and standing_on_platform():
+		_jump_buffer_timer = 0.0
+		_coyote_timer = 0.0
+		drop_through()
+		return
+
 	var can_jump := is_on_floor() or _coyote_timer > 0.0
 	if _jump_buffer_timer > 0.0 and can_jump:
 		velocity.y = jump_velocity()
@@ -292,6 +379,37 @@ func handle_jump(delta: float) -> void:
 
 	if Input.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= jump_cut_multiplier
+
+
+## True when everything we stand on is a one-way platform (not half on solid ground).
+func standing_on_platform() -> bool:
+	if not is_on_floor():
+		return false
+	var found := false
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		if c.get_normal().y < -0.5:  # something under our feet
+			if not c.get_collider() is OneWayPlatform:
+				return false
+			found = true
+	return found
+
+
+## Stop colliding with platforms until our feet are below the one we stood on.
+func drop_through() -> void:
+	set_collision_mask_value(PLATFORM_LAYER, false)
+	_drop_below_y = global_position.y + drop_depth
+	_drop_time_left = drop_max_time
+
+
+func _update_drop(delta: float) -> void:
+	if _drop_time_left <= 0.0:
+		return
+	_drop_time_left -= delta
+	if global_position.y > _drop_below_y or _drop_time_left <= 0.0:
+		_drop_time_left = 0.0
+		if not machine.is_in(&"Climb"):  # climbing manages platforms itself
+			set_collision_mask_value(PLATFORM_LAYER, true)
 
 
 func handle_run(direction: float, delta: float) -> void:

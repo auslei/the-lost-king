@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/enemy.gd" id="1_325kj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-patreon/hell-beast/hell-beast-breath.png" id="2_ylmvl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-patreon/hell-beast/hell-beast-burn.png" id="3_o4nr1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-patreon/hell-beast/hell-beast-idle.png" id="4_3jork"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="5_cdgh7"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="6_luqkp"]
+[ext_resource type="Script" path="res://scripts/state_machine/state_machine.gd" id="7_b7v1q"]
+[ext_resource type="Script" path="res://scenes/enemies/states/spit.gd" id="8_dqgqj"]
+[ext_resource type="Script" path="res://scenes/enemies/states/dead.gd" id="9_80sg6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hv0p0"]
+atlas = ExtResource("2_ylmvl")
+region = Rect2(0, 0, 64, 64)
+margin = Rect2(5, 96, 10, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4gosq"]
+atlas = ExtResource("2_ylmvl")
+region = Rect2(64, 0, 64, 64)
+margin = Rect2(5, 96, 10, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jlesr"]
+atlas = ExtResource("2_ylmvl")
+region = Rect2(128, 0, 64, 64)
+margin = Rect2(5, 96, 10, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k6ca3"]
+atlas = ExtResource("2_ylmvl")
+region = Rect2(192, 0, 64, 64)
+margin = Rect2(5, 96, 10, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_il1ys"]
+atlas = ExtResource("3_o4nr1")
+region = Rect2(0, 0, 74, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l4seg"]
+atlas = ExtResource("3_o4nr1")
+region = Rect2(74, 0, 74, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ys6jd"]
+atlas = ExtResource("3_o4nr1")
+region = Rect2(148, 0, 74, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bh7b0"]
+atlas = ExtResource("3_o4nr1")
+region = Rect2(222, 0, 74, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sufk0"]
+atlas = ExtResource("3_o4nr1")
+region = Rect2(296, 0, 74, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c4ir1"]
+atlas = ExtResource("3_o4nr1")
+region = Rect2(370, 0, 74, 160)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j7wv2"]
+atlas = ExtResource("4_3jork")
+region = Rect2(0, 0, 55, 67)
+margin = Rect2(9, 93, 19, 93)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_thnhl"]
+atlas = ExtResource("4_3jork")
+region = Rect2(55, 0, 55, 67)
+margin = Rect2(9, 93, 19, 93)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6fptw"]
+atlas = ExtResource("4_3jork")
+region = Rect2(110, 0, 55, 67)
+margin = Rect2(9, 93, 19, 93)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s586d"]
+atlas = ExtResource("4_3jork")
+region = Rect2(165, 0, 55, 67)
+margin = Rect2(9, 93, 19, 93)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w4ps7"]
+atlas = ExtResource("4_3jork")
+region = Rect2(220, 0, 55, 67)
+margin = Rect2(9, 93, 19, 93)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vqiq3"]
+atlas = ExtResource("4_3jork")
+region = Rect2(275, 0, 55, 67)
+margin = Rect2(9, 93, 19, 93)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_qj5cw"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hv0p0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4gosq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jlesr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k6ca3")
+}],
+"loop": 0,
+"name": &"breath",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_il1ys")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_l4seg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ys6jd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bh7b0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sufk0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c4ir1")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j7wv2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_thnhl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6fptw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s586d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w4ps7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vqiq3")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1njmt"]
+size = Vector2(28, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_g7nxo"]
+size = Vector2(32, 56)
+
+[node name="HellBeast" type="CharacterBody2D" unique_id=905612326]
+collision_layer = 4
+script = ExtResource("1_325kj")
+engage_state = &"Spit"
+detect_range = 220.0
+detect_height = 120.0
+attack_damage = 16.0
+telegraph_time = 0.7
+recover_time = 1.6
+knockback_resistance = 16.0
+ashes_reward = 70
+
+[node name="Body" type="Node2D" parent="." unique_id=756593620]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Body" unique_id=1465098481]
+sprite_frames = SubResource("SpriteFrames_qj5cw")
+animation = &"idle"
+autoplay = "idle"
+centered = false
+offset = Vector2(-37, -160)
+flip_h = true
+
+[node name="Health" type="Node" parent="." unique_id=2121722040]
+script = ExtResource("5_cdgh7")
+max_health = 140.0
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=195694764]
+position = Vector2(0, -28)
+shape = SubResource("RectangleShape2D_1njmt")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1649717692]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("6_luqkp")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox" unique_id=306747571]
+position = Vector2(0, -28)
+shape = SubResource("RectangleShape2D_g7nxo")
+
+[node name="StateMachine" type="Node" parent="." unique_id=1111364972 node_paths=PackedStringArray("initial_state")]
+script = ExtResource("7_b7v1q")
+initial_state = NodePath("Spit")
+
+[node name="Spit" type="Node" parent="StateMachine" unique_id=1405664561]
+script = ExtResource("8_dqgqj")
+
+[node name="Dead" type="Node" parent="StateMachine" unique_id=787599710]
+script = ExtResource("9_80sg6")
