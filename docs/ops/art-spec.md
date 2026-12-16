@@ -31,6 +31,8 @@ Every frame of one character uses the **same frame size**, with the feet on the 
 | Boss | idle, walk, 2–4 attacks (each with telegraph), stagger, phase_change, death |
 
 ## Tips for AI tools (Gemini / ChatGPT)
+Full workflow and ready-to-paste prompts: **`docs/ops/sprite-prompts.md`**.
+
 - They are good for **concept art and single key poses**. They are weak at frames that stay identical across an animation.
 - Ask for: "pixel art sprite, 64x64, side view facing right, transparent background, no anti-aliasing, limited palette".
 - Expect to clean up and line frames up by hand (e.g. in Aseprite or LibreSprite) or have an illustrator do it.
