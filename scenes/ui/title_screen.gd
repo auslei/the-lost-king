@@ -34,6 +34,13 @@ func _ready() -> void:
 	yes_button.pressed.connect(_new_game)
 	no_button.pressed.connect(_close_confirm)
 	confirm.visible = false
+	if TouchControls.touch_screen():  # phone: the keyboard list is no use, the buttons label themselves
+		$Controls/List.visible = false
+		var hint := Label.new()
+		hint.name = "TouchHint"
+		hint.text = "Left thumb: drag to move, push up to talk / rest / enter.\nRight thumb: the buttons.   Tap to read on."
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		$Controls.add_child(hint)
 	(continue_button if has_save else new_game_button).grab_focus()
 	if music:
 		Music.play(self, music)

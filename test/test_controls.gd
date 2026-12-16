@@ -48,3 +48,12 @@ func test_menus_a_selects_b_goes_back() -> void:
 	assert_true(JOY_BUTTON_B in _pad_buttons("ui_cancel"), "pad B goes back in menus")
 	assert_true(KEY_ENTER in _keys("ui_accept") and KEY_SPACE in _keys("ui_accept"), "Enter / Space still select")
 	assert_true(KEY_ESCAPE in _keys("ui_cancel"), "Esc still goes back")
+
+
+func test_every_gameplay_action_has_a_touch_control() -> void:
+	var buttons := TouchControls.BUTTONS.map(func(b): return b[0])
+	var on_stick := ["move_left", "move_right", "move_up", "move_down", "interact"]
+	for a in GAMEPLAY:
+		if a == "pause":
+			continue  # unused for now
+		assert_true(a in buttons or a in on_stick, "%s can be done on a phone" % a)
