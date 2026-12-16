@@ -76,6 +76,6 @@ Platforms in the village use a town tileset plank strip; in the Cemetery the def
 - [x] 1 — Import art (town tiles/props/villagers, 4 mobs; credits)
 - [x] 2 — New mobs: Hell Hound + Hell Beast (fireball extends Orb), Fire Skull (0.6 scale) + Dark Ghost. Tests in `test/test_{hell_hound,hell_beast,fire_skull,dark_ghost}.gd`
 - [x] 3 — Traversal + secrets: `OneWayPlatform`, `Ladder` + `Climb`, `BreakableWall`, `Treasure`. Tests in `test/test_{platforms,ladder,secrets}.gd`. 339 green after merging all three
-- [ ] 4 — Level build. Done ahead of it: villagers Elder Tobin / Mara / Bram (`scenes/npcs/villager_*.tscn`, talks in `story_text.gd`), `HiddenDoor` (`scenes/world/hidden_door.tscn`, goes over a House C roof window), `EndScreen`. Tests: `test/test_village.gd`
-- [ ] 5 — Place mobs
+- [x] 4 — Level build: Cemetery upper routes + 3 secrets (`grave_alcove` 3 shards, `hill_crypt` rare shard, `village_attic` red + blue sapphire), Hollowmere 3904–5600 (shrine `hollowmere`, 3 villagers, Weaver house ladder → roof → HiddenDoor at 112 px, out of the 72 px jump). Deviations: hill crypt sits in a dip at the hill foot (the hill face was too short); attic room is in the village's end cliff, reached over house-b. RoadOnward removed. Villagers' pieces/tests: `test/test_village.gd`; layout tests: `test_cemetery.gd`, `test_hollowmere.gd`
+- [x] 5 — Place mobs: hounds ×3, skulls ×2, beasts ×2, dark ghosts ×2. Known: an enemy that chases you into the hill-crypt dip can't climb out
 - [ ] 6 — Integrate, review, run-through
