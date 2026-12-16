@@ -9,7 +9,8 @@ extends State
 ## There's no climbing art, so we fake it: the jump pose, mirrored every rung
 ## (8 px) climbed, which reads as hand-over-hand climbing.
 
-const RUNG := 8.0
+## Px climbed per "rung": the climbing pose flips every this many px.
+@export var rung := 8.0
 
 var ladder: Ladder
 var _climbed := 0.0
@@ -50,8 +51,8 @@ func physics_update(delta: float) -> void:
 	p.global_position.x = ladder.global_position.x
 
 	_climbed += absf(direction * p.climb_speed * delta)
-	if _climbed >= RUNG:
-		_climbed -= RUNG
+	if _climbed >= rung:
+		_climbed -= rung
 		p.body.scale.x = -p.body.scale.x
 
 	var top := ladder.global_position.y

@@ -35,10 +35,10 @@ Drag a `.tscn` from FileSystem onto the view. It lands where you drop it.
 **World** (`scenes/world/`)
 | Piece | What it is | Main settings (Inspector) | Rules |
 |---|---|---|---|
-| `platform.tscn` | Jump-through ledge (jump up through it; Down + Jump drops) | `width_tiles`, `texture` + `region` (which 16 px strip to repeat) | Position = its **top-left** |
-| `ladder.tscn` | Climbable ladder | `height_tiles` | Position = its **top**. The top must be a platform or a gap in the floor. Not over a shrine/NPC/door (Up also interacts) |
+| `platform.tscn` | Jump-through ledge (jump up through it; Down + Jump drops; pad: use the stick for Down) | `width_tiles`, `texture` + `region` (which 16 px strip to repeat) | Position = its **top-left** |
+| `ladder.tscn` | Climbable ladder (pad: use the stick to climb down) | `height_tiles` | Position = its **top**. The top must be a one-way platform (a gap in solid floor does not work). Not over a shrine/NPC/door (Up also interacts) |
 | `breakable_wall.tscn` | Looks like wall, crumbles after a few hits, stays broken | `size_tiles`, `hits_to_break`, **`wall_id`** | Position = top-left. `wall_id` must be unique |
-| `treasure.tscn` | A reward you can take only once | **`once_id`**, `kind` (Ashes, shard, rare shard, red/blue sapphire), `amount` | `once_id` unique. Needs a floor below (the pickup falls) |
+| `treasure.tscn` | A reward you can take only once | **`once_id`**, `kind` (Ashes, shard, rare shard, red/blue sapphire), `amount` | `once_id` required and unique. Needs a floor below (the pickup falls) |
 | `shrine.tscn` | Checkpoint: rest, save, level up | **`shrine_id`** | `shrine_id` unique |
 | `hidden_door.tscn` | Secret way in; ends the game ("To be continued") | — | Place it over a window/door in the background |
 | `fog_gate.tscn` | Boss fog wall | `boss` (pick the boss node) | — |
@@ -64,6 +64,7 @@ Every enemy has its numbers in the Inspector (health, damage, speeds, Ashes rewa
 ### Rules that matter
 - **Enemies go directly under the level** (in the Scene panel they sit under the level's root, not inside another node). Otherwise falling into a pit won't kill them.
 - **Ids must be unique**: every `wall_id`, `once_id` and `shrine_id`. Two the same and the game mixes them up.
+- **A ladder's top must be a one-way platform.** Climbing passes through platforms, not solid tiles: over a gap in a solid floor you fall back down.
 - **Rename** pieces in the Scene panel (double-click the name), e.g. `HoundGraveField2`. It helps later.
 
 ## 5. Tweak in the Inspector

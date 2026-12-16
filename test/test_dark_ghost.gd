@@ -145,3 +145,55 @@ func test_ghost_can_be_killed_and_drops_ashes() -> void:
 	assert_true(drops(world).ashes == e.ashes_reward, "drops its Ashes")
 	await step(40)
 	assert_true(not is_instance_valid(e), "removed after the death puff")
+
+
+## A solid block of world, `size` big, centred on `center`.
+func _block(center: Vector2, size: Vector2) -> void:
+	var body := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = size
+	shape.shape = rect
+	body.add_child(shape)
+	body.position = center
+	world.add_child(body)
+
+
+## True if the ghost's body at `spot` touches no wall or floor.
+func _clear_of_world(e: Enemy, spot: Vector2) -> bool:
+	var body: CollisionShape2D = e.get_node("Collision")
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = body.shape
+	query.transform = Transform2D(0.0, spot + body.position)
+	query.collision_mask = 1
+	return e.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+## Thick walls close on both sides of the player (x -200): a 40 px wide corridor.
+func _corridor() -> void:
+	_block(Vector2(-252, -100), Vector2(64, 200))
+	_block(Vector2(-148, -100), Vector2(64, 200))
+
+
+func test_ghost_in_a_narrow_corridor_appears_above_the_player() -> void:
+	var e := _ghost(Vector2(100, -28))
+	_corridor()
+	await step(2)
+	var blink: State = e.machine.get_node("Blink")
+	for i in 10:
+		var spot: Vector2 = blink.appear_spot(e)
+		assert_near(spot.x, player.global_position.x, 0.5, "both sides walled: right above the player")
+		assert_true(spot.y < player.global_position.y - blink.appear_height, "above their chest")
+		assert_true(_clear_of_world(e, spot), "not inside a wall")
+
+
+func test_ghost_with_no_room_near_the_player_stays_put() -> void:
+	var e := _ghost(Vector2(100, -28))
+	_corridor()
+	_block(Vector2(-200, -64), Vector2(40, 16))  # a low ceiling over the player
+	await step(2)
+	var blink: State = e.machine.get_node("Blink")
+	for i in 10:
+		var spot: Vector2 = blink.appear_spot(e)
+		assert_true(spot == e.global_position, "no free spot: doesn't teleport")
+		assert_true(_clear_of_world(e, spot), "not inside a wall")

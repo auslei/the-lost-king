@@ -152,3 +152,32 @@ func test_hound_is_solid() -> void:
 	var e := _hound(300)
 	await step(2)
 	assert_true(e.get_collision_layer_value(3), "blocks the player like a skeleton")
+
+
+## A wide one-way platform from x = -160 to 160, high above the floor (top y = -150).
+func _high_platform() -> void:
+	var platform: OneWayPlatform = load("res://scenes/world/platform.tscn").instantiate()
+	platform.width_tiles = 20
+	platform.position = Vector2(-160, -150)
+	world.add_child(platform)
+
+
+func test_hound_lunges_along_a_platform_but_not_off_it() -> void:
+	_high_platform()
+	var e := _hound(-40)
+	e.position.y = -150
+	player.global_position = Vector2(60, -150)
+	await step(5)
+	var lunge = e.machine.get_node("Attack")
+	assert_true(lunge._floor_below(e, 100.0), "the platform counts as floor")
+	lunge._leap(e)
+	assert_true(e.velocity.x > 0.0, "player on the same platform: leaps at them")
+	var start_x := e.global_position.x
+	await step(20)
+	assert_true(e.global_position.x - start_x > 20.0, "it really moved along (dx=%.0f)" % (e.global_position.x - start_x))
+	e.global_position = Vector2(100, -150)  # back on the platform, near its end
+	e.velocity = Vector2.ZERO
+	player.global_position = Vector2(220, -150)  # in the air past the end (x = 160)
+	assert_true(not lunge._floor_below(e, 200.0), "past the end: a drop")
+	lunge._leap(e)
+	assert_near(e.velocity.x, 0.0, 0.001, "it would land off the platform: hops on the spot")

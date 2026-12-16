@@ -81,8 +81,9 @@ func _leap(e: Enemy) -> void:
 	Sfx.play(e, Sfx.JUMP, 1.3)
 
 
-## Is there ground at `x`, no deeper than the enemy's `max_step_down` below its feet?
+## Is there ground (or a one-way platform) at `x`, no deeper than the enemy's
+## `max_step_down` below its feet?
 func _floor_below(e: Enemy, x: float) -> bool:
 	var from := Vector2(x, e.global_position.y - 4.0)
-	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 4.0 + e.max_step_down), 1)  # 1 = world
+	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 4.0 + e.max_step_down), 1 | 32)  # world + platforms
 	return not e.get_world_2d().direct_space_state.intersect_ray(ray).is_empty()

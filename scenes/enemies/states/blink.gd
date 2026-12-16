@@ -51,12 +51,31 @@ func physics_update(delta: float) -> void:
 				machine.change_to(&"Shriek")
 
 
-## Next to the player, on a random side — the other side if a wall is in the way.
+## Next to the player, on a random side — the other side if a wall is in the way,
+## right above them if both sides are blocked. If even that is blocked, it stays
+## where it was. Never inside walls or floors.
 func appear_spot(e: Enemy) -> Vector2:
 	var p := e.player()
 	var chest := p.global_position + Vector2(0, -appear_height)
 	var side := 1.0 if randf() < 0.5 else -1.0
-	var ray := PhysicsRayQueryParameters2D.create(chest, chest + Vector2(side * (appear_distance + 16.0), 0), 1)  # 1 = world
-	if not e.get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
-		side = -side
-	return chest + Vector2(side * appear_distance, 0)
+	var dirs := [Vector2(side, 0), Vector2(-side, 0), Vector2.UP]
+	for dir in dirs:
+		var spot: Vector2 = chest + dir * appear_distance
+		if _can_appear(e, chest, spot, dir):
+			return spot
+	return e.global_position  # nowhere safe next to the player: stay put
+
+
+## True if the way from `chest` to `spot` (plus a little margin) is open and the
+## ghost's body would fit at `spot` without touching the world (layer 1).
+func _can_appear(e: Enemy, chest: Vector2, spot: Vector2, dir: Vector2) -> bool:
+	var space := e.get_world_2d().direct_space_state
+	var ray := PhysicsRayQueryParameters2D.create(chest, spot + dir * 16.0, 1)  # 1 = world
+	if not space.intersect_ray(ray).is_empty():
+		return false
+	var body: CollisionShape2D = e.get_node("Collision")
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = body.shape
+	query.transform = Transform2D(0.0, spot + body.position)
+	query.collision_mask = 1
+	return space.intersect_shape(query, 1).is_empty()

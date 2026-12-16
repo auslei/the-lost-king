@@ -157,3 +157,32 @@ func test_skull_can_be_killed_and_drops_ashes() -> void:
 	assert_true(drops(world).ashes == e.ashes_reward, "drops its Ashes")
 	await step(40)
 	assert_true(not is_instance_valid(e), "removed after the death puff")
+
+
+func test_knocked_down_skull_lands_on_a_platform() -> void:
+	var platform: OneWayPlatform = load("res://scenes/world/platform.tscn").instantiate()
+	platform.position = Vector2(268, -48)  # x 268..332, top y = -48
+	world.add_child(platform)
+	var e := _skull(Vector2(300, -100))
+	await step(3)
+	assert_true(not e.get_collision_mask_value(6), "flying: ignores platforms")
+	e.machine.change_to(&"Stagger")
+	await step(40)
+	assert_true(e.is_on_floor(), "landed")
+	assert_true(e.global_position.y < -40.0, "on the platform (top y = -48), not the floor below it (y=%.0f)" % e.global_position.y)
+	await step(int(e.stagger_time * 60))
+	assert_true(not e.machine.is_in(&"Stagger"), "stun over")
+	assert_true(not e.get_collision_mask_value(6), "flying again: platforms ignored again")
+
+
+func test_knocked_down_skull_over_a_pit_stops_falling() -> void:
+	var e := _skull(Vector2(1000, -72))  # the floor ends at x = 800: a pit below
+	await step(3)
+	e.machine.change_to(&"Stagger")
+	var max_fall: float = e.machine.get_node("Stagger").max_fall
+	await step(60)
+	assert_true(e.machine.is_in(&"Stagger"), "still stunned")
+	assert_near(e.global_position.y, -72.0 + max_fall, 1.0, "stopped max_fall px down")
+	await step(30)
+	assert_near(e.global_position.y, -72.0 + max_fall, 1.0, "hovers there, doesn't drop into the pit")
+	assert_true(e.health.current > 0.0, "alive")

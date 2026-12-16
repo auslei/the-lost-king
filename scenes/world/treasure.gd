@@ -5,7 +5,7 @@ extends Node2D
 ## Collecting it sets the GameState flag "treasure:<once_id>", and it never
 ## comes back. Not collected yet? It's there again after a reload.
 
-## Unique name, e.g. "crypt_shards". Empty = can't be remembered (comes back every time).
+## Unique name, e.g. "crypt_shards". Required: without it the treasure is not placed.
 @export var once_id := ""
 @export var kind: Pickup.Kind = Pickup.Kind.SHARD
 @export var amount := 1
@@ -16,12 +16,17 @@ var pickup: Pickup
 
 func _ready() -> void:
 	if once_id == "":
-		push_warning("Treasure '%s' has no once_id: it will come back after collecting" % name)
-	elif GameState.has_flag(flag()):
+		# Without an id it can't be remembered, so it would pay out again on every load.
+		push_error("Treasure '%s' has no once_id: not placed" % name)
+		queue_free()
+		return
+	if GameState.has_flag(flag()):
 		queue_free()
 		return
 	# Wait one physics step: the floor's collision isn't ready while the level is still loading.
 	await get_tree().physics_frame
+	if not is_inside_tree():
+		return  # removed while we waited (e.g. the level was unloaded)
 	pickup = Pickup.spawn(get_parent(), global_position, kind, amount)
 	if pickup:
 		pickup.collected.connect(_on_collected)
@@ -35,6 +40,5 @@ func flag() -> String:
 
 
 func _on_collected() -> void:
-	if once_id != "":
-		GameState.set_flag(flag())
+	GameState.set_flag(flag())
 	queue_free()

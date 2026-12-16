@@ -204,3 +204,48 @@ func test_uncollected_treasure_is_back_after_reload() -> void:
 	await step(30)
 	assert_true(drops(world).shard == 2, "still there to find")
 	assert_true(not GameState.has_flag("treasure:test_gem"), "not marked as taken")
+
+
+func test_treasure_freed_or_removed_while_loading_is_harmless() -> void:
+	var t: Treasure = load("res://scenes/world/treasure.tscn").instantiate()
+	t.once_id = "test_freed"
+	world.add_child(t)
+	t.free()  # gone before the physics step it waits for
+	await step(3)
+	assert_true(drops(world).shard == 0, "nothing placed")
+	assert_true(not GameState.has_flag("treasure:test_freed"), "nothing remembered")
+	# Taken out of the level (not freed yet) before that step: must not try to place itself.
+	var t2: Treasure = load("res://scenes/world/treasure.tscn").instantiate()
+	t2.once_id = "test_removed"
+	world.add_child(t2)
+	world.remove_child(t2)
+	await step(3)
+	assert_true(t2.pickup == null, "nothing placed")
+	assert_true(not GameState.has_flag("treasure:test_removed"), "nothing remembered")
+	t2.free()
+
+
+## A treasure in thin air (no floor below), added to the world.
+func _treasure_in_the_air(id: String) -> void:
+	var t: Treasure = load("res://scenes/world/treasure.tscn").instantiate()
+	t.once_id = id
+	t.kind = Pickup.Kind.SHARD
+	t.amount = 2
+	t.position = Vector2(2000, -40)  # the floor ends at x = 400
+	world.add_child(t)
+	await step(3)
+
+
+func test_treasure_without_id_gives_nothing() -> void:
+	await _treasure_in_the_air("")
+	assert_true(GameState.shards == 0, "no payout")
+	assert_true(drops(world).shard == 0, "no pickup")
+
+
+func test_treasure_over_no_floor_pays_once() -> void:
+	await _treasure_in_the_air("test_air")
+	assert_true(GameState.shards == 2, "paid at once")
+	assert_true(GameState.has_flag("treasure:test_air"), "remembered")
+	await _rebuild()
+	await _treasure_in_the_air("test_air")
+	assert_true(GameState.shards == 2, "not paid again after a reload")

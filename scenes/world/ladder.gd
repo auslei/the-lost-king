@@ -6,19 +6,15 @@ extends Area2D
 ##
 ## Its position is the TOP-MIDDLE: place it at the floor (or platform) it leads
 ## up to, in the middle of a tile column. It hangs `height_tiles` tiles down.
-## A ladder's top should be a one-way platform (scenes/world/platform.tscn) or a
-## gap in the floor at least one tile wide: climbing passes through platforms,
-## not through solid tiles.
+## A ladder's top must be a one-way platform (scenes/world/platform.tscn):
+## climbing passes through platforms, not through solid tiles (a gap in a solid
+## floor doesn't work: you'd fall back down the hole).
 ##
 ## There is no ladder art in the packs, so it is drawn in code: two rails and a
 ## rung every 8 px.
 
 const TILE := 16
 const WIDTH := 16.0
-## How far (px) from the ladder's middle the player's middle can be to grab it.
-const GRAB_REACH := 8.0
-## Standing this close (px) to the top counts as "on the top" for Down.
-const TOP_SNAP := 4.0
 
 const RAIL := Color(0.33, 0.22, 0.15)
 const RUNG := Color(0.45, 0.31, 0.2)
@@ -28,6 +24,10 @@ const SHADOW := Color(0.1, 0.06, 0.07)
 	set(value):
 		height_tiles = maxi(value, 1)
 		_update()
+## How far (px) from the ladder's middle the player's middle can be to grab it.
+@export var grab_reach := 8.0
+## Standing this close (px) to the top counts as "on the top" for Down.
+@export var top_snap := 4.0
 
 
 func _ready() -> void:
@@ -61,12 +61,12 @@ static func grabbable(p: Player) -> Ladder:
 
 ## `feet` = the player's position (their feet).
 func can_grab(feet: Vector2, up: bool, on_floor: bool) -> bool:
-	if absf(feet.x - global_position.x) > GRAB_REACH:
+	if absf(feet.x - global_position.x) > grab_reach:
 		return false
 	var top := global_position.y
 	if up:
 		return feet.y > top + 1.0 and feet.y <= bottom() + 2.0
-	return on_floor and absf(feet.y - top) <= TOP_SNAP
+	return on_floor and absf(feet.y - top) <= top_snap
 
 
 func _update() -> void:

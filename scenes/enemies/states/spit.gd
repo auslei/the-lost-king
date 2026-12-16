@@ -13,11 +13,12 @@ extends State
 @export var fireball_gap := 0.3
 ## How fast the fireballs fly (px/s).
 @export var fireball_speed := 130.0
+## Where the mouth is (fireballs start here), relative to the beast's feet (facing right).
+@export var mouth := Vector2(20, -24)
 
 const WARN := Color(1.0, 0.35, 0.35)
 const FIREBALL := preload("res://scenes/enemies/fireball.tscn")
-## Where the mouth is, relative to the beast's feet (facing right).
-const MOUTH := Vector2(20, -24)
+
 
 enum Phase { WATCH, BREATH, SPIT, REST }
 var _phase := Phase.WATCH
@@ -73,7 +74,7 @@ func _watch(e: Enemy) -> void:
 
 func _spit(e: Enemy) -> void:
 	var ball: Orb = FIREBALL.instantiate()
-	var from := e.global_position + Vector2(MOUTH.x * e.facing(), MOUTH.y)
+	var from := e.global_position + Vector2(mouth.x * e.facing(), mouth.y)
 	ball.setup(from, Vector2(e.facing() * fireball_speed, 0.0), e.attack_damage)
 	e.get_parent().add_child(ball)
 	Sfx.play(e, Sfx.ATTACK, 0.6)

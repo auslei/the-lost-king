@@ -113,6 +113,11 @@ signal potion_refused
 ## After jumping off a ladder, it can't be grabbed again for this long (s),
 ## so holding Up doesn't snap you straight back on.
 @export var ladder_regrab_time := 0.3
+## Dropping through a platform: it stays solid again once your feet are this far
+## (px) below where you stood. A bit more than a platform's collision is thick.
+@export var drop_depth := 10.0
+## Safety net (s): platforms become solid again after this, even mid-drop.
+@export var drop_max_time := 0.5
 
 @export_group("Getting hit")
 @export var hurt_time := 0.35
@@ -336,12 +341,10 @@ func standing_on_platform() -> bool:
 
 
 ## Stop colliding with platforms until our feet are below the one we stood on.
-const DROP_DEPTH := 10.0  # px: a bit more than a platform's collision is thick
-
 func drop_through() -> void:
 	set_collision_mask_value(PLATFORM_LAYER, false)
-	_drop_below_y = global_position.y + DROP_DEPTH
-	_drop_time_left = 0.5  # safety net: platforms come back after this anyway
+	_drop_below_y = global_position.y + drop_depth
+	_drop_time_left = drop_max_time
 
 
 func _update_drop(delta: float) -> void:
