@@ -83,6 +83,65 @@ func test_heavy_attack_costs_and_deals_more() -> void:
 		"one heavy hit should land")
 
 
+## The sword's hit zone as a rectangle in the player's local space (facing right).
+func _zone() -> Rect2:
+	var shape := player.hitbox_shape()
+	var size: Vector2 = shape.shape.size
+	return Rect2(shape.position - size / 2.0, size)
+
+
+func _arcs() -> int:
+	var n := 0
+	for c in player.body.get_children():
+		if c is SlashArc:
+			n += 1
+	return n
+
+
+func test_light_swing_hits_a_low_hound() -> void:
+	# Hounds are short (18 px). The old chest-high sword zone passed over them.
+	var hound: Enemy = load("res://scenes/enemies/hell_hound.tscn").instantiate()
+	hound.position = Vector2(-170, 0)
+	world.add_child(hound)
+	await step(1)
+	var hp := hound.health.current
+	await _press("attack_light")
+	await step(20)
+	assert_true(hound.health.current < hp, "a light swing reaches a hound on the ground")
+
+
+func test_heavy_chop_zone_is_taller_and_longer() -> void:
+	var light := _zone()
+	assert_near(light.end.x, player.weapon().reach, 0.001, "light zone ends at the weapon's reach")
+	assert_true(light.end.y > -18.0, "light zone reaches down to hound height")
+	await _press("attack_heavy")
+	var heavy := _zone()
+	assert_near(heavy.end.x, player.weapon().reach * player.heavy_reach_bonus, 0.001, "heavy reaches further")
+	assert_near(heavy.end.y, 0.0, 0.001, "heavy chop reaches the ground")
+	assert_near(heavy.position.y, -player.heavy_zone_top, 0.001, "heavy chop starts above the head")
+	assert_true(heavy.size.y > light.size.y, "heavy zone is taller than light")
+	await step(80)
+	assert_true(player.machine.is_in(&"Move"), "swing over")
+	assert_near(_zone().end.x, player.weapon().reach, 0.001, "back to the light zone after the chop")
+
+
+func test_only_heavy_shows_the_slash_arc() -> void:
+	await _press("attack_light")
+	await step(12)
+	assert_true(_arcs() == 0, "light swing: no chop arc")
+	await step(40)
+	await _press("attack_heavy")
+	var seen := false
+	for i in 30:
+		if _arcs() > 0:
+			seen = true
+			break
+		await step(1)
+	assert_true(seen, "heavy chop draws its arc")
+	await step(40)
+	assert_true(_arcs() == 0, "the arc frees itself")
+
+
 func test_no_attack_when_stamina_empty() -> void:
 	await _add_dummy(-170)
 	player.stamina.try_spend(1000.0)

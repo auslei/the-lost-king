@@ -3,6 +3,7 @@ extends State
 ## (p.weapon()); all weapons reuse the lance frames until they get their own art.
 ## Three phases, driven by the animation frames:
 ##   wind-up (frame 0)  →  strike (frames 1-2, hitbox ON)  →  recovery (frames 3-4)
+## Heavy is an overhead chop: a taller, longer hit zone (head to feet) and a slash arc.
 ## You are committed once you swing: no turning, no running. That's the soulslike trade.
 ## Pressing attack again during the strike or recovery queues the next swing.
 
@@ -20,6 +21,7 @@ func enter(msg := {}) -> void:
 	p.sprite.frame_changed.connect(_on_frame_changed)
 	p.sprite.animation_finished.connect(_on_animation_finished)
 	var w := p.weapon()
+	p.set_swing_zone(_heavy)  # the heavy chop covers more ground
 	p.play_anim(&"attack", w.heavy_speed if _heavy else w.light_speed)
 	p.sprite.modulate = w.tint
 	Sfx.play(p, Sfx.ATTACK, p.heavy_swing_pitch if _heavy else 1.0)
@@ -30,6 +32,7 @@ func exit() -> void:
 	p.sprite.frame_changed.disconnect(_on_frame_changed)
 	p.sprite.animation_finished.disconnect(_on_animation_finished)
 	p.hitbox.deactivate()
+	p.set_swing_zone(false)
 	p.sprite.speed_scale = 1.0
 	p.sprite.modulate = Color.WHITE
 
@@ -54,8 +57,11 @@ func _on_frame_changed() -> void:
 	var p: Player = actor
 	if p.sprite.frame == STRIKE_START:
 		p.hitbox.activate(p.heavy_damage if _heavy else p.light_damage)
-		if _heavy and p.is_on_floor():
-			p.velocity.x = p.facing() * p.weapon().heavy_lunge_speed
+		if _heavy:
+			# Show the chop: an arc from over your head down to the ground.
+			SlashArc.spawn(p.body, p.weapon().reach * p.heavy_reach_bonus, p.weapon().tint)
+			if p.is_on_floor():
+				p.velocity.x = p.facing() * p.weapon().heavy_lunge_speed
 	elif p.sprite.frame == STRIKE_END:
 		p.hitbox.deactivate()
 

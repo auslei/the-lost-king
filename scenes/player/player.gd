@@ -35,6 +35,16 @@ signal potion_refused
 @export var jump_buffer_time := 0.12
 @export var max_fall_speed := 420.0
 
+@export_group("Attack zone")
+## How tall the light attack's hit zone is (px). It is centred on the body,
+## so a taller zone also reaches low mobs (hounds) and ones just above you.
+@export var light_zone_height := 32.0
+## The heavy attack is an overhead chop: its zone runs from this high above
+## your feet (px) all the way down to the ground.
+@export var heavy_zone_top := 56.0
+## The heavy chop reaches this many times further than the weapon's normal reach.
+@export var heavy_reach_bonus := 1.25
+
 @export_group("Focus")
 ## Focus gained each time a light or heavy attack lands.
 @export var focus_per_hit := 8.0
@@ -259,10 +269,20 @@ const WEAPON_START := 10.0
 
 
 func _equip() -> void:
+	set_swing_zone(false)
+
+
+## Shape the sword's hit zone for a light swing or a heavy chop.
+## Remember: +y points DOWN in Godot, and y = 0 is at our feet.
+func set_swing_zone(heavy: bool) -> void:
 	var shape := hitbox_shape()
-	var length := maxf(weapon().reach - WEAPON_START, 1.0)  # reach must be past the body
-	shape.shape.size.x = length
+	var reach := weapon().reach * (heavy_reach_bonus if heavy else 1.0)
+	var length := maxf(reach - WEAPON_START, 1.0)  # reach must be past the body
+	var height := heavy_zone_top if heavy else light_zone_height
+	shape.shape.size = Vector2(length, height)
 	shape.position.x = WEAPON_START + length / 2.0
+	# Light: centred on the body (20 px up). Heavy: bottom edge on the ground.
+	shape.position.y = -height / 2.0 if heavy else -20.0
 
 
 ## Our light/heavy attack connected: earn some Focus. (Skills don't earn Focus,
