@@ -40,6 +40,8 @@ Frame sizes are width × height in pixels. Folder = `assets/sprites/gothicvania-
 | Hell Hound | `scenes/enemies/hell_hound.tscn` | `gothicvania-patreon/hell-hound/` (faces left, `flip_h`) | 64 × 32 (jump 65 × 48) | idle 6, walk 12 (patrol), run 5 (chase), jump 6 (lunge; wind-up = frame 0 + red tint) | death (uses `enemy-death` puff), hurt (white flash) |
 | Hell Beast | `scenes/enemies/hell_beast.tscn` | `gothicvania-patreon/hell-beast/` (faces left) | 55 × 67 (burn 74 × 160) | idle 6, breath 4 (telegraph + red tint), burn 6 (death) | hurt (white flash) |
 | Fireball (Hell Beast) | `scenes/enemies/fireball.tscn` | `hell-beast/fire-ball.png` | 19 × 16 | fly 3 (gold tint when parried) | — |
+| Fire Skull | `scenes/enemies/fire_skull.tscn` | `gothicvania-patreon/fire-skull/` (faces left, shown at 0.6 scale) | 96 × 112 | burn 8 (fly / swoop; flare = tint + pulse), stunned 4 (`fire-skull-no-fire.png`, after a parry) | death (`enemy-death` puff) |
+| Dark Ghost | `scenes/enemies/dark_ghost.tscn` | `gothicvania-patreon/dark-ghost/` (faces left) | 64 × 80 | idle 7, vanish 7, appear 6, shriek 4 (blast ring is code-drawn) | death (`enemy-death` puff) |
 | Training dummy (Arena) | `scenes/enemies/training_dummy.tscn` | `skeleton` | 44 × 52 | 1 frame | — |
 | Death puff (all enemies) | — | `enemy-death` | 44 × 52 | 5 | — |
 | Unused | — | `ghost-halo`, `skeleton-rise-clothed` | | | |
@@ -82,8 +84,6 @@ Both by ansimuz, public domain (CC0). Imported (only the files we use) into `ass
 
 | Candidate | Files (`<name>-Files/PNG/`) | Frame | Animations |
 |---|---|---|---|
-| Fire Skull | `fire-skull.png` | 96 × 112 | burn/fly 8 |
-| Dark Ghost | `ghost-{idle,appears,vanish,shriek}.png` | 64 × 80 | idle 7, appear 6, vanish 7, shriek 4 |
 | Demon | `demon-{idle,attack}.png`, `breath*.png` | 160 × 144 / 240 × 192 | big: a future boss |
 | Nightmare (horse), wolf, Gothic hero, castle tiles | — | — | not planned |
 
