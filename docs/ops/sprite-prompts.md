@@ -23,29 +23,28 @@ prompts: it pushes the AI toward copies of their designs, which we can't use (an
 
 ## The workflow (per character)
 
-1. **Design sheet** — prompt A below. Generate until you like it. This picture is the
-   **reference**: attach it to every later prompt.
-2. **Reference frame** — prompt B: one idle frame at the real size. Clean it up and fix the palette.
-   Everything else is matched to it.
-3. **One animation per request** — prompt C + the animation's block. Attach the design sheet
-   *and* the cleaned reference frame.
-4. **Clean up** (checklist below), export, put the PNGs in `assets/sprites/knight/`.
-5. Tell Claude: "new knight sprites are in" — Claude wires them in and updates `docs/ops/sprites.md`.
+1. **Character sheet** (prompt A below). You have this for the hero. It is the reference:
+   attach it to **every** animation prompt.
+2. **One animation per request.** Copy a prompt from "Hero animation prompts" below as it is;
+   nothing to fill in. A new chat now and then helps if the knight starts drifting.
+3. **Clean up** (checklist below): shrink to real size, snap colours to the palette, line the frames up.
+4. Save the PNGs in `assets/sprites/knight/` and tell Claude "new knight sprites are in".
+   Claude slices them and wires them into the game.
+
+Why no palette in the prompts: the attached sheet already shows the colours. AI still sneaks in
+extra shades, so the palette is used in cleanup (step 2 of the checklist) to snap them back.
 
 Tips when frames drift:
-- Ask for **fewer frames** (2–3 key poses) and draw the in-betweens yourself.
-- Say "keep the design, colours and proportions **identical** to the attached reference".
-- Ask for the sheet **at 4× size** (each game pixel = a 4 × 4 block); you shrink it later with
-  "nearest neighbour". Small images straight from the AI come out blurry.
-- New chat if it keeps drifting; re-attach the references.
+- Say "keep the design **identical** to the attached sheet" (the prompts already do) and re-attach it.
+- Ask for **fewer frames** (just the key poses) and draw the in-betweens yourself.
+- If one frame is bad, ask to redo only that frame, then paste it in during cleanup.
 
 ## Weapons: decide before drawing attacks
 
 `docs/research/weapon-sprites-20261216.md` recommends, long term, a hero with empty hands plus
 a separate weapon layer. AI handles that badly (the weapon won't line up frame to frame).
 **First pass: draw the knight holding his lance**, like today's placeholder. That works in the
-game straight away (other weapons keep their colour tint). Split weapons into layers later,
-when attacks per weapon type are drawn (by hand or an artist).
+game straight away (other weapons keep their colour tint). Split weapons into layers later.
 
 ---
 
@@ -57,21 +56,20 @@ Weary, quiet, persistent. Not shiny: everything he wears is old, dented, and ash
 Read at 48 px tall, he needs a **strong silhouette**: closed helm with a glowing slit, ragged
 cape, long lance.
 
-### Palette (paste with every prompt)
-18 colours. Hex codes:
+### Palette (for cleanup, not for prompts)
+18 colours. Save them once as `knight.gpl` in Aseprite / LibreSprite.
 - Outline / deepest shadow: `#0e0c12`
 - Steel (blackened): `#1d1c24`, `#2e2d38`, `#4a4957`, `#6d6c7a`, `#9a99a6` (highlight only)
 - Cloak (ash grey-olive): `#1f2219`, `#353a2a`, `#545a43`, `#7a7f63`
 - Tarnished gold trim: `#4d3b1c`, `#8a6a2e`, `#c39a4a`
 - Leather: `#2b1b14`, `#4e3324`
 - Ember glow (visor slit, rare accents): `#e0662a`, `#ffb04a`
-- Skin: none visible (fully armoured)
 
-### A. Design sheet (concept, not game-ready)
+### A. Character sheet (done for the hero)
 ```
 Character design sheet for an original dark-fantasy knight, pixel art style.
 Show the same character three times side by side: front view, side view facing right, back view.
-Full body, standing, neutral pose. Plain flat light-grey background. Add a row of the palette swatches underneath.
+Full body, standing, neutral pose. Plain flat light-grey background.
 
 The knight: tall and lean, slightly hunched, weary posture. Closed rounded great helm with a single
 narrow horizontal visor slit; a faint ember-orange glow inside the slit. Blackened, dented steel
@@ -79,61 +77,162 @@ plate armour over dark chainmail, thin tarnished-gold trim on the helm rim and p
 tattered cape in ash grey with an olive tint, draped over the left shoulder, ragged torn hem down to
 the calves. Leather belts crossing the waist with a small hanging flask. Holds a long plain iron lance,
 point up, in the right hand. Nothing shiny: worn, ash-stained, melancholy. Gothic, solemn mood.
-
-Pixel art: crisp hard pixel edges, no anti-aliasing, no blur, no soft gradients. Limited palette:
-use only these colours: [paste the palette]
+Crisp hard pixel edges, no anti-aliasing, no blur, no soft gradients, muted limited colours.
 ```
 
-### B. Reference frame (the real size)
-```
-Pixel art game sprite of the knight in the attached design sheet, idle standing pose,
-side view facing right, lance held upright in the right hand, cape hanging still.
+### Hero animation prompts
 
-Exact format: one 64x64 pixel cell, drawn at 4x scale (256x256 image, every game pixel a 4x4 block).
-The knight is about 48 pixels tall (192 px at 4x), feet on the bottom row of the cell, centred horizontally.
-Transparent background. 1-pixel dark outline (#0e0c12) around the silhouette.
-Crisp hard pixels, no anti-aliasing, no blur, no gradients, no dithering noise.
-Use only these colours: [paste the palette]
-Keep the design identical to the attached sheet.
-```
+Attach the character sheet, then paste one block. 12 requests in all (some animations share a
+sheet). FPS = how fast the game plays it; you need it when previewing in cleanup.
 
-### C. Animation sheet (use for every animation below)
-```
-Pixel art sprite sheet animation of the knight in the attached reference images
-(design sheet + idle frame). Keep his design, colours and proportions IDENTICAL to the references.
-Animation: [NAME] — [N] frames.
-Frames: [paste the frame list]
-
-Exact format: a single horizontal row of [N] cells, each cell 64x64 pixels, drawn at 4x scale
-(each cell 256x256, every game pixel a 4x4 block), so the image is [N x 256] x 256 pixels.
-Side view, facing right. Feet on the same bottom line in every cell (except where the frame list says
-he leaves the ground), character centred in each cell, about 48 pixels tall.
-Transparent background. 1-pixel dark outline. Crisp hard pixels, no anti-aliasing, no blur,
-no gradients, no motion-blur smears. Use only these colours: [paste the palette]
-```
-
-### Hero animations (frame lists to paste into C)
-
-Frame counts match `docs/ops/art-spec.md`. FPS is how fast the game plays them.
-
-| # | Animation (file name) | Frames | FPS | Frame list (paste into prompt C) |
+| # | Sheet | Becomes | Frames | FPS |
 |---|---|---|---|---|
-| 1 | idle (`knight_idle.png`) | 6 | 6 | 1 neutral stand, lance upright · 2 chest rises slightly · 3 shoulders up 1 px, cape sways back · 4 hold · 5 exhale, shoulders down · 6 back to 1. Subtle: only breathing and cape. |
-| 2 | run (`knight_run.png`) | 8 | 12 | A full running cycle, lance held forward low at the hip: 1 contact right foot · 2 down · 3 passing · 4 up · 5 contact left foot · 6 down · 7 passing · 8 up. Cape streams behind and bounces. |
-| 3 | jump (`knight_jump.png`) | 2 | 8 | 1 take-off: knees bent, pushing up · 2 rising: legs tucked, cape flowing down behind. Feet off the ground in frame 2. |
-| 4 | fall (`knight_fall.png`) | 2 | 8 | 1 falling: legs reaching down, cape lifting up · 2 same with cape higher (loops). Off the ground. |
-| 5 | land (`knight_land.png`) | 2 | 12 | 1 impact crouch, knees deep, cape settling · 2 rising back to stand. |
-| 6 | attack_light (`knight_attack_light.png`) | 5 | 14 | Quick lance thrust: 1 wind-up: lance pulled back, weight on back foot (clear telegraph) · 2 thrust starts, front foot steps · 3 full extension, lance straight out at chest height (the hit) · 4 hold extended · 5 pull back to stance. |
-| 7 | attack_heavy (`knight_attack_heavy.png`) | 7 | 10 | Big two-handed lunge: 1 deep wind-up, lance high over shoulder, body coiled · 2 hold (telegraph) · 3 step and drive forward · 4 full lunge, lance far out, body low and stretched (the hit) · 5 hold · 6 recover, pull back · 7 stance. |
-| 8 | roll (`knight_roll.png`) | 6 | 16 | Forward dodge roll: 1 duck and lean forward · 2 tucked ball, cape wrapping · 3 upside down mid-roll · 4 tucked ball · 5 coming up on one knee · 6 standing up. Lance held close along the body. |
-| 9 | block (`knight_block.png`) | 2 | 8 | 1 raising the guard: lance shaft held across the body diagonally, braced · 2 braced guard (held while blocking). |
-| 10 | block_hit (`knight_block_hit.png`) | 2 | 12 | 1 pushed back half a step, guard rattled, sparks off the shaft · 2 back to braced guard. |
-| 11 | parry (`knight_parry.png`) | 4 | 16 | Sharp deflect: 1 guard · 2 snap the shaft outward-up to knock the blow aside · 3 shaft high, body open (the parry moment) · 4 back to guard. |
-| 12 | hurt (`knight_hurt.png`) | 2 | 10 | 1 recoil: head and shoulders thrown back, one foot lifted · 2 stagger, hunched. |
-| 13 | death (`knight_death.png`) | 8 | 8 | 1 hit hard, recoil · 2 lance slips · 3 falls to one knee · 4 knee, head bowed, lance dropping · 5 tipping forward · 6 falling · 7 face-down on the ground, cape over him · 8 still (last frame held). Lance lies beside him. |
-| 14 | drink (`knight_drink.png`) | 6 | 8 | Drinks from the flask (health/Focus potion): 1 lance planted, hand to belt · 2 flask up · 3 lifts helm visor slightly / flask to the slit · 4 drinking, tiny ember glow brightens · 5 lowers flask · 6 back to stance. |
-| 15 | climb (`knight_climb.png`) | 4 | 8 | Climbing a ladder, seen from **behind** (back to camera), lance strapped across his back: 1 right hand up, left foot up · 2 pulling up · 3 left hand up, right foot up · 4 pulling up. Loops. |
-| 16 | skill_charge (`knight_skill_charge.png`) | 6 | 12 | The lance skill, a charging rush: 1 crouch low, lance levelled, ember glow on the tip (telegraph) · 2 hold · 3 burst forward · 4 sprinting with lance levelled, cape flat behind · 5 same (loops while charging) · 6 skid to a stop. |
+| 1 | idle | `knight_idle.png` | 6 | 6 |
+| 2 | run | `knight_run.png` | 8 | 12 |
+| 3 | jump / fall / land | `knight_jump.png, knight_fall.png, knight_land.png` | 2 + 2 + 2 | 8 / 8 / 12 |
+| 4 | attack_light | `knight_attack_light.png` | 5 | 14 |
+| 5 | attack_heavy | `knight_attack_heavy.png` | 7 | 10 |
+| 6 | roll | `knight_roll.png` | 6 | 16 |
+| 7 | block / block_hit / parry | `knight_block.png, knight_block_hit.png, knight_parry.png` | 2 + 2 + 4 | 8 / 12 / 16 |
+| 8 | hurt | `knight_hurt.png` | 2 | 10 |
+| 9 | death | `knight_death.png` | 8 | 8 |
+| 10 | drink | `knight_drink.png` | 6 | 8 |
+| 11 | climb | `knight_climb.png` | 4 | 8 |
+| 12 | skill_charge | `knight_skill_charge.png` | 6 | 12 |
+
+For the shared sheets: in cleanup, cut them into the separate files listed (e.g. frames 1-2 → `knight_jump.png`).
+
+#### 1. idle
+```
+Idle breathing, 6 frames.
+Frames: 1 neutral stand, lance upright in the right hand · 2 chest rises slightly · 3 shoulders up a little, cape sways back · 4 hold · 5 exhale, shoulders down · 6 same as frame 1. Subtle: only breathing and the cape move.
+
+Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
+Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
+Format: a grid of square cells, 4 cells per row, filled left to right, then the next row. Each cell is 256x256 (a 64x64 game sprite drawn at 4x: every game pixel is a 4x4 block). One frame per cell, nothing crossing into the next cell. Transparent background (or plain flat light grey if transparent is not possible). No text, no numbers, no frame borders.
+The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell.
+```
+
+#### 2. run
+```
+Running cycle, 8 frames.
+Frames: lance held forward and low at the hip. 1 right foot touches down · 2 body lowest · 3 legs passing · 4 body highest · 5 left foot touches down · 6 body lowest · 7 legs passing · 8 body highest. Cape streams behind and bounces.
+
+Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
+Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
+Format: a grid of square cells, 4 cells per row, filled left to right, then the next row. Each cell is 256x256 (a 64x64 game sprite drawn at 4x: every game pixel is a 4x4 block). One frame per cell, nothing crossing into the next cell. Transparent background (or plain flat light grey if transparent is not possible). No text, no numbers, no frame borders.
+The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell.
+```
+
+#### 3. jump / fall / land
+```
+Jump, fall and land, 6 frames.
+Frames: 1 take-off: knees bent, pushing up · 2 rising: legs tucked, cape flowing down behind · 3 falling: legs reaching down, cape lifting up · 4 falling, cape higher · 5 landing impact: deep crouch, cape settling · 6 rising back to stand.
+
+Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
+Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
+Format: a grid of square cells, 4 cells per row, filled left to right, then the next row. Each cell is 256x256 (a 64x64 game sprite drawn at 4x: every game pixel is a 4x4 block). One frame per cell, nothing crossing into the next cell. Transparent background (or plain flat light grey if transparent is not possible). No text, no numbers, no frame borders.
+The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell, except frames 2-4, where he is in the air (a little higher in the cell).
+```
+
+#### 4. attack_light
+```
+Quick lance thrust (light attack), 5 frames.
+Frames: 1 wind-up: lance pulled back, weight on the back foot · 2 thrust starts, front foot steps · 3 full extension, lance straight out at chest height (the hit) · 4 hold extended · 5 pull back to stance.
+
+Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
+Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
+Format: a grid of square cells, 4 cells per row, filled left to right, then the next row. Each cell is 256x256 (a 64x64 game sprite drawn at 4x: every game pixel is a 4x4 block). One frame per cell, nothing crossing into the next cell. Transparent background (or plain flat light grey if transparent is not possible). No text, no numbers, no frame borders.
+The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell.
+```
+
+#### 5. attack_heavy
+```
+Heavy overhead chop, 7 frames: a big two-handed blow that swings the lance from high above the head DOWN to the ground in front.
+Frames: 1 wind-up: lance raised high above the head with both hands, body leaning back, coiled · 2 hold (the warning pose) · 3 the lance starts coming down, a step forward · 4 lance halfway down, level in front of the chest · 5 lance tip slammed into the ground in front, body bent forward and low (the hit) · 6 hold, lance on the ground · 7 lift the lance and return to stance.
+
+Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
+Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
+Format: a grid of square cells, 4 cells per row, filled left to right, then the next row. Each cell is 256x256 (a 64x64 game sprite drawn at 4x: every game pixel is a 4x4 block). One frame per cell, nothing crossing into the next cell. Transparent background (or plain flat light grey if transparent is not possible). No text, no numbers, no frame borders.
+The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell.
+```
+
+#### 6. roll
+```
+Forward dodge roll, 6 frames.
+Frames: 1 duck and lean forward · 2 tucked into a ball, cape wrapping round · 3 upside down mid-roll · 4 tucked ball · 5 coming up on one knee · 6 standing. Lance held close along the body.
+
+Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
+Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
+Format: a grid of square cells, 4 cells per row, filled left to right, then the next row. Each cell is 256x256 (a 64x64 game sprite drawn at 4x: every game pixel is a 4x4 block). One frame per cell, nothing crossing into the next cell. Transparent background (or plain flat light grey if transparent is not possible). No text, no numbers, no frame borders.
+The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell.
+```
+
+#### 7. block / block_hit / parry
+```
+Guarding, 8 frames.
+Frames: 1 raising the guard: lance shaft held diagonally across the body · 2 braced guard · 3 blow lands: pushed back half a step, guard rattled, sparks off the shaft · 4 back to braced guard · 5 parry start: guard · 6 snaps the shaft outward and up to knock a blow aside · 7 shaft high, body open (the parry moment) · 8 back to guard.
+
+Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
+Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
+Format: a grid of square cells, 4 cells per row, filled left to right, then the next row. Each cell is 256x256 (a 64x64 game sprite drawn at 4x: every game pixel is a 4x4 block). One frame per cell, nothing crossing into the next cell. Transparent background (or plain flat light grey if transparent is not possible). No text, no numbers, no frame borders.
+The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell.
+```
+
+#### 8. hurt
+```
+Getting hit, 2 frames.
+Frames: 1 recoil: head and shoulders thrown back, one foot lifted · 2 stagger, hunched.
+
+Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
+Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
+Format: a grid of square cells, 4 cells per row, filled left to right, then the next row. Each cell is 256x256 (a 64x64 game sprite drawn at 4x: every game pixel is a 4x4 block). One frame per cell, nothing crossing into the next cell. Transparent background (or plain flat light grey if transparent is not possible). No text, no numbers, no frame borders.
+The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell.
+```
+
+#### 9. death
+```
+Death, 8 frames.
+Frames: 1 hit hard, recoil · 2 lance slips · 3 falls to one knee · 4 on one knee, head bowed, lance dropping · 5 tipping forward · 6 falling · 7 face down on the ground, cape over him · 8 lying still. The lance lies beside him.
+
+Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
+Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
+Format: a grid of square cells, 4 cells per row, filled left to right, then the next row. Each cell is 256x256 (a 64x64 game sprite drawn at 4x: every game pixel is a 4x4 block). One frame per cell, nothing crossing into the next cell. Transparent background (or plain flat light grey if transparent is not possible). No text, no numbers, no frame borders.
+The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell.
+```
+
+#### 10. drink
+```
+Drinking a potion, 6 frames.
+Frames: 1 lance planted upright, free hand to the belt · 2 brings the small flask up · 3 lifts the flask to the visor slit · 4 drinking, the ember glow in the slit brightens · 5 lowers the flask · 6 back to stance.
+
+Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
+Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
+Format: a grid of square cells, 4 cells per row, filled left to right, then the next row. Each cell is 256x256 (a 64x64 game sprite drawn at 4x: every game pixel is a 4x4 block). One frame per cell, nothing crossing into the next cell. Transparent background (or plain flat light grey if transparent is not possible). No text, no numbers, no frame borders.
+The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell.
+```
+
+#### 11. climb
+```
+Climbing a ladder, 4 frames, seen from BEHIND (back to the camera), lance strapped across his back.
+Frames: 1 right hand up, left foot up · 2 pulling up · 3 left hand up, right foot up · 4 pulling up. Loops. (Draw the ladder rungs faintly or not at all.)
+
+Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
+Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
+Format: a grid of square cells, 4 cells per row, filled left to right, then the next row. Each cell is 256x256 (a 64x64 game sprite drawn at 4x: every game pixel is a 4x4 block). One frame per cell, nothing crossing into the next cell. Transparent background (or plain flat light grey if transparent is not possible). No text, no numbers, no frame borders.
+The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell.
+```
+
+#### 12. skill_charge
+```
+Charging rush (lance skill), 6 frames.
+Frames: 1 crouch low, lance levelled, ember glow on the tip (the warning pose) · 2 hold · 3 bursts forward · 4 sprinting, lance levelled, cape flat behind · 5 same as 4 (it loops while charging) · 6 skids to a stop.
+
+Use the attached character sheet: same knight, same design, colours and proportions, identical in every frame.
+Side view, facing right. Pixel art: crisp hard pixels, no anti-aliasing, no blur, no gradients, no motion-blur smears. 1-pixel dark outline.
+Format: a grid of square cells, 4 cells per row, filled left to right, then the next row. Each cell is 256x256 (a 64x64 game sprite drawn at 4x: every game pixel is a 4x4 block). One frame per cell, nothing crossing into the next cell. Transparent background (or plain flat light grey if transparent is not possible). No text, no numbers, no frame borders.
+The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell.
+```
 
 Later, when other weapon types get their own sets: `skill_slam` (greatsword), `skill_flurry` (daggers), and attack sets per type.
 
@@ -141,10 +240,12 @@ Later, when other weapon types get their own sets: `skill_slam` (greatsword), `s
 
 ## Cleanup checklist (Aseprite / LibreSprite)
 
-1. Open the PNG. **Sprite → Sprite Size** → 25 %, method **Nearest neighbour** (undoes the 4× scale).
+1. Open the PNG. If it has a grey background, remove it (Magic Wand on the background → Delete).
+   **Sprite → Sprite Size** → 25 %, method **Nearest neighbour** (undoes the 4× scale).
 2. **Sprite → Color Mode → Indexed**, using our palette (save the palette once as `knight.gpl`;
    Aseprite: Palette menu → Load). Stray colours snap to ours; repaint any that look wrong.
-3. **Sprite → Import Sprite Sheet** (or Canvas Size + slices) so each frame is its own 64 × 64 frame.
+3. **File → Import Sprite Sheet**, type **By rows**, cell 64 × 64, so each frame is its own frame.
+   (AI won't hit the grid exactly: nudge frames that sit off-centre.)
 4. Check every frame: feet on the **same bottom line**, body **centred**, no blurry pixels, outline closed.
    Use onion skin (shows the previous frame faintly) to spot jumps in size or position.
 5. Play the animation at the FPS in the table. Fix jitter by nudging frames 1 px.
@@ -153,6 +254,6 @@ Later, when other weapon types get their own sets: `skill_slam` (greatsword), `s
 7. Ask Claude to wire it in. (Credits: our own art — add a row "AI-assisted, cleaned by us" in `docs/ops/credits.md`.)
 
 ## Mobs (to do)
-Same workflow: A design sheet → B reference frame → C per animation. Sizes from the art spec
+Same workflow: A character sheet → one prompt per animation. Sizes from the art spec
 (normal mob 64 × 64, large 96 × 96, boss 128–192). Next to write: Skeleton, Hell Hound, Fire Skull,
 Hell Beast, Dark Ghost, Ghost, Hellcat (boss).
