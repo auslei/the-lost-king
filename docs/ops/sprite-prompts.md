@@ -8,8 +8,10 @@ PixelLab is connected to Claude Code (MCP `pixellab`), so Claude makes and wires
 - **What worked:** `animate_character` with a **template clip** (`template_animation_id`, skeleton mode),
   `directions=["east"]` only: ~3 generations each, stable frames. Free-form `v3` text animations (1 gen)
   drifted between frames — use them only for moves no template covers, and retry.
-- **Into the game:** frames are lined up on the old hero anchor (cell 100 × 80, feet on row 58, head at
-  x = 52) into `assets/sprites/knight/knight_<anim>.png`, then swapped into `Body/Sprite`'s SpriteFrames.
+- **Into the game:** `tools/knight_strips.gd` lines frames up on the old hero anchor (cell 100 × 80, feet on
+  row 58, legs/hips centred on x = 52, one shift per animation) into `assets/sprites/knight/knight_<anim>.png`;
+  add a row to its `STRIPS` table for each new animation, then swap it into `Body/Sprite`'s SpriteFrames.
+- Tried and rejected: `fight-stance-idle-8-frames` (a boxer's fists-up guard; odd for a knight with empty hands).
 - Trial raw downloads and GIFs: `assets/sprites/knight/pixellab_test/` (ignored by Godot).
 
 The ChatGPT route below still works for drafts; PixelLab replaces its cleanup steps.
