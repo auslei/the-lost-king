@@ -22,6 +22,7 @@ func enter(msg := {}) -> void:
 	var w := p.weapon()
 	p.play_anim(&"attack", w.heavy_speed if _heavy else w.light_speed)
 	p.sprite.modulate = w.tint
+	Sfx.play(p, Sfx.ATTACK, p.heavy_swing_pitch if _heavy else 1.0)
 
 
 func exit() -> void:

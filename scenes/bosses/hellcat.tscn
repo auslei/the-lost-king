@@ -76,6 +76,7 @@ size = Vector2(100, 50)
 [node name="Hellcat" type="CharacterBody2D" unique_id=425548576]
 collision_layer = 4
 script = ExtResource("1_iashp")
+solid = false
 boss_id = "hellcat"
 display_name = "Ashmaw, the Grave Cat"
 drop_weapon = ExtResource("2_mrj4a")

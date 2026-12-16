@@ -1,0 +1,420 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/title_screen.gd" id="1_r23qo"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/cemetery_loop.ogg" id="2_cfe2f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/background.png" id="3_6ik4u"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/mountains.png" id="4_aqu7r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/graveyard.png" id="5_jsbfx"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7oraf"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lddph"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_g5qcc"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1oiph"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5p4sa"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tqags"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0.55)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="TitleScreen" type="Control" unique_id=445953247]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_r23qo")
+music = ExtResource("2_cfe2f")
+
+[node name="Sky" type="TextureRect" parent="." unique_id=1060131274]
+texture_filter = 1
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("3_6ik4u")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Mountains" type="TextureRect" parent="." unique_id=1633368311]
+texture_filter = 1
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -179.0
+mouse_filter = 2
+texture = ExtResource("4_aqu7r")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Graveyard" type="TextureRect" parent="." unique_id=64392437]
+texture_filter = 1
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -123.0
+mouse_filter = 2
+texture = ExtResource("5_jsbfx")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Shade" type="ColorRect" parent="." unique_id=1304650288]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Title" type="Label" parent="." unique_id=1253451083]
+layout_mode = 0
+anchor_right = 1.0
+offset_top = 16.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+text = "THE LOST KING"
+horizontal_alignment = 1
+
+[node name="Menu" type="VBoxContainer" parent="." unique_id=1021476653]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -70.0
+offset_top = 72.0
+offset_right = 70.0
+offset_bottom = 140.0
+theme_override_constants/separation = 4
+
+[node name="ContinueButton" type="Button" parent="Menu" unique_id=121074620]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/focus = SubResource("StyleBoxEmpty_7oraf")
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_focus_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.85, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "Continue"
+flat = true
+
+[node name="NewGameButton" type="Button" parent="Menu" unique_id=1438890106]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/focus = SubResource("StyleBoxEmpty_lddph")
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_focus_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.85, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "New Game"
+flat = true
+
+[node name="QuitButton" type="Button" parent="Menu" unique_id=801132280]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/focus = SubResource("StyleBoxEmpty_g5qcc")
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_focus_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.85, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "Quit"
+flat = true
+
+[node name="Confirm" type="VBoxContainer" parent="." unique_id=1886892894]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_top = 80.0
+offset_right = 110.0
+offset_bottom = 140.0
+theme_override_constants/separation = 4
+
+[node name="Question" type="Label" parent="Confirm" unique_id=27104256]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Start over? Your save will be lost."
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Confirm" unique_id=1315988048]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="NoButton" type="Button" parent="Confirm/Buttons" unique_id=1426972763]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/focus = SubResource("StyleBoxEmpty_1oiph")
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_focus_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.85, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "No"
+flat = true
+
+[node name="YesButton" type="Button" parent="Confirm/Buttons" unique_id=1196896163]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/focus = SubResource("StyleBoxEmpty_5p4sa")
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_focus_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.85, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "Yes"
+flat = true
+
+[node name="Controls" type="PanelContainer" parent="." unique_id=876996569]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_tqags")
+
+[node name="List" type="GridContainer" parent="Controls" unique_id=384591526]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 1
+columns = 4
+
+[node name="Label" type="Label" parent="Controls/List" unique_id=2015684495]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Move"
+
+[node name="Label2" type="Label" parent="Controls/List" unique_id=1451830564]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Arrows / L-stick"
+
+[node name="Label3" type="Label" parent="Controls/List" unique_id=849594785]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Jump"
+
+[node name="Label4" type="Label" parent="Controls/List" unique_id=1048768014]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Z / A"
+
+[node name="Label5" type="Label" parent="Controls/List" unique_id=1509273248]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Attack"
+
+[node name="Label6" type="Label" parent="Controls/List" unique_id=938240482]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "X / RB"
+
+[node name="Label7" type="Label" parent="Controls/List" unique_id=1022567418]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Heavy attack"
+
+[node name="Label8" type="Label" parent="Controls/List" unique_id=585366663]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "S / RT"
+
+[node name="Label9" type="Label" parent="Controls/List" unique_id=2050452206]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Dodge roll"
+
+[node name="Label10" type="Label" parent="Controls/List" unique_id=1520344644]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "C / B"
+
+[node name="Label11" type="Label" parent="Controls/List" unique_id=1148107040]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Block (tap = parry)"
+
+[node name="Label12" type="Label" parent="Controls/List" unique_id=1430124746]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "D / LB"
+
+[node name="Label13" type="Label" parent="Controls/List" unique_id=172204970]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Weapon skill"
+
+[node name="Label14" type="Label" parent="Controls/List" unique_id=235408452]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "F / LT"
+
+[node name="Label15" type="Label" parent="Controls/List" unique_id=1151452887]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Switch weapon"
+
+[node name="Label16" type="Label" parent="Controls/List" unique_id=1811240781]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Q / Back"
+
+[node name="Label17" type="Label" parent="Controls/List" unique_id=462466910]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Talk / rest / enter"
+
+[node name="Label18" type="Label" parent="Controls/List" unique_id=1985853264]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Up or E / Y"
+
+[node name="Potion0Name" type="Label" parent="Controls/List" unique_id=611059573]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Drink potion"
+
+[node name="Potion0Key" type="Label" parent="Controls/List" unique_id=2010537835]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "A / X"
+
+[node name="Potion1Name" type="Label" parent="Controls/List" unique_id=2024853090]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Swap potion"
+
+[node name="Potion1Key" type="Label" parent="Controls/List" unique_id=138275448]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "W / D-pad down"
+
+[node name="Label19" type="Label" parent="Controls/List" unique_id=1705684769]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Menu back"
+
+[node name="Label20" type="Label" parent="Controls/List" unique_id=167200359]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Esc / B"
+
+[node name="Credits" type="Label" parent="." unique_id=1012904476]
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -11.0
+offset_bottom = -1.0
+theme_override_font_sizes/font_size = 7
+theme_override_colors/font_color = Color(0.6, 0.6, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Art: Luis Zuno (ansimuz)   ·   Music: Pascal Belisle (soundcloud.com/thetoadz)"
+horizontal_alignment = 1

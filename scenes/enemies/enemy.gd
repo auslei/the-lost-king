@@ -7,7 +7,7 @@ extends CharacterBody2D
 ##   - health, hit flash, damage numbers, small knockback
 ##   - stunned by a parry (state "Stagger") → next hit is a critical
 ##   - death puff and removal (state "Dead"), `died` signal
-##   - rewards on death: Ashes for everyone; elites may also drop shards
+##   - rewards on death: Ashes for everyone; elites may also drop shards (as pickups)
 ##   - helpers: find the player, face them, distance checks, gravity
 ##
 ## A new mob = new scene using this script + its own behaviour states.
@@ -34,6 +34,12 @@ signal died
 @export var patrol_distance := 60.0
 ## Ghosts and other floaters ignore gravity.
 @export var flying := false
+## How far ahead of its feet (pixels) a walker looks for floor, so it stops at
+## ledges instead of walking into a pit.
+@export var ledge_look_ahead := 12.0
+## The biggest drop (pixels) a walker will step down to follow you. Anything
+## deeper — or a pit with no floor at all — counts as a ledge and it stops.
+@export var max_step_down := 72.0
 
 @export_group("Melee attack")
 ## Starts a swing when the player is this close.
@@ -48,6 +54,8 @@ signal died
 @export var recover_time := 0.6
 
 @export_group("Getting hit")
+## Pitch of the hurt sound (1 = normal; higher = squeakier than the knight's grunt).
+@export var hurt_sound_pitch := 1.25
 @export var stagger_time := 1.5
 @export var critical_multiplier := 3.0
 @export var knockback_speed := 40.0
@@ -62,6 +70,21 @@ signal died
 ## Elite only: chance (0-1) of dropping a shard, and of a rare shard. Luck adds to both.
 @export var shard_chance := 0.5
 @export var rare_shard_chance := 0.1
+## Chance (0-1) of a sapphire (red or blue, 50/50) from any kill; elites use the
+## higher one. Luck adds a little (Balance.luck_sapphire_chance). Each sapphire = +1 potion at a shrine.
+@export var sapphire_chance := 0.03
+@export var elite_sapphire_chance := 0.25
+## How far apart (px) shard drops land from the Ashes, so they don't overlap.
+@export var drop_spread := 12.0
+## Solid: blocks the player, so you can't walk or roll past it; kill it or jump
+## over. Off for flyers (Ghost) and bosses whose charges you're meant to roll through.
+@export var solid := true
+## How fast (px/s) this enemy slides off the player's head if it lands on it.
+@export var slide_off_speed := 150.0
+
+const CLEAR_LOOK := 24.0  # px: wider than two half-bodies, see slide_off_heads()
+
+var _solid_when_clear := false  # waiting for the player to step out before turning solid
 
 const ELITE_TINT := Color(1.5, 1.3, 0.7)  # golden glow
 const GRAVITY := 900.0
@@ -90,15 +113,62 @@ func _ready() -> void:
 		set_color(ELITE_TINT)
 	if starts_dormant:
 		machine.initial_state = machine.get_node("Dormant")
+	set_solid(solid and not starts_dormant)  # buried ones turn solid when they rise
 
 
 func _physics_process(delta: float) -> void:
 	if CutsceneDirector.is_playing(get_tree()):
 		return  # everyone holds still while a scene plays
 	machine.physics_update(delta)
+	if _solid_when_clear and not _overlaps_player():
+		_solid_when_clear = false
+		set_solid(true)
+	if not machine.is_in(&"Dead"):
+		slide_off_heads(self, func(c): return c is Player, slide_off_speed * delta)
 
 
 # ---------- Toolbox for states ----------
+
+## Physics layer 3 = enemy bodies, which the player's body bumps into. Solid enemies
+## also bump into the player (mask layer 2), so neither walks through the other.
+## Turning solid while the player stands inside us (a buried skeleton rising under
+## them) would shove them somewhere odd, so then we wait until they step out.
+func set_solid(on: bool) -> void:
+	_solid_when_clear = on and _overlaps_player()
+	if _solid_when_clear:
+		return
+	set_collision_layer_value(3, on)
+	set_collision_mask_value(2, on)
+
+
+func _overlaps_player() -> bool:
+	var shape_node := get_node_or_null("Collision") as CollisionShape2D
+	if shape_node == null or not is_inside_tree():
+		return false
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape_node.shape
+	query.transform = shape_node.global_transform
+	query.collision_mask = 2  # the player's body
+	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+## Solid characters must not stand on each other's heads. If `body` is standing on
+## something `is_head` says yes to, nudge it `step` px sideways, away from that
+## thing's middle, or the other way if a wall is within `CLEAR_LOOK` px. Used by
+## Player and Enemy. (Looking a full body width ahead stops it wobbling between the two.)
+static func slide_off_heads(body: CharacterBody2D, is_head: Callable, step: float) -> void:
+	for i in body.get_slide_collision_count():
+		var hit := body.get_slide_collision(i)
+		var under := hit.get_collider() as Node2D
+		if under and hit.get_normal().y < -0.5 and is_head.call(under):
+			var away := signf(body.global_position.x - under.global_position.x)
+			if away == 0.0:
+				away = 1.0
+			if body.test_move(body.global_transform, Vector2(away * CLEAR_LOOK, 0)):
+				away = -away  # a wall that way
+			body.move_and_collide(Vector2(away * step, 0))
+			return
+
 
 func player() -> Node2D:
 	return get_tree().get_first_node_in_group("player")
@@ -134,6 +204,19 @@ func face_player() -> void:
 	var p := player()
 	if p:
 		face(p.global_position.x - global_position.x)
+
+
+## Call before move_and_slide(): if we're about to walk off a ledge, stop.
+## Returns true if it stopped us (Patrol uses that to turn around).
+func keep_off_ledges() -> bool:
+	if flying or not is_on_floor() or velocity.x == 0.0:
+		return false
+	var from := global_position + Vector2(signf(velocity.x) * ledge_look_ahead, -4.0)
+	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 4.0 + max_step_down), 1)  # 1 = world layer
+	if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+		velocity.x = 0.0
+		return true
+	return false
 
 
 func apply_gravity(delta: float) -> void:
@@ -175,11 +258,9 @@ func _on_hurt(hit: Hitbox) -> void:
 	else:
 		PopupText.spawn(self, str(roundi(dealt)))
 	if health.is_dead():
-		machine.change_to(&"Dead")
-		_give_rewards()
-		GameState.save()  # rewards are kept even if you quit right after
-		died.emit()
+		die()  # plays the death sound (no grunt on top)
 		return
+	Sfx.play(self, Sfx.HURT, hurt_sound_pitch)
 	if machine.current != state_before:
 		return  # the hit itself changed our state (a boss entering phase 2): leave it
 	velocity.x = signf(global_position.x - hit.global_position.x) * knockback_speed
@@ -189,23 +270,39 @@ func _on_hurt(hit: Hitbox) -> void:
 		machine.change_to(engage_state)  # hit from afar: now it's angry
 
 
+## Out of health (a killing blow, or falling into a pit): rewards, save, `died`.
+func die() -> void:
+	if machine.is_in(&"Dead"):
+		return
+	health.take_damage(health.current)
+	machine.change_to(&"Dead")
+	Sfx.play(self, Sfx.KILL)
+	_give_rewards()
+	GameState.save()  # the kill is saved; its drops are saved once picked up
+	died.emit()
+
+
+## Rewards fall on the ground as pickups (see Pickup); walk into them to collect.
 func _give_rewards() -> void:
 	var ashes := roundi(ashes_reward * (elite_ashes_multiplier if elite else 1.0) * GameState.ashes_multiplier())
-	GameState.add_ashes(ashes)
-	PopupText.spawn(self, "+%d ashes" % ashes, Color(1.0, 0.7, 0.4), Vector2(-20, -72))
+	drop(Pickup.Kind.ASHES, ashes)
 	if elite:
 		_drop_shards()
+	if roll((elite_sapphire_chance if elite else sapphire_chance) + GameState.sapphire_chance_bonus()):
+		drop(Pickup.Kind.RED_SAPPHIRE if roll(0.5) else Pickup.Kind.BLUE_SAPPHIRE, 1, drop_spread * 2.0)
 
 
 func _drop_shards() -> void:
 	var bonus := GameState.shard_chance_bonus()
 	if roll(shard_chance + bonus):
-		GameState.shards += 1
-		PopupText.spawn(self, "SHARD", Color(0.6, 0.85, 1.0), Vector2(-14, -84))
+		drop(Pickup.Kind.SHARD, 1, -drop_spread)
 	if roll(rare_shard_chance + bonus):
-		GameState.rare_shards += 1
-		PopupText.spawn(self, "RARE SHARD", Color(0.9, 0.6, 1.0), Vector2(-24, -96))
-	GameState.changed.emit()
+		drop(Pickup.Kind.RARE_SHARD, 1, drop_spread)
+
+
+## Drops a pickup where we died, `spread` px to the side so drops don't overlap.
+func drop(kind: Pickup.Kind, amount: int, spread := 0.0) -> void:
+	Pickup.spawn(get_parent(), global_position, kind, amount, spread)
 
 
 ## True with the given chance (0.3 = 30% of the time).

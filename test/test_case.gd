@@ -37,3 +37,26 @@ func make_hit(parent: Node, damage: float, pos: Vector2) -> Hitbox:
 	parent.add_child(hit)
 	hit.global_position = pos
 	return hit
+
+
+
+## Pickups (scenes/world/pickup.gd) under `parent`. Not named by class: this base
+## script compiles before the GameState autoload exists, and Pickup uses it.
+func _pickups(parent: Node) -> Array:
+	var script := load("res://scenes/world/pickup.gd")
+	return parent.get_children().filter(func(c): return c.get_script() == script and not c.is_queued_for_deletion())
+
+
+## What's lying on the ground under `parent`: {"ashes": n, "shard": n, "rare_shard": n, "red_sapphire": n, "blue_sapphire": n}.
+func drops(parent: Node) -> Dictionary:
+	var out := {"ashes": 0, "shard": 0, "rare_shard": 0, "red_sapphire": 0, "blue_sapphire": 0}
+	for c in _pickups(parent):
+		out[c.Kind.keys()[c.kind].to_lower()] += c.amount
+	return out
+
+
+## Picks up everything on the ground under `parent` (as if you walked over it).
+func collect_drops(parent: Node) -> void:
+	for c in _pickups(parent):
+		c.give(c.kind, c.amount)
+		c.queue_free()

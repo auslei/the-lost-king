@@ -1,6 +1,6 @@
 class_name Shrine
 extends Area2D
-## A checkpoint. Stand at it and press E (interact) to rest:
+## A checkpoint. Stand at it and press interact (Up / E, pad Y) to rest:
 ##   - it becomes your respawn point
 ##   - the game saves
 ##   - the level reloads: you're healed, Focus is full, every enemy is back

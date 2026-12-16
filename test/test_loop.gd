@@ -211,9 +211,62 @@ func test_dead_body_cannot_pick_up_the_old_pile() -> void:
 	assert_true(GameState.ashes == 0, "the old 40 stay lost, nothing carried")
 
 
-func test_kill_rewards_are_saved_at_once() -> void:
+func test_picked_up_drops_are_saved_at_once() -> void:
 	var e: Enemy = arena.get_node("Skeleton")
-	e.hurtbox.receive_hit(make_hit(arena, 100000.0, e.global_position + Vector2(-10, -20)))
+	var spot := e.global_position
+	e.hurtbox.receive_hit(make_hit(arena, 100000.0, spot + Vector2(-10, -20)))
+	await step(30)  # the drop lands
+	arena.player.global_position = spot
+	await step(3)  # walk into it
+	assert_true(drops(arena).ashes == 0, "picked up")
 	GameState.reset()
 	GameState.load_game()
-	assert_true(GameState.ashes == 30, "ashes from the kill were saved")
+	assert_true(GameState.ashes == 30, "ashes from the pickup were saved")
+
+
+func _pad(button: JoyButton) -> void:
+	for down in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = button
+		e.pressed = down
+		Input.parse_input_event(e)
+		await step(2)
+
+
+func test_menu_pad_b_goes_back_then_leaves() -> void:
+	var m := await _open_menu()
+	m.show_level_up()
+	await _pad(JOY_BUTTON_B)
+	assert_true(m.button_texts()[0].begins_with("Level up"), "B: back to the main page")
+	await _pad(JOY_BUTTON_B)
+	await step(2)
+	assert_true(not tree.paused, "B on the main page leaves the menu")
+
+
+func test_menu_pad_a_presses_the_selected_button() -> void:
+	GameState.ashes = 100
+	var m := await _open_menu()
+	await _pad(JOY_BUTTON_A)  # first button = Level up
+	assert_true(m.button_texts()[0].begins_with("Strength"), "A opened the level-up page")
+
+
+func test_resting_refills_potions() -> void:
+	GameState.use_potion("health")
+	GameState.use_potion("mana")
+	arena.player.global_position = _shrine().global_position
+	await step(2)
+	_shrine().rest()
+	await _load_arena()
+	assert_true(GameState.potions.health == 1 and GameState.potions.mana == 1, "both refilled")
+	_menu().close()
+	await step(2)
+
+
+func test_dying_refills_potions_and_saves_them() -> void:
+	GameState.use_potion("health")
+	_kill_player()
+	await step(2)
+	GameState.reset()
+	GameState.potions.health = 0  # (reset gives full ones; prove the save had them full)
+	GameState.load_game()
+	assert_true(GameState.potions.health == 1, "you wake with full potions")

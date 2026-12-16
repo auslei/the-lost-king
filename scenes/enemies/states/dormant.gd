@@ -19,6 +19,7 @@ func enter(_msg := {}) -> void:
 func exit() -> void:
 	var e: Enemy = actor
 	e.hurtbox.invincible = false
+	e.set_solid(e.solid)
 
 
 func physics_update(delta: float) -> void:
@@ -29,6 +30,7 @@ func physics_update(delta: float) -> void:
 		_rising = true
 		e.face_player()
 		e.sprite.play(&"rise")
+		Sfx.play(e, Sfx.RISE)
 		e.sprite.animation_finished.connect(_on_risen, CONNECT_ONE_SHOT)
 
 

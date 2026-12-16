@@ -205,11 +205,14 @@ func test_kill_gives_ashes() -> void:
 	var e := _skeleton(300)
 	await step(2)
 	_kill(e)
-	assert_true(GameState.ashes == 30, "skeleton gives 30 ashes")
+	assert_true(GameState.ashes == 0, "nothing in the wallet until picked up")
+	assert_true(drops(world).ashes == 30, "skeleton drops 30 ashes")
+	collect_drops(world)
+	assert_true(GameState.ashes == 30, "picked up: 30 ashes")
 	var g := _ghost(Vector2(400, -60))
 	await step(2)
 	_kill(g)
-	assert_true(GameState.ashes == 70, "ghost gives 40 more")
+	assert_true(drops(world).ashes == 40, "ghost drops 40 more")
 
 
 func test_luck_adds_ashes() -> void:
@@ -217,14 +220,14 @@ func test_luck_adds_ashes() -> void:
 	var e := _skeleton(300)
 	await step(2)
 	_kill(e)
-	assert_true(GameState.ashes == 36, "+4 luck = +20%: 30 → 36")
+	assert_true(drops(world).ashes == 36, "+4 luck = +20%: 30 → 36")
 
 
 func test_hit_that_doesnt_kill_gives_nothing() -> void:
 	var e := _skeleton(300)
 	await step(2)
 	e.hurtbox.receive_hit(make_hit(world, 5.0, Vector2(290, -20)))
-	assert_true(GameState.ashes == 0, "no ashes for a hit")
+	assert_true(drops(world).ashes == 0, "no ashes for a hit")
 
 
 func test_normal_enemy_never_drops_shards() -> void:
@@ -233,7 +236,8 @@ func test_normal_enemy_never_drops_shards() -> void:
 	e.rare_shard_chance = 1.0
 	await step(2)
 	_kill(e)
-	assert_true(GameState.shards == 0 and GameState.rare_shards == 0, "shards come from elites only")
+	var d := drops(world)
+	assert_true(d.shard == 0 and d.rare_shard == 0, "shards come from elites only")
 
 
 func test_elite_is_tougher_glows_and_gives_double_ashes() -> void:
@@ -246,7 +250,7 @@ func test_elite_is_tougher_glows_and_gives_double_ashes() -> void:
 	assert_near(e.health.max_health, normal.health.max_health * 2.0, 0.001, "double health")
 	assert_true(e.base_color == Enemy.ELITE_TINT, "golden glow")
 	_kill(e)
-	assert_true(GameState.ashes == 60, "double ashes")
+	assert_true(drops(world).ashes == 60, "double ashes")
 
 
 func test_elite_drops_by_chance() -> void:
@@ -264,9 +268,11 @@ func test_elite_drops_by_chance() -> void:
 	world.add_child(unlucky)
 	await step(2)
 	_kill(unlucky)
-	assert_true(GameState.shards == 0 and GameState.rare_shards == 0, "0% chance: nothing")
+	var d := drops(world)
+	assert_true(d.shard == 0 and d.rare_shard == 0, "0% chance: nothing")
 	_kill(lucky)
-	assert_true(GameState.shards == 1 and GameState.rare_shards == 1, "100% chance: one of each")
+	d = drops(world)
+	assert_true(d.shard == 1 and d.rare_shard == 1, "100% chance: one of each")
 
 
 func test_elite_keeps_its_glow_after_a_stun() -> void:
@@ -279,3 +285,103 @@ func test_elite_keeps_its_glow_after_a_stun() -> void:
 	assert_true(e.base_color != Enemy.ELITE_TINT, "stun colour while stunned")
 	await step(roundi(e.stagger_time * 60) + 5)
 	assert_true(e.base_color == Enemy.ELITE_TINT, "back to gold after the stun, not white")
+
+
+# ---------- Solid enemies (no walking / rolling past) ----------
+
+## A skeleton that stands still (its brain switched off) at x.
+func _statue(x: float) -> Enemy:
+	var e := _skeleton(x)
+	e.set_physics_process(false)
+	return e
+
+
+func test_walking_into_a_skeleton_stops_you() -> void:
+	var e := _statue(-100)
+	await step(2)
+	Input.action_press("move_right")
+	await step(90)
+	Input.action_release("move_right")
+	assert_true(player.global_position.x < e.global_position.x - 10.0, "blocked (x=%.0f)" % player.global_position.x)
+
+
+func test_rolling_into_a_skeleton_stops_you() -> void:
+	var e := _statue(-150)
+	await step(2)
+	Input.action_press("move_right")
+	Input.action_press("dodge")
+	await step(3)
+	Input.action_release("dodge")
+	await step(30)
+	Input.action_release("move_right")
+	assert_true(player.global_position.x < e.global_position.x - 10.0, "roll blocked (x=%.0f)" % player.global_position.x)
+
+
+func test_landing_on_a_skeleton_slides_you_off() -> void:
+	var e := _statue(0)
+	await step(2)
+	player.global_position = Vector2(2, -80)
+	await step(90)
+	assert_true(player.is_on_floor() and player.global_position.y > -1.0, "back on the ground")
+	assert_true(absf(player.global_position.x - e.global_position.x) >= 13.0, "beside it, not on it")
+
+
+func test_ghosts_buried_and_dead_enemies_dont_block() -> void:
+	var g: Enemy = load("res://scenes/enemies/ghost.tscn").instantiate()
+	var buried := _skeleton(100, true)
+	var dying := _statue(200)
+	world.add_child(g)
+	await step(2)
+	dying.die()
+	assert_true(not g.get_collision_layer_value(3), "ghost: not solid (it flies)")
+	assert_true(not buried.get_collision_layer_value(3), "buried: not solid")
+	assert_true(not dying.get_collision_layer_value(3), "dying: not solid")
+	assert_true(_statue(300).get_collision_layer_value(3), "a normal skeleton is solid")
+	var cat: Enemy = load("res://scenes/bosses/hellcat.tscn").instantiate()
+	cat.position = Vector2(500, 0)
+	world.add_child(cat)
+	await step(2)
+	assert_true(not cat.get_collision_layer_value(3), "Hellcat: not solid (roll through its charge)")
+
+
+func test_buried_skeleton_turns_solid_when_it_rises() -> void:
+	var e := _skeleton(-120, true)
+	await step(150)  # player is close: it rises
+	assert_true(e.machine.current.name != &"Dormant", "it rose")
+	assert_true(e.get_collision_layer_value(3), "now solid")
+
+
+func test_skeleton_rising_under_you_waits_until_you_step_out() -> void:
+	var e := _skeleton(-200, true)  # buried right under the player
+	await step(2)
+	e.set_physics_process(false)  # don't let it rise and attack; we flip it by hand
+	e.set_solid(true)  # what Dormant does when the rise ends
+	assert_true(not e.get_collision_layer_value(3), "not solid while you're inside it")
+	player.global_position.x = -260
+	await step(2)
+	e._physics_process(1.0 / 60.0)
+	assert_true(e.get_collision_layer_value(3), "solid once you've stepped out")
+
+
+func test_head_against_a_wall_slides_you_off_the_other_side() -> void:
+	var wall := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(32, 200)
+	shape.shape = rect
+	wall.add_child(shape)
+	wall.position = Vector2(26, -100)  # left face at x = 10
+	world.add_child(wall)
+	var e := _statue(0)  # back to the wall
+	await step(2)
+	player.global_position = Vector2(4, -80)  # lands on the wall side of its head
+	await step(120)
+	assert_true(player.global_position.y > -1.0, "back on the ground (y=%.0f)" % player.global_position.y)
+	assert_true(player.global_position.x < e.global_position.x, "slid off the open side")
+
+
+func test_skeleton_landing_on_you_slides_off() -> void:
+	var e := _skeleton(-198)
+	e.global_position = Vector2(-198, -90)
+	await step(120)
+	assert_true(e.global_position.y > -1.0, "skeleton back on the ground (y=%.0f)" % e.global_position.y)

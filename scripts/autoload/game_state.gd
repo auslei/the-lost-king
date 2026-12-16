@@ -7,11 +7,15 @@ extends Node
 ##   Ashes       — from every enemy. Buy character levels. Dropped where you die.
 ##   Shards      — from elite enemies. Upgrade weapons +0 → +3.
 ##   Rare shards — rarer elite drops (and bosses, M7). Upgrade weapons +3 → +5.
+##   Sapphires   — rare drops from any enemy. Red: +1 health potion; blue: +1 mana potion.
+##
+## Potions: "health" heals, "mana" refills Focus. Refilled by resting and by dying.
 
 ## Something changed (currency, level, attribute...). The HUD listens.
 signal changed
 
 const ATTRIBUTES := ["strength", "endurance", "intelligence", "luck"]
+const POTIONS := ["health", "mana"]
 
 ## Tests point this at a separate file so they never touch your real save.
 var save_path := "user://save.json"
@@ -34,6 +38,13 @@ var dropped := {}
 var defeated_bosses: Array[String] = []
 ## Weapons found in the world (file paths), on top of the ones you start with.
 var found_weapons: Array[String] = []
+## Potions you can carry, potions left, and sapphires held — each keyed by kind
+## ("health" = red sapphire, "mana" = blue sapphire).
+var potion_max := {}
+var potions := {}
+var sapphires := {}
+## The potion the drink button uses ("health" or "mana").
+var selected_potion := "health"
 ## Story facts that are true or not yet ("intro_seen", "met_wanderer"...).
 var flags := {}
 ## Set when resting: after the reload the level opens the shrine menu.
@@ -62,6 +73,11 @@ func reset() -> void:
 	defeated_bosses = []
 	found_weapons = []
 	flags = {}
+	for k in POTIONS:
+		potion_max[k] = balance.potion_start_count
+		potions[k] = balance.potion_start_count
+		sapphires[k] = 0
+	selected_potion = "health"
 	resting = false
 	changed.emit()
 
@@ -105,6 +121,52 @@ func recover_ashes() -> void:
 	changed.emit()
 
 
+# ---------- Potions ----------
+
+## Drink one of `kind`. False (nothing used) if none are left.
+func use_potion(kind: String) -> bool:
+	if potions[kind] <= 0:
+		return false
+	potions[kind] -= 1
+	changed.emit()
+	save()  # quitting mid-fight mustn't give it back
+	return true
+
+
+## A drink that was stopped (not by a hit): the potion goes back in the bag.
+func refund_potion(kind: String) -> void:
+	potions[kind] = mini(potions[kind] + 1, potion_max[kind])
+	changed.emit()
+	save()
+
+
+## Resting or dying: all potions back.
+func refill_potions() -> void:
+	for k in POTIONS:
+		potions[k] = potion_max[k]
+	changed.emit()
+
+
+func swap_potion() -> void:
+	selected_potion = "mana" if selected_potion == "health" else "health"
+	changed.emit()
+
+
+func potion_at_max(kind: String) -> bool:
+	return potion_max[kind] >= balance.potion_max_count
+
+
+## Pay sapphires for one more potion of `kind` (it comes full). False if at max or too poor.
+func try_upgrade_potion(kind: String) -> bool:
+	if potion_at_max(kind) or sapphires[kind] < balance.potion_upgrade_cost:
+		return false
+	sapphires[kind] -= balance.potion_upgrade_cost
+	potion_max[kind] += 1
+	potions[kind] += 1
+	changed.emit()
+	return true
+
+
 # ---------- Story flags ----------
 
 func has_flag(flag: String) -> bool:
@@ -138,6 +200,9 @@ func ashes_multiplier() -> float:
 func shard_chance_bonus() -> float:
 	return balance.luck_shard_chance * attributes.luck
 
+func sapphire_chance_bonus() -> float:
+	return balance.luck_sapphire_chance * attributes.luck
+
 
 # ---------- Save / load ----------
 
@@ -149,6 +214,8 @@ func save() -> void:
 		"shrine_id": shrine_id, "dropped": dropped,
 		"defeated_bosses": defeated_bosses, "found_weapons": found_weapons,
 		"flags": flags,
+		"potion_max": potion_max, "potions": potions, "sapphires": sapphires,
+		"selected_potion": selected_potion,
 	}
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
@@ -195,6 +262,17 @@ func load_game() -> bool:
 		for f in saved_flags:
 			if saved_flags[f] is bool and saved_flags[f]:
 				flags[str(f)] = true
+	# Potions (a save from before potions existed gets the starting ones).
+	var maxes = data.get("potion_max")
+	var left = data.get("potions")
+	var gems = data.get("sapphires")
+	for k in POTIONS:
+		var start: int = balance.potion_start_count
+		potion_max[k] = clampi(_int(maxes.get(k), start) if maxes is Dictionary else start, start, balance.potion_max_count)
+		potions[k] = clampi(_int(left.get(k), potion_max[k]) if left is Dictionary else potion_max[k], 0, potion_max[k])
+		sapphires[k] = maxi(_int(gems.get(k), 0) if gems is Dictionary else 0, 0)
+	var sel = data.get("selected_potion")
+	selected_potion = sel if sel in POTIONS else "health"
 	changed.emit()
 	return true
 

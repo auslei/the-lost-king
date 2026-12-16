@@ -66,6 +66,7 @@ size = Vector2(20, 40)
 [node name="Ghost" type="CharacterBody2D" unique_id=439424811]
 collision_layer = 4
 script = ExtResource("1_y2p6q")
+solid = false
 engage_state = &"Hover"
 detect_range = 170.0
 lose_range = 300.0

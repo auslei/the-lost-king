@@ -1,0 +1,86 @@
+class_name TitleScreen
+extends Control
+## The first screen: title, menu and the control list.
+## With a save file: Continue / New Game / Quit. Without one: Start / Quit.
+## New Game over an existing save asks first, because it wipes your progress.
+## Everything is reachable with keyboard or controller (arrows / d-pad + Enter / Space / Z / A).
+
+## The level Continue / Start / New Game opens.
+@export_file("*.tscn") var first_level := "res://scenes/levels/cemetery.tscn"
+## Music while the title is up. Using the first level's track means it plays on
+## into the level without restarting.
+@export var music: AudioStream
+
+## Set when a button sends you into the game (tests check this; the scene only
+## really changes when the title is the running scene).
+var started := false
+
+@onready var continue_button: Button = %ContinueButton
+@onready var new_game_button: Button = %NewGameButton
+@onready var quit_button: Button = %QuitButton
+@onready var menu: Control = %Menu
+@onready var confirm: Control = %Confirm
+@onready var yes_button: Button = %YesButton
+@onready var no_button: Button = %NoButton
+
+
+func _ready() -> void:
+	var has_save := FileAccess.file_exists(GameState.save_path)
+	continue_button.visible = has_save
+	new_game_button.text = "New Game" if has_save else "Start"
+	continue_button.pressed.connect(_continue)
+	new_game_button.pressed.connect(_on_new_game)
+	quit_button.pressed.connect(func(): get_tree().quit())
+	yes_button.pressed.connect(_new_game)
+	no_button.pressed.connect(_close_confirm)
+	confirm.visible = false
+	(continue_button if has_save else new_game_button).grab_focus()
+	if music:
+		Music.play(self, music)
+
+
+## Z also presses the focused button (Hollow Knight habit). Enter / Space / pad A
+## are "ui_accept", which the button already handles itself — skip those, or one
+## press would count twice.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("jump") and not event.is_action("ui_accept"):
+		var focused := get_viewport().gui_get_focus_owner() as Button
+		if focused and focused.is_visible_in_tree():
+			# Mark it handled *before* pressing: pressing can start the game, which
+			# takes this screen out of the tree (then get_viewport() is null).
+			get_viewport().set_input_as_handled()
+			focused.pressed.emit()
+	elif event.is_action_pressed("ui_cancel") and confirm.visible:
+		_close_confirm()
+		get_viewport().set_input_as_handled()
+
+
+func _continue() -> void:
+	_go()
+
+
+func _on_new_game() -> void:
+	if FileAccess.file_exists(GameState.save_path):
+		menu.visible = false
+		confirm.visible = true
+		no_button.grab_focus()  # the safe choice is selected first
+	else:
+		_new_game()
+
+
+func _new_game() -> void:
+	GameState.reset()
+	GameState.save()  # overwrite the old save straight away
+	_go()
+
+
+func _close_confirm() -> void:
+	confirm.visible = false
+	menu.visible = true
+	new_game_button.grab_focus()
+
+
+func _go() -> void:
+	started = true
+	if get_tree().current_scene == self:
+		get_tree().change_scene_to_file(first_level)

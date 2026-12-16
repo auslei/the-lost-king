@@ -24,6 +24,7 @@ func enter(_msg := {}) -> void:
 	_hits = 0
 	_ghost_timer = 0.0
 	p.sprite.modulate = p.weapon().tint
+	Sfx.play(p, Sfx.ATTACK, p.skill_swing_pitch)
 	match _skill:
 		"charge":
 			p.hurtbox.invincible = true
