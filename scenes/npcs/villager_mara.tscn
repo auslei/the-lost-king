@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/npcs/npc.gd" id="1_kw35w"]
+[ext_resource type="Script" path="res://scenes/cutscenes/mara_talk.gd" id="2_7g2sq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-town/villagers/woman-idle.png" id="3_4ft8u"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_72j8o"]
+atlas = ExtResource("3_4ft8u")
+region = Rect2(0, 0, 37, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vsfr6"]
+atlas = ExtResource("3_4ft8u")
+region = Rect2(37, 0, 37, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jsmdd"]
+atlas = ExtResource("3_4ft8u")
+region = Rect2(74, 0, 37, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_re0ar"]
+atlas = ExtResource("3_4ft8u")
+region = Rect2(111, 0, 37, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wj4p6"]
+atlas = ExtResource("3_4ft8u")
+region = Rect2(148, 0, 37, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e6vtr"]
+atlas = ExtResource("3_4ft8u")
+region = Rect2(185, 0, 37, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4mf6x"]
+atlas = ExtResource("3_4ft8u")
+region = Rect2(222, 0, 37, 46)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_1nwdu"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_72j8o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vsfr6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jsmdd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_re0ar")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wj4p6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e6vtr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4mf6x")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cbhky"]
+size = Vector2(48, 52)
+
+[node name="VillagerMara" type="Area2D" unique_id=522755601]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_kw35w")
+conversation = ExtResource("2_7g2sq")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=987657923]
+sprite_frames = SubResource("SpriteFrames_1nwdu")
+animation = &"idle"
+autoplay = "idle"
+centered = false
+offset = Vector2(-18, -46)
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=199213415]
+position = Vector2(0, -26)
+shape = SubResource("RectangleShape2D_cbhky")
+
+[node name="Prompt" type="Label" parent="." unique_id=132452771]
+offset_left = -16.0
+offset_top = -60.0
+offset_right = -16.0
+offset_bottom = -60.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Up/Y  Talk"

@@ -56,9 +56,9 @@ Each: HP / damage / Ashes are `@export`s; drops like other mobs; tests for its a
 
 ## Status
 - [x] 0 — Packs downloaded and checked (public domain).
-- [ ] 1 — Import art
+- [x] 1 — Import art (town tiles/props/villagers, 4 mobs; credits)
 - [ ] 2 — New mobs
 - [ ] 3 — Traversal + secrets
-- [ ] 4 — Level build
+- [ ] 4 — Level build. Done ahead of it: villagers Elder Tobin / Mara / Bram (`scenes/npcs/villager_*.tscn`, talks in `story_text.gd`), `HiddenDoor` (`scenes/world/hidden_door.tscn`, goes over a House C roof window), `EndScreen`. Tests: `test/test_village.gd`
 - [ ] 5 — Place mobs
 - [ ] 6 — Integrate, review, run-through

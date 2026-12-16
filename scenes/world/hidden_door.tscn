@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/hidden_door.gd" id="1_timoq"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jd04s"]
+size = Vector2(32, 40)
+
+[node name="HiddenDoor" type="Area2D" unique_id=128238608]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_timoq")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1344290884]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_jd04s")
+
+[node name="Prompt" type="Label" parent="." unique_id=1458053831]
+offset_left = -16.0
+offset_top = -54.0
+offset_right = -16.0
+offset_bottom = -54.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Up/Y  Enter"
