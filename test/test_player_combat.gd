@@ -260,14 +260,16 @@ func test_lance_follows_the_fist_frame_by_frame() -> void:
 	assert_true(seen.has(2) and seen.has(5), "raised overhead, then chopped down")
 
 
-func test_each_weapon_has_its_own_lance_length_and_colour() -> void:
-	var lance_scale := player.weapon_sprite.scale.x
-	player.arsenal.switch_next()
-	await step(1)
-	var w := player.weapon()
-	assert_near(player.weapon_sprite.scale.x, w.reach / Player.LANCE_REACH, 0.001, "%s length" % w.display_name)
-	assert_true(player.weapon_sprite.scale.x != lance_scale, "a different weapon looks different")
-	assert_true(player.weapon_sprite.modulate == w.tint, "and has its colour")
+func test_each_weapon_shows_its_own_picture() -> void:
+	var seen := {}
+	for i in player.arsenal.weapons.size():
+		var w := player.weapon()
+		assert_true(player.weapon_sprite.texture == w.sprite and w.sprite != null, "%s in hand" % w.display_name)
+		assert_true(player.weapon_sprite.offset == -w.grip, "%s held by its grip" % w.display_name)
+		seen[w.sprite] = true
+		player.arsenal.switch_next()
+		await step(1)
+	assert_true(seen.size() == player.arsenal.weapons.size(), "every weapon looks different")
 
 
 func test_no_attack_when_stamina_empty() -> void:

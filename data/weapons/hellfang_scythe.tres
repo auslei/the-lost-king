@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="Weapon" format=3]
 
 [ext_resource type="Script" path="res://scripts/weapons/weapon.gd" id="1_weapon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/hellfang_scythe.png" id="2_1m2s5"]
 
 [resource]
 script = ExtResource("1_weapon")
@@ -14,6 +15,8 @@ heavy_speed = 0.55
 heavy_lunge_speed = 80.0
 reach = 58.0
 tint = Color(0.9, 0.5, 0.85, 1)
+sprite = ExtResource("2_1m2s5")
+grip = Vector2(12, 2)
 skill = "slam"
 skill_focus_cost = 40.0
 skill_damage = 50.0

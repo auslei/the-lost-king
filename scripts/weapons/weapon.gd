@@ -24,8 +24,12 @@ extends Resource
 @export_group("Look and reach")
 ## How far in front of the knight's body the weapon hits, in pixels.
 @export var reach := 46.0
-## Stand-in look until each weapon has its own art: the knight is tinted this colour while swinging.
+## The weapon's colour: its heavy-attack slash arc is drawn in it.
 @export var tint := Color.WHITE
+## The weapon in the knight's hand, pointing right (drawn by tools/make_weapons.gd).
+@export var sprite: Texture2D
+## The pixel of `sprite` the knight's fist holds.
+@export var grip := Vector2.ZERO
 
 @export_group("Skill")
 ## What the skill button (O / F / pad Y) does with this weapon.

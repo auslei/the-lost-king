@@ -278,21 +278,16 @@ const WEAPON_START := 10.0
 
 func _equip() -> void:
 	set_swing_zone(false)
-	# Until each weapon has its own art, the lance picture stands in for all of them:
-	# stretched to the weapon's reach and coloured with its tint.
-	weapon_sprite.scale.x = weapon().reach / LANCE_REACH
-	weapon_sprite.modulate = weapon().tint
-
-
-## The reach the lance picture is drawn for (tools/make_lance.gd); other weapons stretch it.
-const LANCE_REACH := 46.0
+	weapon_sprite.texture = weapon().sprite
+	weapon_sprite.offset = -weapon().grip  # the grip sits on the fist
 
 ## Where the knight's fist is on each frame that shows the weapon, and the weapon's angle.
 ## Fist = pixel in the 100 x 80 animation cell (read off a grid of the frames); angle in
 ## degrees: 0 = pointing forward, -90 = straight up, +45 = down into the ground in front.
 ## Animations not listed here (idle, run, roll...) hide the weapon.
 const HAND := {
-	&"attack_light": [[Vector2(65, 21), 0.0], [Vector2(72, 21), 0.0], [Vector2(67, 22), 0.0]],
+	# Thrust: the fist is at the shoulder, so the weapon angles down to stab at waist height.
+	&"attack_light": [[Vector2(65, 21), 25.0], [Vector2(72, 21), 25.0], [Vector2(67, 22), 25.0]],
 	&"attack_heavy": [
 		[Vector2(56, 28), -60.0], [Vector2(51, 9), -100.0], [Vector2(50, 3), -110.0],
 		[Vector2(52, 4), -120.0], [Vector2(66, 35), 35.0], [Vector2(62, 38), 45.0],

@@ -25,3 +25,5 @@ Strips are built by `tools/knight_strips.gd` (cell 100 × 80, feet row 58, legs 
    per-frame hand table (position + angle) places it; shown only in attacks, block, parry, skill.
    Tests: visible/hidden per state, follows the frame. — **DONE** (other weapons: the lance stretched to
    their reach and tinted; the whole-body tint on attacks is gone).
+   Play-test follow-up: every weapon now has its own picture (`tools/make_weapons.gd`, `Weapon.sprite` +
+   `grip`); the thrust angles 25° down so it stabs at waist height, not the neck.
