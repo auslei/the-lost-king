@@ -1,17 +1,8 @@
-Pixel art sprite sheet for a 2D side-scrolling game: an 8-frame RUN CYCLE of the knight in the attached character sheet.
+Pixel art sprite sheet for a 2D side-scrolling game: an 8-frame RUN CYCLE of the knight in the attached character sheet. Side view, facing RIGHT, in every frame.
 
-Keep the character design IDENTICAL to the attached sheet: same closed rounded helm with ember-orange visor slit, blackened dented steel plate, tarnished-gold trim, ash grey-olive tattered cape, leather belts and small flask, same colours, same proportions.
-
-Layout (strict):
-- 8 frames in a 4 x 2 grid (4 columns, 2 rows), read left to right, top to bottom.
-- All 8 frames are DIFFERENT poses. The bottom row is NOT a copy of the top row.
+Layout: 8 frames in a 4 x 2 grid (4 columns, 2 rows). The bottom row is NOT a copy of the top row.
 - Top row (frames 1-4): the LEFT leg steps forward: contact, down, passing, up.
 - Bottom row (frames 5-8): the RIGHT leg steps forward: contact, down, passing, up.
-- Every frame is the same size cell, evenly spaced, with the character centred in its cell.
-- Every frame shows the WHOLE character at the SAME scale; the feet sit on the same invisible baseline near the bottom of each cell.
-- Side view, facing RIGHT, in every frame.
-- Background: one flat solid pure magenta colour (#FF00FF) everywhere. No grid lines, no borders, no dividers, no floor, no shadows, no text, no labels, no frame numbers.
+The feet sit on the same invisible baseline near the bottom of each cell.
 
-The animation: a heavy, determined armoured run, body leaning slightly forward. Arms swing opposite to the legs, hands empty and clenched. The cape trails behind and flutters. Weapon: a long plain iron LANCE (a long thin pole with a small leaf-shaped spear point; NOT a sword) strapped diagonally across his back, point up behind the shoulder, held still.
-
-Style: crisp hard-edged pixel art, chunky pixels, no anti-aliasing, no blur, no soft gradients, muted limited palette matching the attached sheet. Gothic, melancholy mood.
+The animation: a heavy, determined armoured run, body leaning slightly forward. Arms swing opposite to the legs, hands clenched. The cape trails behind and flutters. The lance stays still on his back.

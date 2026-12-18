@@ -1,0 +1,14 @@
+Pixel art sprite sheet for a 2D side-scrolling game: an 8-frame DRINKING (healing potion) animation of the knight in the attached character sheet. Side view, facing RIGHT, in every frame.
+
+Layout: 8 frames in a 4 x 2 grid (4 columns, 2 rows). The bottom row is NOT a copy of the top row; it continues the story. The feet stay planted on the same invisible baseline near the bottom of each cell.
+
+The animation, standing still the whole time:
+1. Standing, reaching down to the small flask at his belt.
+2. Unhooking the flask from the belt.
+3. Lifting the flask up to chest height.
+4. Raising the flask to the helm's face, lifting the visor slightly.
+5. Head tilted back, drinking; a faint warm orange glow around the flask.
+6. Still drinking, glow brighter.
+7. Lowering the flask from the helm.
+8. Hooking the flask back on the belt, standing tall.
+The lance stays on his back.

@@ -1,0 +1,14 @@
+Pixel art sprite sheet for a 2D side-scrolling game: an 8-frame DEATH animation of the knight in the attached character sheet. Side view, facing RIGHT, in every frame.
+
+Layout: 8 frames in a 4 x 2 grid (4 columns, 2 rows). The bottom row is NOT a copy of the top row; it continues the story. The ground line is the same invisible baseline near the bottom of every cell.
+
+The animation:
+1. Struck: standing, jolted, head thrown back.
+2. Staggering, arms dropping, knees buckling.
+3. Falling to both knees, hunched.
+4. Kneeling, head bowed, arms limp.
+5. Toppling forward from the knees.
+6. Falling face-down toward the ground.
+7. Lying face-down on the ground, flat, cape spread over him.
+8. Lying still, the ember glow of the visor fading out.
+The lance stays strapped on his back.

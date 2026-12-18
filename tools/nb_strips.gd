@@ -15,10 +15,20 @@ const CENTRE_X := 52
 const LEG_ROWS := 16  # rows above the feet that count as "legs and hips"
 
 ## Strip name -> [raw sheet file, columns, rows, frame order (0-based, read left to right,
-## top to bottom), body height in px]. A frame can be listed twice: the run sheet only has
-## 4 real poses, so they play twice to fill the 8 slots the scene expects.
+## top to bottom), height in px of the sheet's tallest pose, optional "each"].
+## A frame can be listed twice: the run sheet only has 4 real poses, so they play twice
+## to fill the 8 slots the scene expects. Keep each strip's frame count as in player.tscn.
+## "each" lines up every frame on its own: for air poses, where the game's physics moves the knight.
 const STRIPS := {
-	"knight_run": ["run_2.jpg", 4, 2, [0, 1, 2, 3, 0, 1, 2, 3], 44],
+	"knight_run": ["run_2.jpg", 4, 2, [0, 1, 2, 3, 0, 1, 2, 3], 45],
+	"knight_idle": ["idle_1.jpg", 4, 1, [0, 1, 2, 3], 47],
+	"knight_hurt": ["hurt_1.jpg", 4, 1, [0, 1], 46],
+	"knight_drink": ["drink_1.jpg", 4, 2, [1, 2, 4, 5, 6, 7], 47],  # 3 shows a face under the visor
+	"knight_jump": ["jump_1.jpg", 4, 1, [0, 1], 46, "each"],
+	"knight_fall": ["jump_1.jpg", 4, 1, [2, 2], 46, "each"],
+	"knight_roll": ["jump_1.jpg", 4, 1, [3], 46, "each"],  # tucked ball; roll.gd spins it
+	"knight_death": ["death_1.jpg", 4, 2, [0, 1, 2, 4, 5, 6, 7], 47],  # 3 repeats 2
+	"knight_climb": ["climb_1.jpg", 4, 1, [0, 1, 2, 3], 52],  # tallest pose counts the raised fist
 }
 
 ## The knight palette from docs/ops/sprite-prompts.md.
@@ -40,18 +50,18 @@ func _initialize() -> void:
 		var sheet := Image.load_from_file(RAW + spec[0])
 		sheet.convert(Image.FORMAT_RGBA8)
 		var cells := _cut(sheet, spec[1], spec[2])
-		# One scale for the whole sheet, from the average body height.
-		var body := 0.0
+		# One scale for the whole sheet, from its tallest pose (a death sheet ends lying flat).
+		var body := 0
 		for c in cells:
-			body += _body_height(c)
-		var scale: float = spec[4] / (body / cells.size())
+			body = maxi(body, _body_height(c))
+		var scale: float = spec[4] / float(body)
 		var small: Array[Image] = []
 		for c in cells:
 			small.append(_shrink(c, scale, palette))
 		var frames: Array[Image] = []
 		for i in spec[3]:
 			frames.append(small[i])
-		_save_strip(strip_name, frames)
+		_save_strip(strip_name, frames, spec.size() > 5 and spec[5] == "each")
 	quit()
 
 
@@ -124,7 +134,7 @@ func _nearest(p: Color, palette: Array[Color]) -> Color:
 
 ## Lines the frames up on the old hero's anchor and saves the strip. One shift for
 ## the whole animation, so movement inside it (a run's bob) is kept.
-func _save_strip(strip_name: String, frames: Array[Image]) -> void:
+func _save_strip(strip_name: String, frames: Array[Image], each: bool) -> void:
 	var feet := 0
 	for img in frames:
 		feet = maxi(feet, _bottom(img))
@@ -136,7 +146,11 @@ func _save_strip(strip_name: String, frames: Array[Image]) -> void:
 	strip.fill(Color(0, 0, 0, 0))
 	for i in frames.size():
 		var img: Image = frames[i]
-		strip.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(i * CELL.x + shift_x, FEET_ROW - feet))
+		var at := Vector2i(i * CELL.x + shift_x, FEET_ROW - feet)
+		if each:  # this frame's own bottom on the feet row, its own body centred
+			var b := _bottom(img)
+			at = Vector2i(i * CELL.x + CENTRE_X - roundi(_centre_x(img, 0, b)), FEET_ROW - b)
+		strip.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), at)
 	strip.save_png(OUT + strip_name + ".png")
 	print("%s: %d frames, %d x %d px each" % [strip_name, frames.size(), frames[0].get_width(), frames[0].get_height()])
 

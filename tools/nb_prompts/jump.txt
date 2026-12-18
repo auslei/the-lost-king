@@ -1,0 +1,8 @@
+Pixel art sprite sheet for a 2D side-scrolling game: 4 separate AIR poses of the knight in the attached character sheet, for jumping. Side view, facing RIGHT, in every frame.
+
+Layout: 4 frames in ONE row (4 columns, 1 row).
+1. Rising: just left the ground, body stretched upward, one knee drawn up, arms pulled up.
+2. Top of the jump: both knees tucked up, arms out for balance, cape floating.
+3. Falling: legs reaching down for the ground, arms raised, cape blown upward above him.
+4. A tight forward ROLL: curled into a ball, knees to chest, helm tucked down, arms wrapped around the knees, cape wrapped around him.
+In the air, no ground. The lance stays on his back.

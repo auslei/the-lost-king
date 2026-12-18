@@ -1,0 +1,9 @@
+Keep the character design IDENTICAL to the attached character sheet: same closed rounded helm with ember-orange visor slit, blackened dented steel plate, tarnished-gold trim, ash grey-olive tattered cape, leather belts and small flask, same colours, same proportions. Hands are empty unless stated. Weapon: a long plain iron LANCE (a long thin pole with a small leaf-shaped spear point; NOT a sword) strapped diagonally across his back, point up behind the shoulder.
+
+Sheet rules (strict):
+- Frames are read left to right, top to bottom, each one a DIFFERENT pose as described.
+- Every frame is the same size cell, evenly spaced, the character centred in its cell.
+- Every frame shows the WHOLE character at the SAME scale.
+- Background: one flat solid pure magenta colour (#FF00FF) everywhere. No grid lines, no borders, no dividers, no floor, no shadows, no text, no labels, no frame numbers.
+
+Style: crisp hard-edged pixel art, chunky pixels, no anti-aliasing, no blur, no soft gradients, muted limited palette matching the attached sheet. Gothic, melancholy mood.

@@ -2,7 +2,7 @@
 
 Usage (from the project folder):  python3 tools/nb_gen.py <prompt name> <try number>
   e.g.  python3 tools/nb_gen.py run 1
-Reads tools/nb_prompts/<name>.txt, attaches assets/sprites/knight/reference.png so the knight
+Reads tools/nb_prompts/<name>.txt (+ the shared _knight.txt), attaches assets/sprites/knight/reference.png so the knight
 keeps his look, and saves assets/sprites/knight/nb_raw/<name>_<try>.<jpg|png>.
 Needs OPENROUTER_API_KEY in .env (never committed). Next step: tools/nb_strips.gd.
 """
@@ -12,7 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 key = next(l.split("=", 1)[1].strip() for l in open(ROOT + "/.env") if l.startswith("OPENROUTER_API_KEY="))
 ref = base64.b64encode(open(ROOT + "/assets/sprites/knight/reference.png", "rb").read()).decode()
 name, attempt = sys.argv[1], sys.argv[2]
-prompt = open("%s/tools/nb_prompts/%s.txt" % (ROOT, name)).read()
+# _knight.txt (look, background, style) is shared by every prompt.
+prompt = open("%s/tools/nb_prompts/%s.txt" % (ROOT, name)).read() + "\n" + open(ROOT + "/tools/nb_prompts/_knight.txt").read()
 
 body = {
     "model": "google/gemini-nano-banana-3",
