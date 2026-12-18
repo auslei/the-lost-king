@@ -1,4 +1,6 @@
-Pixel art sprite sheet for a 2D side-scrolling game: an 8-frame DRINKING (healing potion) animation of the knight in the attached character sheet. Side view, facing RIGHT, in every frame.
+Pixel art sprite sheet for a 2D side-scrolling game: an 8-frame DRINKING (healing potion) animation of the knight in the attached character sheet. Facing RIGHT in every frame.
+
+Match the SECOND attached picture (a sheet of the same knight from this game) exactly in viewing angle, size and build: the body turned slightly toward the viewer (a three-quarter side view, chest and both shoulders visible, not a flat profile), broad armoured shoulders, the same bulk and proportions. The visor stays CLOSED the whole time: he drinks through the visor slit, no face is ever visible.
 
 Layout: 8 frames in a 4 x 2 grid (4 columns, 2 rows). The bottom row is NOT a copy of the top row; it continues the story. The feet stay planted on the same invisible baseline near the bottom of each cell.
 

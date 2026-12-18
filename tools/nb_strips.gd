@@ -26,7 +26,7 @@ const STRIPS := {
 	"knight_run": ["run_2.jpg", 4, 2, [0, 1, 2, 3, 0, 1, 2, 3], 43],
 	"knight_idle": ["idle_2.jpg", 4, 1, [0, 1, 2, 3], 48],
 	"knight_hurt": ["hurt_1.jpg", 4, 1, [0, 1], 46],
-	"knight_drink": ["drink_1.jpg", 4, 2, [1, 2, 4, 5, 6, 7], 47],  # 3 shows a face under the visor
+	"knight_drink": ["drink_2.jpg", 4, 2, [1, 2, 4, 5, 6, 7], 48],
 	"knight_jump": ["jump_1.jpg", 4, 1, [0, 1], 46, "each"],
 	"knight_fall": ["jump_1.jpg", 4, 1, [2, 2], 46, "each"],
 	"knight_roll": ["jump_1.jpg", 4, 1, [3], 46, "each"],  # tucked ball; roll.gd spins it
