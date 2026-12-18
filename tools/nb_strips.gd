@@ -31,6 +31,10 @@ const STRIPS := {
 	"knight_fall": ["jump_1.jpg", 4, 1, [2, 2], 46, "each"],
 	"knight_roll": ["jump_1.jpg", 4, 1, [3], 46, "each"],  # tucked ball; roll.gd spins it
 	"knight_death": ["death_1.jpg", 4, 2, [0, 1, 2, 4, 5, 6, 7], 47],  # 3 repeats 2
+	"knight_attack_light": ["attack_light_1.jpg", 4, 1, [0, 1, 2], 48],
+	"knight_attack_heavy": ["attack_heavy_1.jpg", 4, 2, [0, 1, 2, 3, 4, 5, 6, 7], 58],  # tallest pose counts the raised fists
+	"knight_block": ["block_1.jpg", 4, 1, [1, 2], 48],
+	"knight_parry": ["parry_1.jpg", 4, 1, [0, 1, 2, 3], 48],
 	"knight_climb": ["climb_1.jpg", 4, 1, [0, 1, 2, 3], 52],  # tallest pose counts the raised fist
 }
 
@@ -65,6 +69,7 @@ func _initialize() -> void:
 		for i in spec[3]:
 			frames.append(small[i])
 		_save_strip(strip_name, frames, spec.size() > 5 and spec[5] == "each")
+		print("  offset %s, scale %.4f, sheet cell %d x %d" % [last_offset, scale, sheet.get_width() / spec[1], sheet.get_height() / spec[2]])
 	quit()
 
 
@@ -137,6 +142,9 @@ func _nearest(p: Color, palette: Array[Color]) -> Color:
 
 ## Lines the frames up on the old hero's anchor and saves the strip. One shift for
 ## the whole animation, so movement inside it (a run's bob) is kept.
+var last_offset := Vector2i.ZERO
+
+
 func _save_strip(strip_name: String, frames: Array[Image], each: bool) -> void:
 	var feet := 0
 	for img in frames:
@@ -155,6 +163,9 @@ func _save_strip(strip_name: String, frames: Array[Image], each: bool) -> void:
 			at = Vector2i(i * CELL.x + CENTRE_X - roundi(_centre_x(img, 0, b)), FEET_ROW - b)
 		strip.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), at)
 	strip.save_png(OUT + strip_name + ".png")
+	# How a point in a sheet cell maps into this strip's cell (for Player.HAND):
+	# strip = (sheet point - cell corner - 6 px inset) * scale + offset
+	last_offset = Vector2i(shift_x, FEET_ROW - feet)
 	print("%s: %d frames, %d x %d px each" % [strip_name, frames.size(), frames[0].get_width(), frames[0].get_height()])
 
 

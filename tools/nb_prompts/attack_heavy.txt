@@ -1,0 +1,18 @@
+Pixel art sprite sheet for a 2D side-scrolling game: an 8-frame heavy OVERHEAD SLAM attack of the knight in the attached character sheet. Facing RIGHT in every frame.
+
+Match the SECOND attached picture (a sheet of the same knight from this game) exactly in viewing angle, size and build: the body turned slightly toward the viewer (three-quarter side view), broad armoured shoulders, the same bulk and proportions.
+
+IMPORTANT EXCEPTION to the weapon rule below: in this sheet there is NO weapon anywhere. No lance on his back, nothing in his hands. His front (right-side) hand is a closed fist gripping an INVISIBLE spear shaft (the game draws the weapon in later), so leave the space around the fist empty.
+For this attack he grips the invisible shaft with BOTH fists together.
+
+Layout: 8 frames in a 4 x 2 grid (4 columns, 2 rows). The bottom row is NOT a copy of the top row; it continues the attack. The feet stay on the same invisible baseline near the bottom of each cell.
+
+The animation:
+1. Ready: both fists together in front of the belly.
+2. Lifting: both fists rising past the chest, body leaning back.
+3. Fists raised high above the helm, arms bent.
+4. Peak: fists at the highest point straight above the head, arms fully up, back arched.
+5. Slam: body crashing forward and down, both fists brought down in front of him to knee height, deep lunge.
+6. Impact: crouched low, fists at the lowest point in front of the front foot.
+7. Holding the low crouch, fists in front of the knees.
+8. Rising out of the crouch, fists in front of the belly.

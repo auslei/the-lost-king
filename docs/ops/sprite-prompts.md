@@ -13,6 +13,11 @@ Best match to `reference.png` so far. About 4 US cents a picture.
 - **Known habits:** asked for 8 frames in a 4 x 2 grid, it draws 4 poses and repeats them;
   sometimes draws a sword instead of the lance or adds grid lines (say "NOT a sword", "no grid lines").
   The tool can list a frame twice to fill the slots the scene expects.
+- **Weapon animations** (attacks, block, parry): the prompt says no weapon anywhere and an empty
+  gripping fist; the game draws the weapon. Then set `Player.HAND`: read the fist on the full-size
+  sheet, convert with the offset/scale `nb_strips.gd` prints
+  (strip = (sheet point - cell corner - 6) * scale + offset). Light attack frame 1 = arm out and heavy
+  frames 4-5 = the slam (`STRIKE` in attack.gd), so keep that order.
 - **Keep one build:** sheets differ in angle (flat profile vs turned slightly to the viewer), which
   reads as a different size in game. To match, attach an existing sheet as an extra picture:
   `python3 tools/nb_gen.py idle 2 assets/sprites/knight/nb_raw/hurt_1.jpg` (the idle prompt says how).

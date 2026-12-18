@@ -282,18 +282,21 @@ func _equip() -> void:
 	weapon_sprite.offset = -weapon().grip  # the grip sits on the fist
 
 ## Where the knight's fist is on each frame that shows the weapon, and the weapon's angle.
-## Fist = pixel in the 100 x 80 animation cell (read off a grid of the frames); angle in
+## Fist = pixel in the 100 x 80 animation cell (read off the full-size Nano Banana sheets and
+## converted with the scale/offset tools/nb_strips.gd prints); angle in
 ## degrees: 0 = pointing forward, -90 = straight up, +45 = down into the ground in front.
 ## Animations not listed here (idle, run, roll...) hide the weapon.
 const HAND := {
-	# Thrust: the fist is at the shoulder, so the weapon angles down to stab at waist height.
-	&"attack_light": [[Vector2(65, 21), 25.0], [Vector2(72, 21), 25.0], [Vector2(67, 22), 25.0]],
+	# Thrust: the fist goes from the hip to straight out at shoulder height (frame 1),
+	# and the weapon angles down to stab at waist height.
+	&"attack_light": [[Vector2(64, 33), 25.0], [Vector2(68, 23), 25.0], [Vector2(63, 33), 25.0]],
+	# Overhead slam: both fists rise above the helm (frames 1-3), then crash down (4-6).
 	&"attack_heavy": [
-		[Vector2(56, 28), -60.0], [Vector2(51, 9), -100.0], [Vector2(50, 3), -110.0],
-		[Vector2(52, 4), -120.0], [Vector2(66, 35), 35.0], [Vector2(62, 38), 45.0],
-		[Vector2(64, 38), 45.0], [Vector2(62, 38), 40.0]],
-	&"block": [[Vector2(64, 20), -60.0], [Vector2(61, 17), -75.0]],
-	&"parry": [[Vector2(62, 30), -30.0], [Vector2(64, 17), -70.0], [Vector2(71, 13), -40.0], [Vector2(72, 16), -20.0]],
+		[Vector2(67, 28), -60.0], [Vector2(67, 15), -100.0], [Vector2(55, 6), -110.0],
+		[Vector2(50, 3), -120.0], [Vector2(75, 26), 35.0], [Vector2(66, 38), 45.0],
+		[Vector2(67, 36), 45.0], [Vector2(64, 27), 30.0]],
+	&"block": [[Vector2(61, 17), -60.0], [Vector2(59, 17), -75.0]],
+	&"parry": [[Vector2(65, 35), -30.0], [Vector2(64, 20), -70.0], [Vector2(62, 19), -40.0], [Vector2(63, 22), -20.0]],
 }
 
 
