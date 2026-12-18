@@ -16,7 +16,7 @@ const LEG_ROWS := 16  # rows above the feet that count as "legs and hips"
 ## Strip name -> [raw sheet file, columns, rows, frame order (0-based, read left to right,
 ## top to bottom), height in px of the sheet's tallest pose (feet to helm top, lance not
 ## counted), optional "each"].
-## Heights are set by eye so he looks the same size in every animation: idle stands 47 px
+## Heights are set by eye so he looks the same size in every animation: idle stands 48 px
 ## (like the old hero; the hitbox fits that); a run leans and bends its knees, so its
 ## tallest pose is lower (45 looked bigger than idle, 41 smaller).
 ## A frame can be listed twice: the run sheet only has 4 real poses, so they play twice
@@ -24,7 +24,7 @@ const LEG_ROWS := 16  # rows above the feet that count as "legs and hips"
 ## "each" lines up every frame on its own: for air poses, where the game's physics moves the knight.
 const STRIPS := {
 	"knight_run": ["run_2.jpg", 4, 2, [0, 1, 2, 3, 0, 1, 2, 3], 43],
-	"knight_idle": ["idle_1.jpg", 4, 1, [0, 1, 2, 3], 47],
+	"knight_idle": ["idle_2.jpg", 4, 1, [0, 1, 2, 3], 48],
 	"knight_hurt": ["hurt_1.jpg", 4, 1, [0, 1], 46],
 	"knight_drink": ["drink_1.jpg", 4, 2, [1, 2, 4, 5, 6, 7], 47],  # 3 shows a face under the visor
 	"knight_jump": ["jump_1.jpg", 4, 1, [0, 1], 46, "each"],

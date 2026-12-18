@@ -7,12 +7,15 @@ Best match to `reference.png` so far. About 4 US cents a picture.
   `reference.png`, saves `assets/sprites/knight/nb_raw/<name>_<try>.jpg` (it sends JPEG).
 - **Into the game:** add a row to `STRIPS` in `tools/nb_strips.gd`, then
   `Godot --headless --path . -s res://tools/nb_strips.gd`. It keys out the magenta background,
-  shrinks so the sheet's tallest pose is the height in `STRIPS` (set by eye: idle 47 px; a leaning
+  shrinks so the sheet's tallest pose is the height in `STRIPS` (set by eye: idle 48 px; a leaning
   run's tallest pose is lower, 43), snaps to the knight palette and lines
   frames up on the hero anchor (100 x 80 cells, feet row 58, legs on x = 52).
 - **Known habits:** asked for 8 frames in a 4 x 2 grid, it draws 4 poses and repeats them;
   sometimes draws a sword instead of the lance or adds grid lines (say "NOT a sword", "no grid lines").
   The tool can list a frame twice to fill the slots the scene expects.
+- **Keep one build:** sheets differ in angle (flat profile vs turned slightly to the viewer), which
+  reads as a different size in game. To match, attach an existing sheet as an extra picture:
+  `python3 tools/nb_gen.py idle 2 assets/sprites/knight/nb_raw/hurt_1.jpg` (the idle prompt says how).
 
 ## PixelLab (preferred, tried 2026-12-16)
 PixelLab is connected to Claude Code (MCP `pixellab`), so Claude makes and wires sprites directly.
