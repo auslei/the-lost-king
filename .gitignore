@@ -9,3 +9,6 @@
 
 # Claude Code agent worktrees
 .claude/worktrees/
+
+# Secrets
+.env

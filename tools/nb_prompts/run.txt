@@ -1,0 +1,8 @@
+Pixel art sprite sheet for a 2D side-scrolling game: an 8-frame RUN CYCLE of the knight in the attached character sheet. Side view, facing RIGHT, in every frame.
+
+Layout: 8 frames in a 4 x 2 grid (4 columns, 2 rows). The bottom row is NOT a copy of the top row.
+- Top row (frames 1-4): the LEFT leg steps forward: contact, down, passing, up.
+- Bottom row (frames 5-8): the RIGHT leg steps forward: contact, down, passing, up.
+The feet sit on the same invisible baseline near the bottom of each cell.
+
+The animation: a heavy, determined armoured run, body leaning slightly forward. Arms swing opposite to the legs, hands clenched. The cape trails behind and flutters. The lance stays still on his back.

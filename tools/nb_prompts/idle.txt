@@ -1,0 +1,7 @@
+Pixel art sprite sheet for a 2D side-scrolling game: a 4-frame IDLE (breathing) loop of the knight in the attached character sheet. Facing RIGHT in every frame.
+
+Match the SECOND attached picture (a sheet of the same knight from this game) exactly in viewing angle, size and build: the body turned slightly toward the viewer (a three-quarter side view, chest and both shoulders visible, not a flat profile), broad armoured shoulders, the same bulk and proportions.
+
+Layout: 4 frames in ONE row (4 columns, 1 row). The feet sit on the same invisible baseline near the bottom of each cell and do NOT move.
+
+The animation: standing still in a ready stance, feet apart, knees slightly bent, weary but solid, arms hanging relaxed with hands loose at his sides. A slow breath: frame 1 neutral, frame 2 chest and shoulders rise slightly, frame 3 highest, frame 4 sinking back. Only a 1-2 pixel rise of the shoulders and helm; the cape hem sways a little. The lance stays on his back.

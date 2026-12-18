@@ -1,0 +1,5 @@
+Pixel art sprite sheet for a 2D side-scrolling game: a 4-frame LADDER CLIMBING loop of the knight in the attached character sheet, seen from BEHIND (back view, as in the third view of the character sheet).
+
+Layout: 4 frames in ONE row (4 columns, 1 row). Do NOT draw the ladder; draw only the knight, as if gripping invisible rungs.
+
+The animation (a loop): 1. right hand reaching high, left knee raised. 2. pulling up, hands level. 3. left hand reaching high, right knee raised. 4. pulling up, hands level. Arms up above his shoulders, gripping. The cape hangs down his back. The lance stays strapped diagonally across his back.

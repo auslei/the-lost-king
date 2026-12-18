@@ -1,0 +1,13 @@
+Pixel art sprite sheet for a 2D side-scrolling game: a 4-frame quick SPEAR THRUST attack of the knight in the attached character sheet. Facing RIGHT in every frame.
+
+Match the SECOND attached picture (a sheet of the same knight from this game) exactly in viewing angle, size and build: the body turned slightly toward the viewer (three-quarter side view), broad armoured shoulders, the same bulk and proportions.
+
+IMPORTANT EXCEPTION to the weapon rule below: in this sheet there is NO weapon anywhere. No lance on his back, nothing in his hands. His front (right-side) hand is a closed fist gripping an INVISIBLE spear shaft (the game draws the weapon in later), so leave the space around the fist empty.
+
+Layout: 4 frames in ONE row (4 columns, 1 row). The feet stay on the same invisible baseline near the bottom of each cell.
+
+The animation:
+1. Wind-up: in a low stance, front foot forward, the gripping fist pulled back beside the chest at shoulder height.
+2. Strike: lunging forward, front knee bent, the gripping arm shot fully straight out forward at shoulder height, fist far in front of the body.
+3. Recoil: arm pulling back halfway, fist in front of the chest.
+4. Back to the low ready stance, fist beside the chest.
