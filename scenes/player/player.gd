@@ -287,9 +287,9 @@ func _equip() -> void:
 ## degrees: 0 = pointing forward, -90 = straight up, +45 = down into the ground in front.
 ## Animations not listed here (idle, run, roll...) hide the weapon.
 const HAND := {
-	# Thrust: the fist goes from the hip to straight out at shoulder height (frame 1),
-	# and the weapon angles down to stab at waist height.
-	&"attack_light": [[Vector2(64, 33), 25.0], [Vector2(68, 23), 25.0], [Vector2(63, 33), 25.0]],
+	# Thrust: the weapon is drawn back level at the chest (frame 0), shoots forward with the
+	# arm straight out (frame 1, a slight downward angle), then comes back level (frame 2).
+	&"attack_light": [[Vector2(50, 28), 2.0], [Vector2(68, 23), 8.0], [Vector2(46, 29), 2.0]],
 	# Overhead slam: both fists rise above the helm (frames 1-3), then crash down (4-6).
 	&"attack_heavy": [
 		[Vector2(67, 28), -60.0], [Vector2(67, 15), -100.0], [Vector2(55, 6), -110.0],

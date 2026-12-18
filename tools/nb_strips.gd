@@ -125,7 +125,34 @@ func _shrink(c: Image, scale: float, palette: Array[Color]) -> Image:
 				img.set_pixel(x, y, Color(0, 0, 0, 0))
 			else:
 				img.set_pixel(x, y, _nearest(p, palette))
+	_drop_specks(img)
 	return img
+
+
+## Removes tiny islands (fewer than 8 pixels touching nothing else): leftover background
+## specks the AI or the shrinking leaves around the knight.
+func _drop_specks(img: Image) -> void:
+	var seen := {}
+	for y in img.get_height():
+		for x in img.get_width():
+			if seen.has(Vector2i(x, y)) or img.get_pixel(x, y).a < 0.5:
+				continue
+			var island: Array[Vector2i] = []
+			var todo: Array[Vector2i] = [Vector2i(x, y)]
+			seen[Vector2i(x, y)] = true
+			while not todo.is_empty():
+				var p: Vector2i = todo.pop_back()
+				island.append(p)
+				for dy in [-1, 0, 1]:
+					for dx in [-1, 0, 1]:
+						var q := p + Vector2i(dx, dy)
+						if q.x >= 0 and q.y >= 0 and q.x < img.get_width() and q.y < img.get_height() \
+								and not seen.has(q) and img.get_pixel(q.x, q.y).a > 0.5:
+							seen[q] = true
+							todo.append(q)
+			if island.size() < 8:
+				for p in island:
+					img.set_pixel(p.x, p.y, Color(0, 0, 0, 0))
 
 
 func _nearest(p: Color, palette: Array[Color]) -> Color:
