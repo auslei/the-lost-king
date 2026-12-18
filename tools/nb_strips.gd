@@ -3,7 +3,7 @@ extends SceneTree
 ## Run: Godot --headless --path . -s res://tools/nb_strips.gd
 ##
 ## For each sheet: cut the grid into frames, remove the flat background, shrink every frame
-## by the same amount (so the knight is the same size in every pose), snap colours to the knight
+## by the same amount (so the sheet's tallest pose is the height set in STRIPS), snap colours to the knight
 ## palette (crisp pixels, no blur or pink fringe), then line the frames up on the old hero's
 ## anchor like tools/knight_strips.gd does: cells of 100 x 80, feet on row 58, legs centred on x = 52.
 
@@ -13,26 +13,25 @@ const CELL := Vector2i(100, 80)
 const FEET_ROW := 58
 const CENTRE_X := 52
 const LEG_ROWS := 16  # rows above the feet that count as "legs and hips"
-## Knight size in game pixels (see _armour_size). Sizing by the armour, not the height,
-## keeps him the same size whether he stands, runs or kneels.
-const ARMOUR := 18.8  # idle = 47 px tall, like the old hero (the hitbox fits that)
-
 ## Strip name -> [raw sheet file, columns, rows, frame order (0-based, read left to right,
-## top to bottom), size tweak (1.0 = as measured;
-## the measure is rough, so these were set by eye to make the helm match idle's), optional "each"].
+## top to bottom), height in px of the sheet's tallest pose (feet to helm top, lance not
+## counted), optional "each"].
+## Heights are set by eye so he looks the same size in every animation: idle stands 47 px
+## (like the old hero; the hitbox fits that); a run leans and bends its knees, so its
+## tallest pose is lower (45 looked bigger than idle, 41 smaller).
 ## A frame can be listed twice: the run sheet only has 4 real poses, so they play twice
 ## to fill the 8 slots the scene expects. Keep each strip's frame count as in player.tscn.
 ## "each" lines up every frame on its own: for air poses, where the game's physics moves the knight.
 const STRIPS := {
-	"knight_run": ["run_2.jpg", 4, 2, [0, 1, 2, 3, 0, 1, 2, 3], 0.85],
-	"knight_idle": ["idle_1.jpg", 4, 1, [0, 1, 2, 3], 1.0],
-	"knight_hurt": ["hurt_1.jpg", 4, 1, [0, 1], 0.9],
-	"knight_drink": ["drink_1.jpg", 4, 2, [1, 2, 4, 5, 6, 7], 0.94],  # 3 shows a face under the visor
-	"knight_jump": ["jump_1.jpg", 4, 1, [0, 1], 1.0, "each"],
-	"knight_fall": ["jump_1.jpg", 4, 1, [2, 2], 1.0, "each"],
-	"knight_roll": ["jump_1.jpg", 4, 1, [3], 1.0, "each"],  # tucked ball; roll.gd spins it
-	"knight_death": ["death_1.jpg", 4, 2, [0, 1, 2, 4, 5, 6, 7], 0.95],  # 3 repeats 2
-	"knight_climb": ["climb_1.jpg", 4, 1, [0, 1, 2, 3], 1.0],  # seen from behind: no visor
+	"knight_run": ["run_2.jpg", 4, 2, [0, 1, 2, 3, 0, 1, 2, 3], 43],
+	"knight_idle": ["idle_1.jpg", 4, 1, [0, 1, 2, 3], 47],
+	"knight_hurt": ["hurt_1.jpg", 4, 1, [0, 1], 46],
+	"knight_drink": ["drink_1.jpg", 4, 2, [1, 2, 4, 5, 6, 7], 47],  # 3 shows a face under the visor
+	"knight_jump": ["jump_1.jpg", 4, 1, [0, 1], 46, "each"],
+	"knight_fall": ["jump_1.jpg", 4, 1, [2, 2], 46, "each"],
+	"knight_roll": ["jump_1.jpg", 4, 1, [3], 46, "each"],  # tucked ball; roll.gd spins it
+	"knight_death": ["death_1.jpg", 4, 2, [0, 1, 2, 4, 5, 6, 7], 47],  # 3 repeats 2
+	"knight_climb": ["climb_1.jpg", 4, 1, [0, 1, 2, 3], 52],  # tallest pose counts the raised fist
 }
 
 ## The knight palette from docs/ops/sprite-prompts.md.
@@ -54,9 +53,11 @@ func _initialize() -> void:
 		var sheet := Image.load_from_file(RAW + spec[0])
 		sheet.convert(Image.FORMAT_RGBA8)
 		var cells := _cut(sheet, spec[1], spec[2])
-		# One scale for the whole sheet, from how much armour it shows (see _armour_size).
-		var size := _armour_size(cells)
-		var scale: float = ARMOUR * spec[4] / size
+		# One scale for the whole sheet, from its tallest pose (a death sheet ends lying flat).
+		var body := 0
+		for c in cells:
+			body = maxi(body, _body_height(c))
+		var scale: float = spec[4] / float(body)
 		var small: Array[Image] = []
 		for c in cells:
 			small.append(_shrink(c, scale, palette))
@@ -64,7 +65,6 @@ func _initialize() -> void:
 		for i in spec[3]:
 			frames.append(small[i])
 		_save_strip(strip_name, frames, spec.size() > 5 and spec[5] == "each")
-		print("  armour size %.0f in the sheet, scale %.3f" % [size, scale])
 	quit()
 
 
@@ -95,22 +95,18 @@ func _is_background(p: Color, bg: Color) -> bool:
 	return d < 0.35 or pinkish
 
 
-## Size of the knight in a frame: the square root of how many steel-grey pixels it has
-## (armour only: the cape is green, the lance and belts brown, so they don't count).
-## His armour is about the same amount of metal in every pose, so this barely changes
-## with the pose, unlike his height. Middle value over all frames.
-func _armour_size(cells: Array[Image]) -> float:
-	var sizes: Array[float] = []
-	for c in cells:
+## Helm-to-feet height. From the top down, the first wide row is the helm: the lance
+## point above it is much narrower, so the lance doesn't count.
+func _body_height(c: Image) -> int:
+	var min_px := c.get_width() / 12
+	for y in c.get_height():
 		var n := 0
-		for y in c.get_height():
-			for x in c.get_width():
-				var p := c.get_pixel(x, y)
-				if p.a > 0.5 and p.s < 0.25 and p.v > 0.08:  # grey, not the black outline
-					n += 1
-		sizes.append(sqrt(n))
-	sizes.sort()
-	return sizes[sizes.size() / 2]
+		for x in c.get_width():
+			if c.get_pixel(x, y).a > 0.5:
+				n += 1
+		if n >= min_px:
+			return _bottom(c) - y
+	return _bottom(c)
 
 
 ## Shrinks smoothly, then makes edges hard and every colour one from the palette.
