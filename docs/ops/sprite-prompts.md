@@ -18,6 +18,9 @@ Best match to `reference.png` so far. About 4 US cents a picture.
   sheet, convert with the offset/scale `nb_strips.gd` prints
   (strip = (sheet point - cell corner - 6) * scale + offset). Light attack frame 1 = arm out and heavy
   frames 4-5 = the slam (`STRIKE` in attack.gd), so keep that order.
+- **Shield (decided 2026-12-18):** the knight has a shield only in `block` and `parry` (parry = shield
+  bash), drawn into the art on the front arm; the weapon trails behind in the back hand (HAND angle 150).
+  Other animations have no shield.
 - **Keep one build:** sheets differ in angle (flat profile vs turned slightly to the viewer), which
   reads as a different size in game. To match, attach an existing sheet as an extra picture:
   `python3 tools/nb_gen.py idle 2 assets/sprites/knight/nb_raw/hurt_1.jpg` (the idle prompt says how).

@@ -1,13 +1,15 @@
-Pixel art sprite sheet for a 2D side-scrolling game: a 4-frame PARRY (deflecting a blow and knocking it aside) of the knight in the attached character sheet. Facing RIGHT in every frame.
+Pixel art sprite sheet for a 2D side-scrolling game: a 4-frame SHIELD BASH PARRY (shoving the shield forward to knock an attack aside) of the knight in the attached character sheet. Facing RIGHT in every frame.
 
 Match the SECOND attached picture (a sheet of the same knight from this game) exactly in viewing angle, size and build: the body turned slightly toward the viewer (three-quarter side view), broad armoured shoulders, the same bulk and proportions.
 
-IMPORTANT EXCEPTION to the weapon rule below: in this sheet there is NO weapon anywhere. No lance on his back, nothing in his hands. His front (right-side) hand is a closed fist gripping an INVISIBLE spear shaft (the game draws the weapon in later), so leave the space around the fist empty.
+NEW ITEM, a SHIELD: a battered heater shield (flat top, pointed bottom) of blackened dented iron, a thin tarnished-gold rim, a faint worn ember-orange sun emblem in the middle. About as tall as from his shoulder to his knee. It is strapped on his FRONT arm (the arm nearest the right edge, toward the enemy).
+
+IMPORTANT EXCEPTION to the weapon rule below: NO lance on his back and NO weapon drawn anywhere. His OTHER hand (back arm) is a closed fist held low by his hip, slightly forward, gripping an INVISIBLE weapon that points forward and down (the game draws the weapon in later). Keep that fist clearly visible below or behind the shield, not covered by it, with empty space in front of it.
 
 Layout: 4 frames in ONE row (4 columns, 1 row). The feet stay on the same invisible baseline near the bottom of each cell.
 
 The animation:
-1. Ready: braced stance, the gripping fist low in front of the hip.
-2. Snapping up: the gripping fist sweeps up in front of the chest to head height.
-3. Deflect: the gripping arm swings out forward and up, fist out in front above shoulder height, body twisting into it.
-4. Follow-through: arm extended straight forward at shoulder height, fist far in front, body open and steady.
+1. Guard: braced, shield held in front of his chest.
+2. Snap: stepping into it, the shield shoved sharply forward and slightly up, arm half extended.
+3. Bash: front arm fully extended, the shield far out in front at head height, angled up as if knocking a blow aside, body twisting into the shove.
+4. Recover: pulling the shield back toward the guard, steady stance.

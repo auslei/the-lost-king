@@ -33,8 +33,8 @@ const STRIPS := {
 	"knight_death": ["death_1.jpg", 4, 2, [0, 1, 2, 4, 5, 6, 7], 47],  # 3 repeats 2
 	"knight_attack_light": ["attack_light_1.jpg", 4, 1, [0, 1, 2], 48],
 	"knight_attack_heavy": ["attack_heavy_1.jpg", 4, 2, [0, 1, 2, 3, 4, 5, 6, 7], 58],  # tallest pose counts the raised fists
-	"knight_block": ["block_1.jpg", 4, 1, [1, 2], 48],
-	"knight_parry": ["parry_1.jpg", 4, 1, [0, 1, 2, 3], 48],
+	"knight_block": ["block_2.jpg", 4, 1, [0, 1], 48],  # shield; ends holding the guard
+	"knight_parry": ["parry_3.jpg", 4, 1, [0, 1, 2, 3], 48],  # shield bash
 	"knight_climb": ["climb_1.jpg", 4, 1, [0, 1, 2, 3], 52],  # tallest pose counts the raised fist
 }
 

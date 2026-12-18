@@ -295,8 +295,10 @@ const HAND := {
 		[Vector2(67, 28), -60.0], [Vector2(67, 15), -100.0], [Vector2(55, 6), -110.0],
 		[Vector2(50, 3), -120.0], [Vector2(75, 26), 35.0], [Vector2(66, 38), 45.0],
 		[Vector2(67, 36), 45.0], [Vector2(64, 27), 30.0]],
-	&"block": [[Vector2(61, 17), -60.0], [Vector2(59, 17), -75.0]],
-	&"parry": [[Vector2(65, 35), -30.0], [Vector2(64, 20), -70.0], [Vector2(62, 19), -40.0], [Vector2(63, 22), -20.0]],
+	# Block and parry guard with a shield (drawn into the art, front arm); the weapon is held
+	# low in the back hand, trailing behind him (150 = pointing back and a little down).
+	&"block": [[Vector2(45, 36), 150.0], [Vector2(45, 35), 150.0]],
+	&"parry": [[Vector2(45, 37), 150.0], [Vector2(45, 36), 150.0], [Vector2(44, 34), 150.0], [Vector2(43, 37), 150.0]],
 }
 
 
