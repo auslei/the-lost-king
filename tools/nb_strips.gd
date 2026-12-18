@@ -1,0 +1,164 @@
+extends SceneTree
+## Turns Nano Banana sprite sheets (made by tools/nb_gen.py) into game-ready knight strips.
+## Run: Godot --headless --path . -s res://tools/nb_strips.gd
+##
+## For each sheet: cut the grid into frames, remove the flat background, shrink every frame
+## by the same amount (so the knight's body is BODY px tall), snap colours to the knight
+## palette (crisp pixels, no blur or pink fringe), then line the frames up on the old hero's
+## anchor like tools/knight_strips.gd does: cells of 100 x 80, feet on row 58, legs centred on x = 52.
+
+const RAW := "res://assets/sprites/knight/nb_raw/"
+const OUT := "res://assets/sprites/knight/"
+const CELL := Vector2i(100, 80)
+const FEET_ROW := 58
+const CENTRE_X := 52
+const LEG_ROWS := 16  # rows above the feet that count as "legs and hips"
+
+## Strip name -> [raw sheet file, columns, rows, frame order (0-based, read left to right,
+## top to bottom), body height in px]. A frame can be listed twice: the run sheet only has
+## 4 real poses, so they play twice to fill the 8 slots the scene expects.
+const STRIPS := {
+	"knight_run": ["run_2.jpg", 4, 2, [0, 1, 2, 3, 0, 1, 2, 3], 44],
+}
+
+## The knight palette from docs/ops/sprite-prompts.md.
+const PALETTE := [
+	"0e0c12", "1d1c24", "2e2d38", "4a4957", "6d6c7a", "9a99a6",  # outline + steel
+	"1f2219", "353a2a", "545a43", "7a7f63",  # cloak
+	"4d3b1c", "8a6a2e", "c39a4a",  # gold trim
+	"2b1b14", "4e3324",  # leather
+	"e0662a", "ffb04a",  # ember
+]
+
+
+func _initialize() -> void:
+	var palette: Array[Color] = []
+	for hex in PALETTE:
+		palette.append(Color(hex))
+	for strip_name in STRIPS:
+		var spec: Array = STRIPS[strip_name]
+		var sheet := Image.load_from_file(RAW + spec[0])
+		sheet.convert(Image.FORMAT_RGBA8)
+		var cells := _cut(sheet, spec[1], spec[2])
+		# One scale for the whole sheet, from the average body height.
+		var body := 0.0
+		for c in cells:
+			body += _body_height(c)
+		var scale: float = spec[4] / (body / cells.size())
+		var small: Array[Image] = []
+		for c in cells:
+			small.append(_shrink(c, scale, palette))
+		var frames: Array[Image] = []
+		for i in spec[3]:
+			frames.append(small[i])
+		_save_strip(strip_name, frames)
+	quit()
+
+
+## Cuts the sheet into cols x rows cells and makes the background see-through.
+## The background colour is read from the top-left corner.
+func _cut(sheet: Image, cols: int, rows: int) -> Array[Image]:
+	var bg := sheet.get_pixel(2, 2)
+	var cw := sheet.get_width() / cols
+	var ch := sheet.get_height() / rows
+	var cells: Array[Image] = []
+	for row in rows:
+		for col in cols:
+			# A small inset skips any divider lines between cells.
+			var c := sheet.get_region(Rect2i(col * cw + 6, row * ch + 6, cw - 12, ch - 12))
+			for y in c.get_height():
+				for x in c.get_width():
+					if _is_background(c.get_pixel(x, y), bg):
+						c.set_pixel(x, y, Color(0, 0, 0, 0))
+			cells.append(c)  # not cropped: where the knight sits in his cell is the animation's bob
+	return cells
+
+
+## Close to the background colour, or a blend of it with the art (the pink fringe
+## JPEG leaves around magenta). Nothing in the knight is that pink.
+func _is_background(p: Color, bg: Color) -> bool:
+	var d := Vector3(p.r - bg.r, p.g - bg.g, p.b - bg.b).length()
+	var pinkish := p.r > p.g + 0.25 and p.b > p.g + 0.25
+	return d < 0.35 or pinkish
+
+
+## Helm-to-feet height. From the top down, the first wide row is the helm: the lance
+## point above it is much narrower, so the lance doesn't count.
+func _body_height(c: Image) -> int:
+	var min_px := c.get_width() / 12
+	for y in c.get_height():
+		var n := 0
+		for x in c.get_width():
+			if c.get_pixel(x, y).a > 0.5:
+				n += 1
+		if n >= min_px:
+			return _bottom(c) - y
+	return _bottom(c)
+
+
+## Shrinks smoothly, then makes edges hard and every colour one from the palette.
+func _shrink(c: Image, scale: float, palette: Array[Color]) -> Image:
+	var img := c.duplicate() as Image
+	img.resize(maxi(roundi(c.get_width() * scale), 1), maxi(roundi(c.get_height() * scale), 1), Image.INTERPOLATE_LANCZOS)
+	for y in img.get_height():
+		for x in img.get_width():
+			var p := img.get_pixel(x, y)
+			if p.a < 0.5:
+				img.set_pixel(x, y, Color(0, 0, 0, 0))
+			else:
+				img.set_pixel(x, y, _nearest(p, palette))
+	return img
+
+
+func _nearest(p: Color, palette: Array[Color]) -> Color:
+	var best := palette[0]
+	var best_d := INF
+	for q in palette:
+		# Weighted RGB distance: the eye is most sensitive to green, least to blue.
+		var d := 2.0 * pow(p.r - q.r, 2) + 4.0 * pow(p.g - q.g, 2) + 3.0 * pow(p.b - q.b, 2)
+		if d < best_d:
+			best_d = d
+			best = q
+	return best
+
+
+## Lines the frames up on the old hero's anchor and saves the strip. One shift for
+## the whole animation, so movement inside it (a run's bob) is kept.
+func _save_strip(strip_name: String, frames: Array[Image]) -> void:
+	var feet := 0
+	for img in frames:
+		feet = maxi(feet, _bottom(img))
+	var legs := 0.0
+	for img in frames:
+		legs += _centre_x(img, feet - LEG_ROWS, feet)
+	var shift_x := CENTRE_X - roundi(legs / frames.size())
+	var strip := Image.create(CELL.x * frames.size(), CELL.y, false, Image.FORMAT_RGBA8)
+	strip.fill(Color(0, 0, 0, 0))
+	for i in frames.size():
+		var img: Image = frames[i]
+		strip.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(i * CELL.x + shift_x, FEET_ROW - feet))
+	strip.save_png(OUT + strip_name + ".png")
+	print("%s: %d frames, %d x %d px each" % [strip_name, frames.size(), frames[0].get_width(), frames[0].get_height()])
+
+
+## Lowest row with a visible pixel (the feet).
+func _bottom(img: Image) -> int:
+	for y in range(img.get_height() - 1, -1, -1):
+		for x in img.get_width():
+			if img.get_pixel(x, y).a > 0.5:
+				return y
+	return 0
+
+
+## Average x of the visible pixels between rows y0 and y1, skipping the cape
+## (olive green), which trails behind and would pull the centre back.
+func _centre_x(img: Image, y0: int, y1: int) -> float:
+	var sum := 0.0
+	var count := 0
+	for y in range(maxi(y0, 0), y1 + 1):
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.5 and not (c.g > c.b and c.g >= c.r):
+				sum += x
+				count += 1
+	return sum / maxi(count, 1)

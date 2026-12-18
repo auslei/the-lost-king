@@ -1,5 +1,18 @@
 # Making our own sprites with AI — prompts and workflow
 
+## Nano Banana 3 via OpenRouter (trying 2026-12-18)
+Best match to `reference.png` so far. About 4 US cents a picture.
+- **Key:** `OPENROUTER_API_KEY` in `.env` (gitignored, never committed).
+- **Generate:** `python3 tools/nb_gen.py <name> <try>` reads `tools/nb_prompts/<name>.txt`, attaches
+  `reference.png`, saves `assets/sprites/knight/nb_raw/<name>_<try>.jpg` (it sends JPEG).
+- **Into the game:** add a row to `STRIPS` in `tools/nb_strips.gd`, then
+  `Godot --headless --path . -s res://tools/nb_strips.gd`. It keys out the magenta background,
+  shrinks so the body is N px tall (lance not counted), snaps to the knight palette and lines
+  frames up on the hero anchor (100 x 80 cells, feet row 58, legs on x = 52).
+- **Known habits:** asked for 8 frames in a 4 x 2 grid, it draws 4 poses and repeats them;
+  sometimes draws a sword instead of the lance or adds grid lines (say "NOT a sword", "no grid lines").
+  The tool can list a frame twice to fill the slots the scene expects.
+
 ## PixelLab (preferred, tried 2026-12-16)
 PixelLab is connected to Claude Code (MCP `pixellab`), so Claude makes and wires sprites directly.
 - **Knight character id:** `baee0d37-9d80-4451-af37-032158742d39` (64 px, side view, 4 directions,
