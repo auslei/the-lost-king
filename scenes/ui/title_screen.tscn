@@ -6,6 +6,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/highland/hills.png" id="4_cfe2f"]
 [ext_resource type="Texture2D" path="res://assets/sprites/highland/near.png" id="5_6ik4u"]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_r23qo"]
+atlas = ExtResource("3_r23qo")
+region = Rect2(0, 0, 480, 270)
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7oraf"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lddph"]
@@ -43,7 +47,7 @@ layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("3_r23qo")
+texture = SubResource("AtlasTexture_r23qo")
 expand_mode = 1
 stretch_mode = 6
 

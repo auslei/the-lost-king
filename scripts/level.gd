@@ -196,7 +196,9 @@ func _add_fog() -> void:
 	var fog: Fog = preload("res://scenes/fx/fog.tscn").instantiate()
 	fog.z_index = -1
 	if fog_color.a > 0.0:
-		((fog.get_node("Mist") as ColorRect).material as ShaderMaterial).set_shader_parameter("fog_color", fog_color)
+		var mist := fog.get_node("Mist") as ColorRect
+		mist.material = mist.material.duplicate()  # our own copy: every fog shares one material otherwise
+		(mist.material as ShaderMaterial).set_shader_parameter("fog_color", fog_color)
 	ground.add_sibling(fog)
 
 

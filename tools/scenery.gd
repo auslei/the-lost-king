@@ -11,7 +11,7 @@ const PICK := {"sky": 1, "hills": 1, "keep": 1, "near": 1, "rock": 1, "grass": 1
 ## The game screen. Backdrop pictures are shrunk to this width, then mirrored so they repeat with no seam.
 const SCREEN := Vector2i(480, 270)
 ## Extra rows under the sky (pale air) and under the near layer (dark earth, seen in pits).
-const SKY_BELOW := 90
+const SKY_BELOW := 900  # enough for a phone held upright
 const NEAR_BELOW := 160
 const TILE := 16
 const CLEAR := Color(0, 0, 0, 0)
@@ -173,7 +173,8 @@ func _grass() -> void:
 # ---------- The tile sheet ----------
 # Same cells as the old cemetery sheet, so the level's tile map needs no repainting.
 # The pixels are not art but ORDERS for the ground shader (scenes/fx/ground.gdshader),
-# all with blue = 1 (real art never has blue exactly 1):
+# all with blue = 1
+# and almost no green (real art must avoid pure magenta and pure blue):
 #   (shade, 0, 1)          rock from rock.png, darkened by `shade` (1 = as it is)
 #   (1, (row + 1)/255, 1)  that row of grass.png; where the grass has a gap, rock
 #   (0, (row + 1)/255, 1)  that row of grass.png; where the grass has a gap, nothing

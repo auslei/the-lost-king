@@ -17,7 +17,7 @@ const DUST := Color(0.55, 0.48, 0.42)
 	set(value):
 		size_tiles = Vector2i(maxi(value.x, 1), maxi(value.y, 1))
 		_update()
-## The picture to repeat (one 16 px tile). Default: the cemetery's earth-and-skulls fill.
+## The picture to repeat (one 16 px tile). Default: the highland tile sheet (its pixels are orders for the ground shader, which fills in rock).
 @export var texture: Texture2D = preload("res://assets/sprites/highland/tileset.png"):
 	set(value):
 		texture = value
@@ -32,9 +32,12 @@ const DUST := Color(0.55, 0.48, 0.42)
 
 var hits_taken := 0
 ## Sideways wobble (px) while shaking after a hit; drawn, the collision doesn't move.
+## The rock picture is laid by level position (it must match the ground), so only the
+## wall's edges and crack can wobble: the wall also flashes brighter so the hit shows.
 var _shake := 0.0:
 	set(value):
 		_shake = value
+		self_modulate = Color.WHITE.lerp(Color(1.6, 1.6, 1.6), absf(value) / 2.0)
 		queue_redraw()
 
 

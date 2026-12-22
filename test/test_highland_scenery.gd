@@ -183,3 +183,29 @@ func test_the_cemetery_has_its_own_warmer_filter() -> void:
 	var shadow: Color = _setting(warm, "shadow_tint", Color.WHITE)
 	assert_true(grey < ash_grey - 0.2, "the Cemetery is less washed-out (%s vs %s)" % [grey, ash_grey])
 	assert_true(shadow.r / shadow.b > ash_shadow.r / ash_shadow.b, "and its shadows are warmer")
+
+
+func test_a_levels_fog_colour_does_not_leak_into_the_next_level() -> void:
+	await _load(CEMETERY)
+	var gold: Variant = (scene.get_node("Fog/Mist") as ColorRect).material.get_shader_parameter("fog_color")
+	assert_true(gold == (scene as Level).fog_color, "the Cemetery's fog has its own colour (%s)" % [gold])
+	scene.free()
+	await _load(ARENA)
+	var grey: Variant = (scene.get_node("Fog/Mist") as ColorRect).material.get_shader_parameter("fog_color")
+	assert_true(grey != gold, "the next level's fog is not the Cemetery's colour (%s)" % [grey])
+
+
+func test_a_hit_wall_flashes() -> void:
+	var wall: BreakableWall = load("res://scenes/world/breakable_wall.tscn").instantiate()
+	tree.root.add_child(wall)
+	wall._shake = 2.0
+	assert_true(wall.self_modulate.r > 1.2, "brighter while it shakes")
+	wall._shake = 0.0
+	assert_true(wall.self_modulate == Color.WHITE, "back to normal after")
+	wall.free()
+
+
+func test_the_title_sky_is_not_shown_mirrored() -> void:
+	await _load(TITLE)
+	var sky := (scene.get_node("Sky") as TextureRect).texture
+	assert_true(sky is AtlasTexture and sky.get_width() <= sky.atlas.get_width() / 2, "the title shows one half of the mirrored sky picture")

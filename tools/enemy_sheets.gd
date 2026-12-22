@@ -156,6 +156,7 @@ func _cut(job_name: String, job: Dictionary) -> void:
 	for i in old.size():
 		var art := cells[i]
 		if not split.is_empty():  # different things, not frames of one animation: each gets its own size fix
+			_drop_specks(art)  # first, or one stray dot in the cell would count as part of the thing
 			var was_size := old[i].get_used_rect().size * int(lay.zoom)
 			var now_size := art.get_used_rect().size
 			fix = 1.0
