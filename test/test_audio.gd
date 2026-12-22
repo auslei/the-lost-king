@@ -11,9 +11,7 @@ var heard: Array[AudioStreamPlayer2D] = []
 
 
 func before_each() -> void:
-	var old := Music.current(tree.root)
-	if old:
-		old.free()  # each test starts with no music playing
+	clear_audio()  # each test starts with no music playing
 	heard.clear()
 	await _load(ARENA)
 
@@ -158,7 +156,7 @@ func test_two_calls_in_one_frame_make_one_player() -> void:
 	Music.play(level, Sfx.RISE)
 	await step(2)
 	var players := tree.root.get_children().filter(func(n): return n is AudioStreamPlayer)
-	assert_true(players.size() == 1, "one music player (%d)" % players.size())
+	assert_true(players.size() == 1, "one music player (%d) %s" % [players.size(), players.map(func(n): return [n.name, n.stream.resource_path if n.stream else ""])])
 
 
 func test_a_level_without_music_stops_the_old_track() -> void:

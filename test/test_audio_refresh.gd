@@ -31,9 +31,7 @@ func after_each() -> void:
 
 
 func _clear_music() -> void:
-	var music := Music.current(tree.root)
-	if music:
-		music.free()
+	clear_audio()
 
 
 func _load(path: String) -> void:
@@ -164,7 +162,7 @@ func test_collecting_a_pickup_and_finding_a_weapon_have_sounds() -> void:
 	assert_true(_count(Sfx.PICKUP) == 1 and _on_sfx_bus(Sfx.PICKUP), "a pickup chimes (%d)" % _count(Sfx.PICKUP))
 	GameState.find_weapon("res://data/weapons/hellfang_scythe.tres")
 	await step(1)
-	assert_true(_count(Sfx.FOUND) + _ui_count(Sfx.FOUND) == 1, "finding a weapon plays a fanfare")
+	assert_true(_count(Sfx.FOUND) + _ui_count(Sfx.FOUND) == 1, "finding a weapon plays a fanfare (%d + %d)" % [_count(Sfx.FOUND), _ui_count(Sfx.FOUND)])
 	assert_true(Sfx.FOUND != Sfx.PICKUP, "two different sounds")
 
 

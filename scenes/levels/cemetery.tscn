@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_ln42f"]
 [ext_resource type="Script" path="res://scenes/cutscenes/intro_wake.gd" id="2_qr7t0"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/background.png" id="3_4vf8q"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/cemetery_loop.ogg" id="3_qr7t0"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/cemetery.mp3" id="3_x0jjq"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/boss.mp3" id="4_4en78"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/mountains.png" id="4_eho66"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/graveyard.png" id="5_84yw2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/sliced-objects/stone-1.png" id="6_3ox5t"]
@@ -52,13 +53,16 @@
 [ext_resource type="PackedScene" path="res://scenes/npcs/villager_elder.tscn" id="46_wal4j"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/villager_mara.tscn" id="47_xgud5"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/villager_bram.tscn" id="48_yy5yb"]
+[ext_resource type="Script" path="res://scenes/world/music_zone.gd" id="49_4mit3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-town/environment/tileset.png" id="49_xpkv1"]
 [ext_resource type="PackedScene" path="res://scenes/world/hidden_door.tscn" id="50_g8u3k"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/village.mp3" id="50_s7wac"]
 
 [node name="Cemetery" type="Node2D" unique_id=86197342]
 script = ExtResource("1_ln42f")
 intro_cutscene = ExtResource("2_qr7t0")
-music = ExtResource("3_qr7t0")
+music = ExtResource("3_x0jjq")
+boss_music = ExtResource("4_4en78")
 
 [node name="Background" type="Node2D" parent="." unique_id=1203777907]
 
@@ -437,6 +441,12 @@ position = Vector2(2930, -50)
 [node name="VillageShrine" parent="." unique_id=1009947383 instance=ExtResource("19_k6mbo")]
 position = Vector2(3980, 0)
 shrine_id = "hollowmere"
+
+[node name="VillageMusic" type="Area2D" parent="." unique_id=1500408286]
+position = Vector2(3900, -700)
+script = ExtResource("49_4mit3")
+track = ExtResource("50_s7wac")
+size = Vector2(1900, 1000)
 
 [node name="ElderTobin" parent="." unique_id=2040669474 instance=ExtResource("46_wal4j")]
 position = Vector2(4150, 0)

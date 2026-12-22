@@ -17,6 +17,8 @@ extends Node2D
 @export var intro_cutscene: Script
 ## Background music for this level (loops; keeps playing through reloads). Empty = silence.
 @export var music: AudioStream
+## Plays while a boss in this level is awake; `music` comes back when it dies. Empty = no change.
+@export var boss_music: AudioStream
 ## Seconds to wait after dying before the level reloads.
 @export var restart_delay := 2.0
 ## How high the camera may go (the sky). Tiles don't decide this, so you can jump
@@ -42,13 +44,13 @@ func _ready() -> void:
 	_add_end_walls()
 	hud.bind(player)
 	add_child(preload("res://scenes/ui/touch_controls.tscn").instantiate())  # on-screen buttons; only shown on touch screens
-	if music:
-		Music.play(self, music)
-	else:
-		Music.stop()
+	play_level_music()
 	for boss in get_tree().get_nodes_in_group("boss"):
 		if is_ancestor_of(boss):
 			boss.woke.connect(hud.show_boss.bind(boss))
+			if boss_music:
+				boss.woke.connect(func(): Music.play(self, boss_music))
+				boss.died.connect(func(): play_level_music())
 	player.died.connect(_on_player_died)
 	var shrine := _find_shrine(GameState.shrine_id)
 	if shrine:
@@ -137,3 +139,12 @@ func _on_player_died() -> void:
 	GameState.save()
 	await get_tree().create_timer(restart_delay).timeout
 	restart()
+
+
+## Starts this level's own track (or silence if it has none). Also used to come back
+## from boss music and from a MusicZone.
+func play_level_music() -> void:
+	if music:
+		Music.play(self, music)
+	else:
+		Music.stop()

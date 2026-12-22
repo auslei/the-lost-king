@@ -42,6 +42,8 @@ func _ready() -> void:
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		$Controls.add_child(hint)
 	(continue_button if has_save else new_game_button).grab_focus()
+	for b in [continue_button, new_game_button, quit_button, yes_button, no_button]:
+		Sfx.wire_button(b)  # after the first grab_focus, so opening the menu is silent
 	if music:
 		Music.play(self, music)
 

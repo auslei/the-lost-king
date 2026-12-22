@@ -138,5 +138,6 @@ func _on_body_entered(body: Node) -> void:
 	give(kind, amount)
 	collected.emit()  # before saving, so a listener's flags are saved too
 	GameState.save()
+	Sfx.play(body, Sfx.PICKUP)
 	PopupText.spawn(body, text(kind, amount), COLORS[kind].lightened(0.3), Vector2(-24, -60 - 12 * kind))  # stacked by kind
 	queue_free()

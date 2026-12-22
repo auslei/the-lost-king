@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/title_screen.gd" id="1_r23qo"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/cemetery_loop.ogg" id="2_cfe2f"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/title.mp3" id="2_r23qo"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/background.png" id="3_6ik4u"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/mountains.png" id="4_aqu7r"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/graveyard.png" id="5_jsbfx"]
@@ -35,7 +35,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_r23qo")
-music = ExtResource("2_cfe2f")
+music = ExtResource("2_r23qo")
 
 [node name="Sky" type="TextureRect" parent="." unique_id=1060131274]
 texture_filter = 1

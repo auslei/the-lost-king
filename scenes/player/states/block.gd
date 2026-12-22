@@ -91,6 +91,7 @@ func _parry(p: Player, hit: Hitbox) -> void:
 		hit.owner.on_parried()
 	p.focus.gain(p.focus_per_parry)
 	p.play_anim(&"parry")  # quick lance flick
+	Sfx.play(p, Sfx.PARRY)
 	Spark.spawn(p, Vector2(p.facing() * 16, -28), PARRY_COLOR, 16.0)
 	PopupText.spawn(p, "PARRY", PARRY_COLOR)
 
@@ -102,6 +103,7 @@ func _block(p: Player, hit: Hitbox) -> void:
 	p.health.take_damage(hit.damage * p.block_damage_taken)
 	if guard_holds:
 		p.velocity.x = -p.facing() * 60.0  # small push back
+		Sfx.play(p, Sfx.BLOCK)
 		Spark.spawn(p, Vector2(p.facing() * 12, -28), TINT, 8.0)
 		PopupText.spawn(p, "BLOCK", TINT)
 	else:

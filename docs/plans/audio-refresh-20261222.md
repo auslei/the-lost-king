@@ -38,4 +38,9 @@ roll, pickups, potions, footsteps and menus are silent.
 Hand-checked by the Human: the four tracks sound right and loop without a jolt.
 
 ## Deviations
-(none yet)
+- The first Cemetery try came back empty from the model; try 2 is used. Total spend US$0.40 (4 tracks kept, try 1 of each but the Cemetery).
+- Weapon-found fanfare and menu sounds are not placed in the world (`Sfx.play_ui`), so they also play while the game is paused.
+
+## Outcome (2026-12-22)
+Built on `feature/audio-refresh`. 419 tests green. Tracks are about two minutes each, similar loudness
+(about -16 dB mean). **Not yet listened to by a person**: the Human checks the four tracks and the loop points.

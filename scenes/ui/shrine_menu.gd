@@ -196,6 +196,7 @@ func _add(text: String, action: Callable) -> Button:
 	b.text = text
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.pressed.connect(action)
+	Sfx.wire_button(b)
 	_buttons.add_child(b)
 	if _buttons.get_child_count() == 1:
 		b.grab_focus.call_deferred()  # first button selected, so keys/pad work at once

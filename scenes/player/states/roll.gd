@@ -22,6 +22,7 @@ func enter(_msg := {}) -> void:
 	_direction = signf(input) if input != 0.0 else p.facing()  # roll where you point, else forward
 	p.update_facing(_direction)
 	p.play_anim(&"roll")
+	Sfx.play(p, Sfx.ROLL)
 	# Move the sprite's pivot to the knight's middle so it spins in place, not around its feet.
 	_normal_offset = p.sprite.offset
 	_normal_position = p.sprite.position

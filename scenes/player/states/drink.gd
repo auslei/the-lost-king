@@ -19,6 +19,7 @@ func enter(msg := {}) -> void:
 	_done = false
 	_wasted = false
 	p.play_anim(&"drink")
+	Sfx.play(p, Sfx.DRINK)
 
 
 func exit() -> void:

@@ -7,6 +7,7 @@ extends State
 func enter(_msg := {}) -> void:
 	var p: Player = actor
 	p.play_anim(&"death")
+	Sfx.play(p, Sfx.DEATH)
 	p.hurtbox.invincible = true
 	p.velocity.x = 0.0
 	var tween := p.create_tween()
