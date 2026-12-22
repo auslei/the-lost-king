@@ -388,7 +388,9 @@ func set_swing_zone(heavy: bool) -> void:
 ## Our light/heavy attack connected: earn some Focus. (Skills don't earn Focus,
 ## or one skill could pay for the next.)
 func _on_hit_landed(target: Hurtbox) -> void:
-	if machine.is_in(&"Attack") and not target.owner is BreakableWall:  # walls give no Focus
+	# Walls give no Focus, and neither does a hit that a shield stopped (the Deserter's `guards`).
+	var stopped: bool = target.owner.has_method(&"guards") and target.owner.guards(hitbox)
+	if machine.is_in(&"Attack") and not target.owner is BreakableWall and not stopped:
 		focus.gain(focus_per_hit)
 	if machine.is_in(&"Attack"):
 		var heavy: bool = machine.current.is_heavy()

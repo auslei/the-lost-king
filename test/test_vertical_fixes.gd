@@ -132,3 +132,61 @@ func test_a_patrolling_deserter_notices_a_hit_on_his_shield() -> void:
 	d.hurtbox.receive_hit(make_hit(world, 10.0, front))
 	await step(1)
 	assert_true(not d.machine.is_in(&"Patrol"), "a blocked hit from afar makes him come looking")
+
+
+func test_a_hurler_throws_at_a_knight_right_above_it_instead_of_shoving_air() -> void:
+	player.hurtbox.invincible = true
+	var hurler: Enemy = _spawn("res://scenes/enemies/hurler.tscn", Vector2(200, 0))
+	player.set_physics_process(false)  # hold him in the air, as if on a ledge above it
+	var threw := false
+	for i in 300:
+		player.global_position = Vector2(180, -110)
+		await step(1)
+		assert_true(not hurler.machine.is_in(&"Shove"), "it never shoves at a knight 110 px above")
+		if hurler.machine.is_in(&"Throw"):
+			threw = true
+			break
+	assert_true(threw, "it throws a rock up at him")
+
+
+func test_the_wardens_shock_waves_die_with_him() -> void:
+	player.hurtbox.invincible = true
+	var warden: Boss = _spawn("res://scenes/bosses/bell_warden.tscn", Vector2(300, 0))
+	await step(3)
+	warden.wake()
+	warden.phase = 2
+	warden.machine.change_to(&"Toll")
+	var waves := func() -> int:
+		var n := 0
+		for child in world.get_children():
+			if child is ShockWave and not child.is_queued_for_deletion():
+				n += 1
+		return n
+	for i in 240:
+		await step(1)
+		if waves.call() > 0:
+			break
+	assert_true(waves.call() > 0, "the toll sent out a wave")
+	warden.health.take_damage(warden.health.max_health * 2.0)
+	warden.die()
+	await step(2)
+	assert_true(waves.call() == 0, "no wave is left once he is beaten")
+
+
+func test_the_wardens_arena_is_closed_on_the_village_side_too() -> void:
+	GameState.set_flag("intro_seen")
+	var level: Node = load("res://scenes/levels/cemetery.tscn").instantiate()
+	tree.root.add_child(level)
+	await step(4)
+	var east: FogGate = level.get_node_or_null("FogGateEast")
+	assert_true(east != null and east.from_right and east.boss == level.get_node("BellWarden"), "a second gate, entered from the right, wakes the warden")
+	if east:
+		assert_true(east.global_position.x > level.get_node("BellWarden").global_position.x, "it stands between him and the village")
+	for name in ["Deserter5", "Crow6"]:
+		assert_true(level.get_node_or_null(name) == null, "%s no longer waits at the Chapel shrine" % name)
+	var shrine: Node2D = level.get_node("ChapelShrine")
+	for child in level.get_children():
+		if child is Enemy and not child is Boss and absf(child.global_position.y - shrine.global_position.y) < 120.0:
+			assert_true(absf(child.global_position.x - shrine.global_position.x) > 160.0, "%s keeps clear of the shrine" % child.name)
+	level.queue_free()
+	await step(1)

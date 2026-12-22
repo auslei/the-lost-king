@@ -15,6 +15,10 @@ const VILLAGERS := {
 	"res://scenes/npcs/villager_mara.tscn": [7, 37, 46],
 }
 
+## The Cemetery's ground: number of tiles and a fingerprint of where they are.
+const GROUND_CELLS := 30001
+const GROUND_HASH := 1895576679
+
 var scene: Node
 
 
@@ -129,6 +133,17 @@ func test_ground_is_where_it_was() -> void:
 	# strip, so this no longer fingerprints every tile: it checks the old surface at known spots.
 	await _load(CEMETERY)
 	var ground := (scene as Level).ground
+	# The fingerprint of the map as the vertical world left it: any tile added, removed or
+	# moved fails here. Changed the map on purpose? Then put the new numbers in.
+	var cells: Array = ground.get_used_cells()
+	cells.sort()
+	assert_true(cells.size() == GROUND_CELLS, "same number of ground tiles (%d)" % cells.size())
+	assert_true(hash(cells) == GROUND_HASH, "in the same places (%d)" % hash(cells))
+	var walls := 0
+	for cell in cells:
+		if ground.get_cell_tile_data(cell).get_collision_polygons_count(0) > 0:
+			walls += 1
+	assert_true(walls == 5233, "same number of solid tiles (%d)" % walls)
 	var solid := func(px: Vector2) -> bool:
 		var cell := ground.local_to_map(px)
 		return ground.get_cell_source_id(cell) != -1 and ground.get_cell_tile_data(cell).get_collision_polygons_count(0) > 0

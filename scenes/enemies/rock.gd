@@ -43,4 +43,6 @@ func _draw() -> void:
 
 
 func _puff() -> void:
+	if _parried:
+		return  # a parry sends it back whole: nothing broke
 	Spark.spawn(get_parent(), position, STONE_LIGHT, 8.0)

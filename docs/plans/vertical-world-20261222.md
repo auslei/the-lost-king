@@ -180,4 +180,6 @@ Hand checks: each monster's warning is readable; sizes look right next to the kn
 - Chests hand a weapon over directly instead of dropping it as a pickup (see Contracts).
 - Added `Torch` (`scenes/world/torch.gd`, code-drawn flame and light) and a cave-floor tile `(10,5)`: without them the halls were too dark to read.
 - Stale tests from older features were updated to the new layout (weapons in chests, seven ladders, four loose treasures, monsters under the village, the old ground checked at known spots instead of a full fingerprint).
+- Review fixes changed three things from the first design: fog gates can be entered from the right and have their own wall height; the Bell Warden's arena has a second gate on the village side; the villagers no longer say a boss is dead (the village can be reached through the catacombs and the well).
+- The old full-map fingerprint test was re-pinned to the new map (30001 tiles) and kept, with spot checks of the old surface added.
 - The underground has its own dark filter (`scenes/fx/cave_grade.tres`) rather than plain "Ash", which is brighter than the Cemetery's.

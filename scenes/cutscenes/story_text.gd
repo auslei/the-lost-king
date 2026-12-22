@@ -37,12 +37,14 @@ const FOG_WARNING := [
 ]
 
 
-## --- Hollowmere, the village past Ashmaw's yard ---
+## --- Hollowmere, the village past the Bell Warden's yard ---
+## (The village can also be reached through the catacombs and the well, so nobody here
+## says that a boss is dead.)
 
 ## The village elder: what happened to the King.
 const ELDER_FIRST := [
-	[ELDER, "A knight... walking in from the cemetery road? Then the Grave Cat is dead."],
-	[ELDER, "Ashmaw kept us shut in Hollowmere for longer than I can count."],
+	[ELDER, "A knight... come in from the cemetery? Nobody has, since the Bell Warden took the road."],
+	[ELDER, "His bell has kept us shut in Hollowmere for longer than I can count."],
 	[KNIGHT, "I'm looking for the King."],
 	[ELDER, "The King? He passed through here once. Before the light began to fail."],
 	[ELDER, "He stayed a night in the old Weaver house, at the end of the street."],
@@ -52,7 +54,7 @@ const ELDER_REPEAT := [ELDER, "The Weaver house. The King slept there, once."]
 
 ## Mara: thanks, and a hint about the secret walls.
 const MARA_FIRST := [
-	[MARA, "You're the one who slew the beast? Thank you. Truly."],
+	[MARA, "You came through the graves? Past the Warden and all the dead? Thank you for coming. Truly."],
 	[MARA, "My brother used to hide in the cemetery as a boy."],
 	[MARA, "He swore some of the old walls there were hollow. Strike one hard enough, and it crumbles."],
 	[MARA, "He found shards and sapphires behind them. Or so he said."],

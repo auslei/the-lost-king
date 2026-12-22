@@ -32,7 +32,8 @@ func physics_update(delta: float) -> void:
 		e.set_color(e.normal_color())
 		e.ring()
 		for direction in [-1.0, 1.0]:
-			ShockWave.spawn(e.get_parent(), e.global_position, direction, e.wave_damage, e.wave_speed, e.wave_distance)
+			var wave := ShockWave.spawn(e.get_parent(), e.global_position, direction, e.wave_damage, e.wave_speed, e.wave_distance)
+			e.died.connect(wave.queue_free)  # a wave must not hurt the knight after the boss is beaten
 	elif _rung and _time >= windup + e.toll_recover / e.tempo():
 		machine.change_to(&"Stalk")
 		return

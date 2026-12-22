@@ -49,6 +49,11 @@ Still placeholder: death puff, fireball, orb.
 | Elite skeleton / buried | same scene, settings | `skeleton`, `skeleton-rise` | 44 × 52 | as above | own look |
 | Ghost | `scenes/enemies/ghost.tscn` | `ghost` | 37 × 65 | float 4 | attack (fires a code-drawn orb, `orb.tscn`) |
 | Hellcat (boss) | `scenes/bosses/hellcat.tscn` | `hell-gato` | 96 × 53 | run 4 | idle, swipe, pounce, roar, charge, stagger, phase change (all reuse run) |
+| Deserter | `scenes/enemies/deserter.tscn` | `enemies/deserter_walk`, `deserter_attack` (new AI art, `tools/creature_strips.gd`) | 81 × 55, feet at (34, 54) | walk 6, attack 4 (guard, wind-up, thrust, recover) | death (smoke puff) |
+| Carrion Crow | `scenes/enemies/crow.tscn` | `enemies/crow_fly`, `crow_dive` | 38 × 40, middle at (19, 20) | fly 4, dive 4 (perched, cawing, diving, hit) | death (smoke puff), a caw sound |
+| Crag Ram | `scenes/enemies/ram.tscn` | `enemies/ram_run`, `ram_charge` | 58 × 41, feet at (29, 40) | run 6, charge 4 (standing, pawing, charging, stunned) | death (smoke puff) |
+| Rock Hurler | `scenes/enemies/hurler.tscn` (+ `rock.tscn`, drawn in code) | `enemies/hurler_idle`, `hurler_throw` | 63 × 77, feet at (30, 76) | idle 4 (2 step frames unused), throw 4 (wind-up, throw, shove, hurt) | death (smoke puff) |
+| Bell Warden (boss) | `scenes/bosses/bell_warden.tscn` | `enemies/warden_walk`, `warden_swing`, `warden_slam` | 100 × 132, feet at (39, 131) | walk 4, swing 4, slam 4 (lift, slam, toll, staggered) | death (small smoke puff), roar pose |
 | Hell Hound | `scenes/enemies/hell_hound.tscn` | `gothicvania-patreon/hell-hound/` (faces left, `flip_h`) | 64 × 32 (jump 65 × 48) | idle 6, walk 12 (patrol), run 5 (chase), jump 6 (lunge; wind-up = frame 0 + red tint) | death (uses `enemy-death` puff), hurt (white flash) |
 | Hell Beast | `scenes/enemies/hell_beast.tscn` | `gothicvania-patreon/hell-beast/` (faces left) | 55 × 67 (burn 74 × 160) | idle 6, breath 4 (telegraph + red tint), burn 6 (death) | hurt (white flash) |
 | Fireball (Hell Beast) | `scenes/enemies/fireball.tscn` | `hell-beast/fire-ball.png` | 19 × 16 | fly 3 (gold tint when parried) | — |
