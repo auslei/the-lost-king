@@ -1,0 +1,5 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: a DESERTER, 6 frames in a 3 x 2 grid: a WALK CYCLE.
+Design: a gaunt deserter soldier of a fallen army. Dented open-faced iron kettle helmet, ragged quilted gambeson of faded dull red-brown with a torn tabard, patched trousers, worn boots. In his front hand a big battered round wooden SHIELD with an iron rim and boss, held up in front of his body; in his back hand a long SPEAR held upright at his side. Hollow tired face, stubble.
+The animation: a wary, shuffling advance behind the raised shield, six steps of a walk cycle, the spear point bobbing slightly.

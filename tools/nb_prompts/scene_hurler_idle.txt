@@ -1,0 +1,5 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: a ROCK HURLER, 4 frames in a 4 x 1 row: an IDLE and WALK set.
+Design: a hulking, hunched mountain brute, half again as tall as a man: grey-brown weathered skin like stone, a small bald head sunk between enormous shoulders, a heavy brow, tusk-like lower teeth, very long thick arms with huge hands, short bowed legs. He wears a ragged kilt of goat hides and a rope across the chest holding a net bag of rocks on his back; moss and lichen grow on his shoulders.
+Frame 1: standing, breathing in. Frame 2: standing, breathing out, shoulders lower. Frame 3: a lumbering step, left foot forward. Frame 4: a lumbering step, right foot forward.

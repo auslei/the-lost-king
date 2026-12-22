@@ -1,0 +1,4 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: the same towering BELL WARDEN boss (deep-hooded dark grey-green robe, bronze mask, corroded bronze armour, a great cracked bronze bell on a long iron chain), 4 frames in a 4 x 1 row: a huge BELL SWING.
+Frame 1: WIND-UP, he hauls the chain back over his shoulder, the bell lifted high behind him. Frame 2: SWING, the bell whipping forward in a wide arc at the end of the taut chain, straight out in front of him at chest height. Frame 3: FOLLOW-THROUGH, the bell low in front near the ground, his body twisted, chain trailing. Frame 4: RECOVER, pulling the chain back in, bell on the ground in front, bent forward, open to attack.

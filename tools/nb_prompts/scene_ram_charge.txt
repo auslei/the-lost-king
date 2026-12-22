@@ -1,0 +1,4 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: the same massive shaggy CRAG RAM (dirty-cream wool, dark face, huge curled grey horns), 4 frames in a 4 x 1 row.
+Frame 1: standing, alert, head up. Frame 2: PAWING the ground, head lowered, one front hoof scraping, snorting (a warning before a charge). Frame 3: CHARGING flat out, head down low with the horns leading, body stretched long, all legs extended. Frame 4: STUNNED after hitting a wall: sitting back on its haunches, head lolling, dazed.

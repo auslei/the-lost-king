@@ -1,0 +1,4 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: the same DESERTER soldier (round wooden shield, long spear, kettle helmet, ragged red-brown gambeson), 4 frames in a 4 x 1 row: a SPEAR THRUST.
+Frame 1: guard stance, shield up in front, spear upright. Frame 2: wind-up, he pulls the spear far back level at shoulder height, shield lowered slightly, body coiled. Frame 3: the thrust, lunging forward on the front leg, spear fully extended straight ahead (horizontal, pointing right), shield arm swung back. Frame 4: recovering, off balance, spear still forward and drooping, shield down, open to attack.

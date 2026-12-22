@@ -1,0 +1,9 @@
+
+Sheet rules (strict):
+- Frames are read left to right, top to bottom, each one a DIFFERENT pose as described. One figure per cell.
+- Every frame is the same size cell, evenly spaced, the figure centred in its cell, the WHOLE figure shown at the SAME scale, facing RIGHT, seen exactly from the side.
+- Feet (or the lowest point) on the same invisible line near the bottom of each cell, unless the pose is in the air.
+- Background: one flat solid pure magenta colour (#FF00FF) everywhere, also between the frames. No grid lines, no borders, no floor, no shadows on the ground, no text, no labels, no numbers.
+- Never use magenta, pink or purple in the figure itself.
+Art style: gritty dark-fantasy pixel art matching the attached knight (the hero of the same game): muted natural colours, strong shading with light from the upper left, fine detail, crisp hard-edged chunky pixels, no anti-aliasing, no blur, no glow halo. Slightly brighter than the knight so it reads against a dark background. Our own original design.
+If a second creature picture is attached, it shows this SAME creature already drawn: keep its design, colours and proportions exactly.

@@ -2,8 +2,8 @@
 
 Usage (from the project folder):  python3 tools/nb_scene.py <name> <try number> [extra picture ...]
   e.g.  python3 tools/nb_scene.py sky 1
-Reads tools/nb_prompts/scene_<name>.txt + the shared _scene.txt (art style). If the first line of the
-prompt is "aspect: 1:1" (or 16:9, 21:9 ...) the picture is asked for in that shape; default 16:9.
+Reads tools/nb_prompts/scene_<name>.txt + the shared _scene.txt (art style). Optional first lines of the
+prompt: "aspect: 1:1" (shape, default 16:9), "folder: enemies" (where to save), "style: _creature" (shared style file).
 Attaches the knight (so the style matches) and saves assets/sprites/highland/raw/<name>_<try>.<jpg|png>.
 Needs OPENROUTER_API_KEY in .env (never committed). Next step: tools/scenery.gd (see its top comment).
 """
@@ -21,11 +21,14 @@ name, attempt, extras = sys.argv[1], sys.argv[2], sys.argv[3:]
 path = "%s/tools/nb_prompts/scene_%s.txt" % (ROOT, name)
 if not os.path.exists(path):
     sys.exit("No prompt tools/nb_prompts/scene_%s.txt" % name)
-prompt, aspect = open(path).read(), "16:9"
-if prompt.startswith("aspect:"):
+# Optional first lines of a prompt file: "aspect: 1:1", "folder: enemies" (save under
+# assets/sprites/<folder>/raw/, default highland), "style: _creature" (shared style file, default _scene).
+prompt, head = open(path).read(), {"aspect": "16:9", "folder": "highland", "style": "_scene"}
+while prompt.split(":", 1)[0] in head:
     first, prompt = prompt.split("\n", 1)
-    aspect = first.split(":", 1)[1].strip()
-prompt += "\n" + open(ROOT + "/tools/nb_prompts/_scene.txt").read()
+    head[first.split(":", 1)[0]] = first.split(":", 1)[1].strip()
+aspect = head["aspect"]
+prompt += "\n" + open("%s/tools/nb_prompts/%s.txt" % (ROOT, head["style"])).read()
 
 
 def picture(p):
@@ -33,7 +36,7 @@ def picture(p):
     return {"type": "image_url", "image_url": {"url": "data:image/%s;base64,%s" % (kind, base64.b64encode(open(p, "rb").read()).decode())}}
 
 
-raw = ROOT + "/assets/sprites/highland/raw/"
+raw = "%s/assets/sprites/%s/raw/" % (ROOT, head["folder"])
 os.makedirs(raw, exist_ok=True)
 open(raw + ".gdignore", "a").close()  # Godot must not import the raw tries
 body = {"model": "google/gemini-nano-banana-3", "modalities": ["image", "text"],

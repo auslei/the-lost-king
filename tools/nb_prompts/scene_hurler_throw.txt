@@ -1,0 +1,4 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: the same hulking ROCK HURLER brute (stone-grey skin, tiny bald head, huge shoulders, long arms, goat-hide kilt, net bag of rocks on his back), 4 frames in a 4 x 1 row.
+Frame 1: WIND-UP, leaning far back, one arm raised high behind him holding a boulder the size of his head. Frame 2: THROW, body whipped forward, arm fully extended forward and up, the hand open and EMPTY (the boulder is NOT drawn, it has left the hand). Frame 3: SHOVE, both huge hands thrust straight forward at chest height, leaning in. Frame 4: HURT, reeling back, one arm up to shield his head.
