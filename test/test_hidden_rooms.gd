@@ -35,6 +35,7 @@ func _load() -> void:
 func _break(wall: BreakableWall) -> void:
 	for i in wall.hits_to_break:
 		var hit := make_hit(level.player, 10.0, wall.global_position)
+		hit.owner = level.player  # only the knight's hits count
 		wall.get_node("Hurtbox").receive_hit(hit)
 		await step(1)
 
