@@ -3,7 +3,7 @@
 From: `docs/backlog/vertical-world-20261222.md` (the Human's request, 2026-12-22; file removed when this plan was written).
 Builds on `docs/completed/highland-scenery-20261222.md` (ground and cave shaders).
 
-Status: **step 1 awaiting the Human's go-ahead.** Steps 2–4 get their own acceptance criteria when they start.
+Status: **building.** The Human said "Let's just do all 4" (2026-12-22): all four steps are built one after another on one branch, `feature/vertical-world`, with a commit series per step and one merge question at the end. Steps 2–4 get their acceptance criteria written here when each starts.
 
 ## Why, goal, use
 
@@ -105,6 +105,30 @@ Hand-checked in captures:
 - [ ] The mountain feels high: sky, keep and hills behave as the camera climbs.
 - [ ] Chests look right closed and open, and match the art style.
 - [ ] HUD, prompts and pickups stay readable in every layer.
+
+### Contracts for step 1 (what the sections promise each other)
+
+- **Tile sheet cells** (`assets/sprites/highland/tileset.png`, drawn by `tools/scenery.gd`, collision in
+  `scenes/levels/cemetery_tileset.tres`). Existing cells unchanged. New:
+  - `(14,4)` 45° slope rising to the right `/` (solid bottom-right half); `(15,4)` 45° falling to the right `\`.
+  - Gentle slopes (8 px up over 16): `(16,4)` `/` lower half, `(17,4)` `/` upper half, `(18,4)` `\` upper half, `(19,4)` `\` lower half.
+  - `(8,5)` inner rock: looks like `(4..7,5)` but has **no collision** (for the inside of thick ground).
+  - `(9,5)` rock with collision and no grass, for ceilings and cave walls (same as body; kept separate so it can get its own look later).
+  - Grass follows the slope surface. All tiles still go through `scenes/fx/ground_material.tres`.
+- **`Chest`** (`scenes/world/chest.tscn`, `chest.gd`, `class_name Chest`, a `Node2D`; position = bottom-middle, on the floor):
+  exports `once_id: String`, `ashes`, `shards`, `rare_shards`, `red_sapphires`, `blue_sapphires` (ints, default 0),
+  `weapon: Weapon`; `var opened: bool`; `func open()`. Opens when the knight stands at it in the `Move` state and
+  presses `interact` (prompt label like the Shrine's). Loot comes out as `Pickup`s (weapon via the pickup's `weapon`,
+  as `Treasure` does). Remembered with the GameState flag `chest:<once_id>`; set when opened, saved at once.
+  Picture: `texture` export, 2 frames side by side (closed, open); drawn in code if empty.
+- **`LookZone`** (`scenes/world/look_zone.gd`, `class_name LookZone`, an `Area2D` box like `MusicZone`): exports
+  `grade: ShaderMaterial`, `fog := false`, `size`. `Level.update_look()` is the one place that picks the look
+  (zone the knight is in, else the level's own) and fades the `Atmosphere/Shade` settings and the `Fog` node's
+  `modulate.a` over about a second. Right after loading it is set at once, with no fade.
+- **`Level`**: the camera's top limit follows the ground tiles too (highest tile minus a screen of sky);
+  `camera_limit_top` stays as the lowest allowed value for flat levels.
+- **Markers**: the Cemetery has a `Markers` node (Node2D) with `Marker2D` children used by the tests:
+  `SlopeFoot`, `SlopeTop`, `Peak`, `DeepHall`, `PitDrop`, `FoothillStart`, `MountainCave`, `WellBottom`, `WellTop`.
 
 ## Deviations
 
