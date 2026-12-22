@@ -1,0 +1,222 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/enemy.gd" id="1_05cr3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-1.png" id="2_kr1qh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-2.png" id="3_gqs0r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-3.png" id="4_vy6ce"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-4.png" id="5_lns5u"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-5.png" id="6_je2yb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/hurler_idle.png" id="7_lcs3l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/hurler_throw.png" id="8_i10eo"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="9_rs8o3"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="10_hdm72"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="11_p5rbw"]
+[ext_resource type="Script" path="res://scripts/state_machine/state_machine.gd" id="12_mcbin"]
+[ext_resource type="Script" path="res://scenes/enemies/states/watch.gd" id="13_1n7ci"]
+[ext_resource type="Script" path="res://scenes/enemies/states/throw.gd" id="14_75bsh"]
+[ext_resource type="Script" path="res://scenes/enemies/states/shove.gd" id="15_d1eel"]
+[ext_resource type="Script" path="res://scenes/enemies/states/stunned.gd" id="16_rmcv6"]
+[ext_resource type="Script" path="res://scenes/enemies/states/dead.gd" id="17_scpea"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eohkp"]
+atlas = ExtResource("2_kr1qh")
+region = Rect2(0, 0, 44, 52)
+margin = Rect2(8, 25, 16, 25)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xmojh"]
+atlas = ExtResource("3_gqs0r")
+region = Rect2(0, 0, 44, 52)
+margin = Rect2(8, 25, 16, 25)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mginu"]
+atlas = ExtResource("4_vy6ce")
+region = Rect2(0, 0, 44, 52)
+margin = Rect2(8, 25, 16, 25)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g7ibt"]
+atlas = ExtResource("5_lns5u")
+region = Rect2(0, 0, 44, 52)
+margin = Rect2(8, 25, 16, 25)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vxggs"]
+atlas = ExtResource("6_je2yb")
+region = Rect2(0, 0, 44, 52)
+margin = Rect2(8, 25, 16, 25)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tu84f"]
+atlas = ExtResource("7_lcs3l")
+region = Rect2(0, 0, 63, 77)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qtm8h"]
+atlas = ExtResource("7_lcs3l")
+region = Rect2(63, 0, 63, 77)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v358b"]
+atlas = ExtResource("8_i10eo")
+region = Rect2(126, 0, 63, 77)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qks6d"]
+atlas = ExtResource("8_i10eo")
+region = Rect2(189, 0, 63, 77)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pju7g"]
+atlas = ExtResource("8_i10eo")
+region = Rect2(63, 0, 63, 77)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8jjec"]
+atlas = ExtResource("8_i10eo")
+region = Rect2(0, 0, 63, 77)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_7ns25"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eohkp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xmojh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mginu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g7ibt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vxggs")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tu84f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qtm8h")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v358b")
+}],
+"loop": 0,
+"name": &"shove",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qks6d")
+}],
+"loop": 0,
+"name": &"shove_windup",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qks6d")
+}],
+"loop": 0,
+"name": &"stunned",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pju7g")
+}],
+"loop": 0,
+"name": &"throw",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8jjec")
+}],
+"loop": 0,
+"name": &"windup",
+"speed": 1.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qya17"]
+size = Vector2(30, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qm1kh"]
+size = Vector2(24, 60)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_aek5d"]
+size = Vector2(30, 64)
+
+[node name="Hurler" type="CharacterBody2D" unique_id=1727367815]
+collision_layer = 4
+script = ExtResource("1_05cr3")
+engage_state = &"Watch"
+detect_range = 280.0
+lose_range = 280.0
+detect_height = 160.0
+patrol_speed = 0.0
+chase_speed = 0.0
+attack_range = 52.0
+attack_damage = 14.0
+telegraph_time = 0.6
+recover_time = 1.2
+hurt_sound_pitch = 0.7
+knockback_resistance = 20.0
+ashes_reward = 60
+
+[node name="Body" type="Node2D" parent="." unique_id=1132509321]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Body" unique_id=793916778]
+sprite_frames = SubResource("SpriteFrames_7ns25")
+animation = &"idle"
+autoplay = "idle"
+centered = false
+offset = Vector2(-30, -76)
+
+[node name="Hitbox" type="Area2D" parent="Body" unique_id=1592186255]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("9_rs8o3")
+
+[node name="Shape" type="CollisionShape2D" parent="Body/Hitbox" unique_id=180309041]
+position = Vector2(26, -38)
+shape = SubResource("RectangleShape2D_qya17")
+
+[node name="Health" type="Node" parent="." unique_id=1609654689]
+script = ExtResource("10_hdm72")
+max_health = 160.0
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=459778328]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_qm1kh")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=152776151]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("11_p5rbw")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox" unique_id=1496299612]
+position = Vector2(0, -32)
+shape = SubResource("RectangleShape2D_aek5d")
+
+[node name="StateMachine" type="Node" parent="." unique_id=951734201 node_paths=PackedStringArray("initial_state")]
+script = ExtResource("12_mcbin")
+initial_state = NodePath("Watch")
+
+[node name="Watch" type="Node" parent="StateMachine" unique_id=646345324]
+script = ExtResource("13_1n7ci")
+
+[node name="Throw" type="Node" parent="StateMachine" unique_id=1177662839]
+script = ExtResource("14_75bsh")
+
+[node name="Shove" type="Node" parent="StateMachine" unique_id=312155657]
+script = ExtResource("15_d1eel")
+
+[node name="Stagger" type="Node" parent="StateMachine" unique_id=350244390]
+script = ExtResource("16_rmcv6")
+
+[node name="Dead" type="Node" parent="StateMachine" unique_id=1092936387]
+script = ExtResource("17_scpea")

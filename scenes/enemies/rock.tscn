@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/rock.gd" id="1_88tjs"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="2_hev3n"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_42d3v"]
+radius = 5.0
+
+[node name="Rock" type="Node2D" unique_id=2083523249]
+script = ExtResource("1_88tjs")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1677711767]
+collision_layer = 0
+collision_mask = 9
+script = ExtResource("2_hev3n")
+
+[node name="Shape" type="CollisionShape2D" parent="Hitbox" unique_id=364345550]
+shape = SubResource("CircleShape2D_42d3v")
