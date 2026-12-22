@@ -1,0 +1,15 @@
+Pixel art sprite sheet for a 2D side-scrolling game: a 4-frame slow GUARDED WALK of the knight in the attached character sheet, advancing behind his raised shield. Facing RIGHT in every frame.
+
+Match the SECOND attached picture (a sheet of the same knight guarding with his shield, from this game) exactly in viewing angle, size, build, shield design and guard pose.
+
+The SHIELD: a battered heater shield (flat top, pointed bottom) of blackened dented iron, a thin tarnished-gold rim, a faint worn ember-orange sun emblem in the middle. About as tall as from his shoulder to his knee. It is strapped on his FRONT arm (the arm nearest the right edge) and held up in front of him in EVERY frame, covering chest and helm (the helm peeks over the top edge). The upper body and shield barely move between frames; only the legs step.
+
+IMPORTANT EXCEPTION to the weapon rule below: NO lance on his back and NO weapon drawn anywhere. His OTHER hand (back arm) is a closed fist held low by his hip gripping an INVISIBLE weapon (the game draws the weapon in later). Keep that fist clearly visible below or behind the shield with empty space around it.
+
+Layout: 4 frames in ONE row (4 columns, 1 row). The feet stay on the same invisible baseline near the bottom of each cell.
+
+The animation, a careful shuffle with bent knees (one full step cycle):
+1. Front foot stepping forward, heel just touching down, back leg stretched behind.
+2. Weight on the front foot, back foot lifting and passing under the body.
+3. Back foot now stepped forward and planted close behind the front foot, knees bent.
+4. Front foot lifting to step again, weight on the back foot.

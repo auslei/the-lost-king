@@ -1,0 +1,14 @@
+Pixel art sprite sheet for a 2D side-scrolling game: a 4-frame leaping DOUBLE DAGGER STAB of the knight in the attached character sheet. Facing RIGHT in every frame.
+
+Match the SECOND attached picture (a sheet of the same knight from this game) exactly in viewing angle, size and build: the body turned slightly toward the viewer (three-quarter side view), broad armoured shoulders, the same bulk and proportions.
+
+IMPORTANT EXCEPTION to the weapon rule below: in this sheet there is NO weapon anywhere. No lance on his back, nothing in his hands. His hands are closed fists gripping an INVISIBLE weapon (the game draws the weapon in later), so leave the space around the fists empty.
+BOTH hands hold invisible daggers, one in each fist.
+
+Layout: 4 frames in ONE row (4 columns, 1 row). The feet stay on the same invisible baseline near the bottom of each cell.
+
+The animation:
+1. Wind-up: deep crouch, both fists drawn back beside his hips, body coiled like a spring.
+2. Lunge: body launched forward and low, back leg stretched out behind, both fists coming forward past the chest.
+3. Strike: deep forward lunge, BOTH arms thrust straight out forward side by side at chest height, both fists far in front of the body.
+4. Recover: front knee bent, arms pulling back, fists in front of the belly.
