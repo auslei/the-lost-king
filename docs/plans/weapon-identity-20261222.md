@@ -56,4 +56,12 @@ Same buttons as today. Nothing new to learn: Q still switches, pickups are walke
 Hand-checked: the new animations and the banner look right in a play capture.
 
 ## Deviations
-(none yet)
+- Hit zone per type is one number on the weapon (`Weapon.light_zone_height`: 48 for greatsword and
+  scythe, 32 for the others) instead of a full rectangle per type. Reach already differs per weapon.
+- Swing timing changed on purpose: the greatsword and scythe light is a 4-frame slash at 12 fps
+  (hit a little later than the old thrust, about 0.26 s in for the greatsword). Daggers keep their
+  old timing (light 10 fps, heavy 8 fps: hit at 0.25 s, as before).
+- The Arena test room hands you the greatsword and daggers (not saved), so everything can be tried.
+- Tests that switch weapons call `carry_all_weapons()`; three old expectations were updated
+  (weapon count after a bad save path, treasure count in the Cemetery, 5 more steps for the slam).
+- The knife throw also gives hit-stop. A weapon treasure over a pit pays no shards.

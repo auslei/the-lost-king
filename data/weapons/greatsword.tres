@@ -10,6 +10,7 @@ type = "swing"
 light_damage = 22.0
 light_stamina = 28.0
 light_speed = 0.65
+light_zone_height = 48.0
 heavy_damage = 50.0
 heavy_stamina = 45.0
 heavy_speed = 0.45

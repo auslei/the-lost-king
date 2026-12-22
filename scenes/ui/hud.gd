@@ -18,6 +18,7 @@ var potion_labels := {}
 var wallet_label: Label
 ## Big gold line in the middle of the screen: "Greatsword found". Hidden most of the time.
 var banner: Label
+var _banner_tween: Tween
 ## How long the banner stays before it fades (s).
 @export var banner_time := 2.5
 
@@ -49,8 +50,12 @@ func _ready() -> void:
 	banner.hide()
 	add_child(banner)
 	# Full screen width (so the centred text sits mid-screen), a third of the way down.
-	banner.position = Vector2(0, 70)
-	banner.size = Vector2(get_viewport().get_visible_rect().size.x, 24)
+	# Anchored to both screen edges, so it stays centred when a phone is turned.
+	banner.anchor_right = 1.0
+	banner.offset_left = 0
+	banner.offset_right = 0
+	banner.offset_top = 70
+	banner.offset_bottom = 94
 	GameState.weapon_found.connect(_on_weapon_found)
 
 
@@ -95,7 +100,10 @@ func show_banner(text: String) -> void:
 	var knight := get_parent().get_node_or_null("Player") as Node2D  # the sound plays where the knight stands
 	if knight:
 		Sfx.play(knight, Sfx.RISE, 1.6)
-	var tween := banner.create_tween()
+	if _banner_tween:
+		_banner_tween.kill()  # an older banner's fade must not hide this one
+	_banner_tween = banner.create_tween()
+	var tween := _banner_tween
 	tween.tween_interval(banner_time)
 	tween.tween_property(banner, "modulate:a", 0.0, 0.6)
 	tween.tween_callback(banner.hide)

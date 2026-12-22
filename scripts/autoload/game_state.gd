@@ -276,9 +276,10 @@ func load_game() -> bool:
 	defeated_bosses = _strings(data.get("defeated_bosses"))
 	found_weapons = _strings(data.get("found_weapons"))
 	if _int(data.get("version"), 1) < 2:  # an old save: you already owned these
-		for path in OLD_START_WEAPONS:
-			if not path in found_weapons:
-				found_weapons.append(path)
+		# Put in front, so Q still cycles lance, greatsword, daggers, then anything found later.
+		var later := found_weapons.filter(func(p): return not p in OLD_START_WEAPONS)
+		found_weapons = OLD_START_WEAPONS.duplicate()
+		found_weapons.append_array(later)
 	flags = {}
 	var saved_flags = data.get("flags")
 	if saved_flags is Dictionary:

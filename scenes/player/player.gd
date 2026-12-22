@@ -36,9 +36,6 @@ signal potion_refused
 @export var max_fall_speed := 420.0
 
 @export_group("Attack zone")
-## How tall the light attack's hit zone is (px). It is centred on the body,
-## so a taller zone also reaches low mobs (hounds) and ones just above you.
-@export var light_zone_height := 32.0
 ## The heavy attack is an overhead chop: its zone runs from this high above
 ## your feet (px) all the way down to the ground.
 @export var heavy_zone_top := 56.0
@@ -366,7 +363,7 @@ func set_swing_zone(heavy: bool) -> void:
 	var shape := hitbox_shape()
 	var reach := weapon().reach * (heavy_reach_bonus if heavy else 1.0)
 	var length := maxf(reach - WEAPON_START, 1.0)  # reach must be past the body
-	var height := heavy_zone_top if heavy else light_zone_height
+	var height := heavy_zone_top if heavy else weapon().light_zone_height
 	shape.shape.size = Vector2(length, height)
 	shape.position.x = WEAPON_START + length / 2.0
 	# Light: centred on the body (20 px up). Heavy: bottom edge on the ground.
@@ -378,13 +375,22 @@ func set_swing_zone(heavy: bool) -> void:
 func _on_hit_landed(target: Hurtbox) -> void:
 	if machine.is_in(&"Attack") and not target.owner is BreakableWall:  # walls give no Focus
 		focus.gain(focus_per_hit)
-	# Hit-stop and shake: a light hit freezes briefly; heavy and skill hits longer, with a shake.
-	var light: bool = machine.is_in(&"Attack") and not machine.current.is_heavy()
-	var stop := hit_stop_light
-	if not light:
-		stop = hit_stop_heavy if machine.is_in(&"Attack") else hit_stop_skill
-		if hit_shake > 0.0 and hit_shake_time > 0.0:
-			_shake_left = hit_shake_time
+	if machine.is_in(&"Attack"):
+		var heavy: bool = machine.current.is_heavy()
+		hit_feel(hit_stop_heavy if heavy else hit_stop_light, heavy)
+	else:
+		hit_feel(hit_stop_skill, true)
+
+
+## A thrown knife landed (skill.gd connects the knife's hitbox to this).
+func on_knife_landed(_target: Hurtbox) -> void:
+	hit_feel(hit_stop_skill, true)
+
+
+## Hit-stop (the game freezes for `stop` seconds) and, if `shake`, a short camera shake.
+func hit_feel(stop: float, shake: bool) -> void:
+	if shake and hit_shake > 0.0 and hit_shake_time > 0.0:
+		_shake_left = hit_shake_time
 	HitStop.freeze(get_tree(), stop)
 
 

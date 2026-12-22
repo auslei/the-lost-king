@@ -3,7 +3,7 @@ extends TestCase
 ## per weapon type, the guarded walk, weapons found in the world, old saves.
 ## Combat world: floor top is y = 0, player at x = -200 facing right.
 
-const ACTIONS := ["attack_light", "attack_heavy", "switch_weapon", "block", "move_right"]
+const ACTIONS := ["attack_light", "attack_heavy", "switch_weapon", "block", "move_right", "weapon_skill"]
 const CEMETERY := "res://scenes/levels/cemetery.tscn"
 const LANCE := "res://data/weapons/lance.tres"
 const GREATSWORD := "res://data/weapons/greatsword.tres"
@@ -273,3 +273,68 @@ func test_a_new_save_does_not_get_free_weapons() -> void:
 	GameState.reset()
 	assert_true(GameState.load_game(), "new save loads")
 	assert_true(GameState.found_weapons.is_empty(), "nothing found yet stays nothing found")
+
+
+# ---------- Section tests (review fixes) ----------
+
+func test_a_thrown_knife_also_freezes_the_game_when_it_lands() -> void:
+	await _spawn_player([DAGGERS])
+	await _hold(DAGGERS)
+	_dummy_at(-120)
+	player.focus.gain(100.0)
+	Input.action_press("weapon_skill")
+	var frozen := 0
+	for i in 90:
+		await tree.process_frame
+		if i == 3:
+			Input.action_release("weapon_skill")
+		if Engine.time_scale < 1.0:
+			frozen += 1
+	assert_true(frozen >= 2, "the knife's hit freezes the game (%d frames)" % frozen)
+
+
+func test_the_greatsword_slash_has_a_taller_hit_zone_than_the_lance() -> void:
+	await _spawn_player([GREATSWORD])
+	var lance: float = player.hitbox_shape().shape.size.y
+	await _hold(GREATSWORD)
+	assert_true(player.hitbox_shape().shape.size.y > lance, "taller zone for the wide slash")
+
+
+func test_old_save_with_the_scythe_keeps_the_old_switch_order() -> void:
+	var f := FileAccess.open(GameState.save_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"found_weapons": [SCYTHE]}))
+	f.close()
+	GameState.load_game()
+	assert_true(GameState.found_weapons == [GREATSWORD, DAGGERS, SCYTHE], "greatsword, daggers, then the scythe (%s)" % [GameState.found_weapons])
+
+
+func test_a_held_weapon_you_do_not_carry_is_forgotten() -> void:
+	GameState.held_weapon = GREATSWORD
+	await _spawn_player()
+	assert_true(player.weapon().display_name == "Lance", "the Lance is in hand")
+	GameState.find_weapon(GREATSWORD)
+	assert_true(player.weapon().display_name == "Lance", "finding the greatsword does not swap it in")
+
+
+func test_weapon_treasure_over_a_pit_gives_the_weapon_and_no_shards() -> void:
+	await _spawn_player()
+	var t: Treasure = load("res://scenes/world/treasure.tscn").instantiate()
+	t.once_id = "pit_sword"
+	t.weapon = load(GREATSWORD)
+	t.position = Vector2(2000, 0)  # far past the floor's end: nothing below
+	world.add_child(t)
+	await step(4)
+	assert_true(GREATSWORD in GameState.found_weapons, "the weapon is handed over")
+	assert_true(GameState.shards == 0, "and no free shard")
+
+
+func test_two_banners_in_a_row_keep_the_second_one_up() -> void:
+	var hud: Hud = load("res://scenes/ui/hud.tscn").instantiate()
+	hud.banner_time = 0.3
+	world.add_child(hud)
+	hud.show_banner("first")
+	await step(40)  # the first banner is fading out now
+	hud.show_banner("second")
+	await step(15)
+	assert_true(hud.banner.visible and hud.banner.modulate.a > 0.9, "the second banner is still fully shown")
+	hud.queue_free()

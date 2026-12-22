@@ -43,6 +43,7 @@ func enter(_msg := {}) -> void:
 			knife.max_range = p.knife_range
 			knife.setup(Vector2.ZERO, Vector2(p.facing() * p.knife_speed, 0.0), p.skill_damage)
 			p.get_parent().add_child(knife)
+			knife.hitbox.landed.connect(p.on_knife_landed)  # hit-stop and shake when it lands
 			knife.global_position = p.global_position + Vector2(p.facing() * KNIFE_AHEAD, -p.knife_height)
 		_:
 			push_error("Unknown skill '%s' on %s" % [_skill, p.weapon().display_name])

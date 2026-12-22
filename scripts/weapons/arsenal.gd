@@ -18,6 +18,10 @@ func _ready() -> void:
 	for path in GameState.found_weapons:
 		_add_path(path)
 	GameState.weapon_found.connect(_add_path)  # picked up while playing
+	# The save may name a weapon you don't carry (held in the Arena test room, or a removed
+	# file): forget it, or it would jump into your hand the moment you found it.
+	if weapons.all(func(w): return w.resource_path != GameState.held_weapon):
+		GameState.held_weapon = ""
 
 
 func _add_path(path: String) -> void:

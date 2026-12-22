@@ -61,9 +61,10 @@ func physics_update(delta: float) -> void:
 	var direction := p.input_direction()
 	p.velocity.x = move_toward(p.velocity.x, direction * p.block_walk_speed, p.acceleration * delta)
 	# Shuffle forward behind the shield while a direction is held; stand guard when not.
-	if direction != 0.0 and p.sprite.animation == &"block":
+	var walking := direction != 0.0 and p.is_on_floor() and absf(p.velocity.x) > 5.0
+	if walking and p.sprite.animation == &"block":
 		p.sprite.play(&"block_walk")
-	elif direction == 0.0 and p.sprite.animation == &"block_walk":
+	elif not walking and p.sprite.animation == &"block_walk":
 		p.sprite.play(&"block")
 		p.sprite.frame = p.sprite.sprite_frames.get_frame_count(&"block") - 1  # straight to full guard
 	p.apply_gravity(delta)

@@ -18,6 +18,10 @@ extends Resource
 ## How fast the swing animation plays (1 = normal, 2 = twice as fast).
 @export var light_speed := 1.0
 
+## How tall the light attack's hit zone is (px). It is centred on the body, so a taller
+## zone also reaches low mobs (hounds) and ones just above you. A wide slash gets a tall one.
+@export var light_zone_height := 32.0
+
 @export_group("Heavy attack")
 @export var heavy_damage := 30.0
 @export var heavy_stamina := 32.0

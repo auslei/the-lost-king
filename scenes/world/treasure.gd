@@ -29,7 +29,7 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	if not is_inside_tree():
 		return  # removed while we waited (e.g. the level was unloaded)
-	pickup = Pickup.spawn(get_parent(), global_position, kind, amount)
+	pickup = Pickup.spawn(get_parent(), global_position, kind, 0 if weapon else amount)  # a weapon pays no shards
 	if pickup:
 		pickup.weapon = weapon
 		pickup.collected.connect(_on_collected)
