@@ -23,6 +23,9 @@ Built by `tools/knight_strips.gd` from `assets/sprites/knight/pixellab_test/raw/
 | light attack (thrust) | `knight/knight_attack_light.png` | 3 | ours (hit on frame 1) |
 | heavy attack (chop) | `knight/knight_attack_heavy.png` | 8 | ours (hit on frames 4–5) |
 | block / parry | `knight/knight_block.png`, `knight_parry.png` | 2 + 4 | ours |
+| guarded walk | `knight/knight_block_walk.png` | 4 | ours (loops while walking in Block) |
+| swing light (greatsword, scythe) | `knight/knight_attack_light_swing.png` | 4 | ours (hit on frame 2) |
+| quick light / heavy (daggers) | `knight/knight_attack_light_quick.png`, `knight_attack_heavy_quick.png` | 4 + 4 | ours (hit on frame 1 / frame 2) |
 | climb (from behind) | `knight/knight_climb.png` | 4 | ours (one frame per rung) |
 | roll | `knight/knight_roll.png` (tucked frame) | 1 | ours, spun in code |
 | hurt / death / drink | `knight/knight_hurt.png`, `knight_death.png`, `knight_drink.png` | 2 + 7 + 6 | ours |

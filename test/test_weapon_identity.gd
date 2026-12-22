@@ -233,14 +233,16 @@ func test_walking_over_the_greatsword_adds_it_shows_a_banner_and_stays_after_rel
 	assert_true(t != null and t.pickup != null, "the greatsword lies in the level")
 	if t == null or t.pickup == null:
 		return
-	for e in tree.get_nodes_in_group("enemies"):
-		e.queue_free()  # nobody gets in the way
-	player.global_position = t.pickup.global_position
+	for e in level.get_children():
+		if e is Enemy:
+			e.queue_free()  # nobody gets in the way
+	var pickup := t.pickup  # the treasure node frees itself once collected
+	player.global_position = pickup.global_position
 	await step(4)
 	assert_true("Greatsword" in _names(), "the greatsword is carried now (%s)" % [_names()])
 	assert_true(level.hud.banner.visible and "Greatsword" in level.hud.banner.text,
 		"a banner names it ('%s')" % level.hud.banner.text)
-	assert_true(not is_instance_valid(t.pickup) or t.pickup.is_queued_for_deletion(), "the pickup is gone")
+	assert_true(not is_instance_valid(pickup) or pickup.is_queued_for_deletion(), "the pickup is gone")
 	# Reload: a fresh level, read from the save file.
 	level.queue_free()
 	await step(2)

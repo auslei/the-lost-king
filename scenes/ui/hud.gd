@@ -16,6 +16,10 @@ var potion_icons := {}
 var potion_labels := {}
 ## "Ashes 120   Shards 3 ..." line, under the potions.
 var wallet_label: Label
+## Big gold line in the middle of the screen: "Greatsword found". Hidden most of the time.
+var banner: Label
+## How long the banner stays before it fades (s).
+@export var banner_time := 2.5
 
 
 func _ready() -> void:
@@ -36,6 +40,18 @@ func _ready() -> void:
 	wallet_label = weapon_label.duplicate()
 	wallet_label.position = weapon_label.position + Vector2(0, 23)
 	$Bars.add_child(wallet_label)
+	banner = Label.new()
+	banner.add_theme_font_size_override("font_size", 16)
+	banner.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	banner.add_theme_color_override("font_outline_color", Color.BLACK)
+	banner.add_theme_constant_override("outline_size", 4)
+	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.hide()
+	add_child(banner)
+	# Full screen width (so the centred text sits mid-screen), a third of the way down.
+	banner.position = Vector2(0, 70)
+	banner.size = Vector2(get_viewport().get_visible_rect().size.x, 24)
+	GameState.weapon_found.connect(_on_weapon_found)
 
 
 func bind(player: Player) -> void:
@@ -63,6 +79,26 @@ func _show_progress(arsenal: Arsenal) -> void:
 	wallet_label.text = "Ashes %d   Shards %d   Rare %d   Sapphires: %d red, %d blue" % [
 		GameState.ashes, GameState.shards, GameState.rare_shards,
 		GameState.sapphires["health"], GameState.sapphires["mana"]]
+
+
+func _on_weapon_found(path: String) -> void:
+	var w = load(path) if ResourceLoader.exists(path) else null
+	if w is Weapon:
+		show_banner("%s found" % w.display_name)
+
+
+## Shows `text` big in the middle of the screen, then fades it out.
+func show_banner(text: String) -> void:
+	banner.text = text
+	banner.modulate.a = 1.0
+	banner.show()
+	var knight := get_parent().get_node_or_null("Player") as Node2D  # the sound plays where the knight stands
+	if knight:
+		Sfx.play(knight, Sfx.RISE, 1.6)
+	var tween := banner.create_tween()
+	tween.tween_interval(banner_time)
+	tween.tween_property(banner, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(banner.hide)
 
 
 ## Big bar at the bottom while a boss fight is on.

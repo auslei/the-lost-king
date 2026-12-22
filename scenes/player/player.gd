@@ -55,6 +55,18 @@ signal potion_refused
 ## A combo heavy deals this many times its normal damage.
 @export var combo_multiplier := 2.0
 
+@export_group("Hit feel")
+## The game freezes this long (s) when a light hit lands. 0 = no freeze.
+@export var hit_stop_light := 0.05
+## Freeze for a heavy hit: longer, so it feels heavier.
+@export var hit_stop_heavy := 0.1
+## Freeze for a weapon skill hit.
+@export var hit_stop_skill := 0.08
+## Heavy and skill hits shake the camera this many pixels... (0 = no shake)
+@export var hit_shake := 2.0
+## ...for this long (s).
+@export var hit_shake_time := 0.15
+
 @export_group("Focus")
 ## Focus gained each time a light or heavy attack lands.
 @export var focus_per_hit := 8.0
@@ -160,6 +172,7 @@ signal potion_refused
 @onready var focus: Focus = $Focus
 ## Wide hit zone around the knight, used by the Slam skill. Not inside Body, so it doesn't flip.
 @onready var skill_hitbox: Hitbox = $SkillHitbox
+@onready var camera: Camera2D = $Camera
 
 ## Attack numbers come from the weapon in hand, with its upgrades applied,
 ## then your attributes (Strength for attacks, Intelligence for skills).
@@ -180,6 +193,8 @@ var heavy_stamina: float:
 var parry_cooldown_left := 0.0
 ## Counts down after a light swing ends; a heavy started while above 0 is a combo.
 var combo_time_left := 0.0
+## Seconds of camera shake left (see hit_shake).
+var _shake_left := 0.0
 var _coyote_timer := 0.0
 ## Seconds left on each remembered press (see input_buffer_time).
 var _buffered := {}
@@ -202,6 +217,7 @@ func _ready() -> void:
 	add_to_group("player")  # enemies find us with get_first_node_in_group("player")
 	hurtbox.hurt.connect(_on_hurt)
 	hitbox.landed.connect(_on_hit_landed)
+	skill_hitbox.landed.connect(_on_hit_landed)
 	sprite.frame_changed.connect(_place_weapon)
 	sprite.animation_changed.connect(_place_weapon)
 	# Each player gets its own copy of the hitbox shape, so changing its size
@@ -226,6 +242,15 @@ func apply_attributes() -> void:
 	stamina.changed.emit(stamina.current, stamina.max_stamina)
 	focus.max_focus = _base_focus + GameState.bonus_focus()
 	focus.gain(0.0)  # clamps and tells the HUD
+
+
+## Camera shake: jiggle the camera's offset a little less every frame until it's over.
+func _process(delta: float) -> void:
+	if _shake_left <= 0.0:
+		return
+	_shake_left -= delta
+	var strength := hit_shake * maxf(_shake_left, 0.0) / hit_shake_time
+	camera.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * strength
 
 
 ## Godot calls this 60 times a second. The current state does the work.
@@ -313,6 +338,15 @@ const HAND := {
 	# low in the back hand, trailing behind him (150 = pointing back and a little down).
 	&"block": [[Vector2(45, 36), 150.0], [Vector2(45, 35), 150.0]],
 	&"parry": [[Vector2(45, 37), 150.0], [Vector2(45, 36), 150.0], [Vector2(44, 34), 150.0], [Vector2(43, 37), 150.0]],
+	# Guarded walk: same as block, the weapon trailing low behind.
+	&"block_walk": [[Vector2(45, 35), 150.0], [Vector2(44, 34), 150.0], [Vector2(44, 34), 150.0], [Vector2(44, 35), 150.0]],
+	# Swing (greatsword, scythe): drawn back at the hip pointing up behind him, swept
+	# through to straight ahead (frame 2 = the hit), then carried up over the shoulder.
+	&"attack_light_swing": [[Vector2(49, 33), -140.0], [Vector2(64, 32), -60.0], [Vector2(67, 25), 5.0], [Vector2(62, 21), -75.0]],
+	# Quick cut (daggers): held ready, snapped straight out (frame 1 = the hit), dropped low, back.
+	&"attack_light_quick": [[Vector2(65, 34), 20.0], [Vector2(70, 23), 0.0], [Vector2(66, 34), 30.0], [Vector2(62, 34), 20.0]],
+	# Leaping stab (daggers): coiled, launched, both arms out (frame 2 = the hit), recover.
+	&"attack_heavy_quick": [[Vector2(66, 32), 20.0], [Vector2(69, 28), 0.0], [Vector2(72, 21), 0.0], [Vector2(63, 32), 20.0]],
 }
 
 
@@ -344,6 +378,14 @@ func set_swing_zone(heavy: bool) -> void:
 func _on_hit_landed(target: Hurtbox) -> void:
 	if machine.is_in(&"Attack") and not target.owner is BreakableWall:  # walls give no Focus
 		focus.gain(focus_per_hit)
+	# Hit-stop and shake: a light hit freezes briefly; heavy and skill hits longer, with a shake.
+	var light: bool = machine.is_in(&"Attack") and not machine.current.is_heavy()
+	var stop := hit_stop_light
+	if not light:
+		stop = hit_stop_heavy if machine.is_in(&"Attack") else hit_stop_skill
+		if hit_shake > 0.0 and hit_shake_time > 0.0:
+			_shake_left = hit_shake_time
+	HitStop.freeze(get_tree(), stop)
 
 
 # ---------- Movement toolbox (used by states) ----------

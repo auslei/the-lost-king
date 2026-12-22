@@ -111,7 +111,7 @@ func test_secret_ids_are_unique_and_set() -> void:
 			assert_true(n.once_id != "" and not n.once_id in treasures, "treasure id '%s' set and used once" % n.once_id)
 			treasures.append(n.once_id)
 	assert_true(walls.size() == 3, "three breakable walls (%d)" % walls.size())
-	assert_true(treasures.size() == 4, "four treasures (%d)" % treasures.size())
+	assert_true(treasures.size() == 6, "six treasures: four hidden ones and two weapons (%d)" % treasures.size())
 
 
 func test_every_ladder_top_meets_a_platform() -> void:

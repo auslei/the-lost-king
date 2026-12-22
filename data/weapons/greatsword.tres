@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_weapon")
 display_name = "Greatsword"
+type = "swing"
 light_damage = 22.0
 light_stamina = 28.0
 light_speed = 0.65

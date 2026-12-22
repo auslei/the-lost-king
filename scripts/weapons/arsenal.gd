@@ -16,9 +16,14 @@ func _ready() -> void:
 	weapons = weapons.duplicate()  # our own list, so adding to it doesn't change other copies
 	# Weapons found in the world (e.g. boss drops) join the starting ones.
 	for path in GameState.found_weapons:
-		var w = load(path) if ResourceLoader.exists(path) else null
-		if w is Weapon:  # the path comes from the save file: don't trust it blindly
-			add_weapon(w)
+		_add_path(path)
+	GameState.weapon_found.connect(_add_path)  # picked up while playing
+
+
+func _add_path(path: String) -> void:
+	var w = load(path) if ResourceLoader.exists(path) else null
+	if w is Weapon:  # the path may come from the save file: don't trust it blindly
+		add_weapon(w)
 
 
 ## Adds a weapon to the list (ignored if already carried).

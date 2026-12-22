@@ -8,6 +8,10 @@ extends Resource
 
 @export var display_name := "Weapon"
 
+## How it is swung. Picks the knight's attack animations (attack_light_<type>,
+## attack_heavy_<type>); a type without its own animation uses the thrust ones.
+@export_enum("thrust", "swing", "quick") var type := "thrust"
+
 @export_group("Light attack")
 @export var light_damage := 12.0
 @export var light_stamina := 18.0

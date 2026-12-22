@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_weapon")
 display_name = "Hellfang Scythe"
+type = "swing"
 light_damage = 16.0
 light_stamina = 22.0
 light_speed = 0.85

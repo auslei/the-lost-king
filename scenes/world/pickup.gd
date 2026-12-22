@@ -24,6 +24,9 @@ signal collected
 
 var kind := Kind.ASHES
 var amount := 1
+## Set = this pickup is a weapon lying on the ground (kind and amount are then ignored).
+var weapon: Weapon
+const WEAPON_GLOW := Color(1.0, 0.85, 0.4)
 var _floor_y := 0.0
 var _fall_speed := 0.0
 var _time := 0.0
@@ -87,8 +90,17 @@ func _process(delta: float) -> void:
 ## Ashes = a pulsing ember (like your death pile, smaller); shards = a glowing crystal;
 ## sapphires = a bigger cut gem.
 func _draw() -> void:
-	var c: Color = COLORS[kind]
 	var pulse := 0.75 + 0.25 * sin(_time * 5.0)
+	if weapon:
+		# The weapon stands point-up in a soft gold glow.
+		draw_circle(Vector2(0, -12), 13.0 * pulse, Color(WEAPON_GLOW, 0.18))
+		draw_circle(Vector2(0, -12), 7.0 * pulse, Color(WEAPON_GLOW, 0.22))
+		if weapon.sprite:
+			draw_set_transform(Vector2(0, -2), -PI / 2.0)  # turned to point straight up
+			draw_texture(weapon.sprite, Vector2(0, -weapon.sprite.get_height() / 2.0))
+			draw_set_transform(Vector2.ZERO)
+		return
+	var c: Color = COLORS[kind]
 	draw_circle(Vector2(0, -5), 7.0 * pulse, Color(c, 0.25))
 	if kind == Kind.ASHES:
 		draw_circle(Vector2(0, -5), 3.5 * pulse, Color(c, 0.7))
@@ -116,6 +128,12 @@ static func text(what: Kind, how_many: int) -> String:
 
 func _on_body_entered(body: Node) -> void:
 	if not body is Player or body.health.is_dead():
+		return
+	if weapon:
+		GameState.find_weapon(weapon.resource_path)
+		collected.emit()
+		GameState.save()
+		queue_free()
 		return
 	give(kind, amount)
 	collected.emit()  # before saving, so a listener's flags are saved too

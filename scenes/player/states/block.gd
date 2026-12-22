@@ -60,6 +60,12 @@ func physics_update(delta: float) -> void:
 		p.play_anim(&"block")  # parry flick done: back to guard pose
 	var direction := p.input_direction()
 	p.velocity.x = move_toward(p.velocity.x, direction * p.block_walk_speed, p.acceleration * delta)
+	# Shuffle forward behind the shield while a direction is held; stand guard when not.
+	if direction != 0.0 and p.sprite.animation == &"block":
+		p.sprite.play(&"block_walk")
+	elif direction == 0.0 and p.sprite.animation == &"block_walk":
+		p.sprite.play(&"block")
+		p.sprite.frame = p.sprite.sprite_frames.get_frame_count(&"block") - 1  # straight to full guard
 	p.apply_gravity(delta)
 	p.move_and_slide()
 

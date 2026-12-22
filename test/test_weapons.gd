@@ -9,6 +9,7 @@ var player: Player
 
 
 func before_each() -> void:
+	carry_all_weapons()
 	world = Node2D.new()
 	var floor_body := StaticBody2D.new()
 	var shape := CollisionShape2D.new()
@@ -276,7 +277,7 @@ func test_slam_hits_both_sides() -> void:
 	_equip("slam")
 	player.focus.gain(100.0)
 	await _press("weapon_skill")
-	await step(45)
+	await step(50)  # the slam takes 45 steps; a hit-stop can hold the clock a step or two
 	assert_near(_damage_taken(behind), player.skill_damage, 0.001, "slam hits behind")
 	assert_near(_damage_taken(front), player.skill_damage, 0.001, "and in front")
 	assert_true(player.machine.is_in(&"Move"), "back to Move")
@@ -362,7 +363,7 @@ func test_bad_found_weapon_path_is_skipped() -> void:
 	GameState.found_weapons = ["res://scenes/player/player.tscn", "res://nope.tres"]
 	var again: Player = load("res://scenes/player/player.tscn").instantiate()
 	world.add_child(again)
-	assert_true(again.arsenal.weapons.size() == 3, "only real weapons are added")
+	assert_true(again.arsenal.weapons.size() == 1, "only real weapons are added: just the starting Lance")
 
 
 func test_held_weapon_unknown_falls_back_to_first() -> void:

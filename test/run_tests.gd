@@ -59,6 +59,7 @@ func _run() -> void:
 			var game_state := root.get_node("GameState")
 			game_state.save_path = TEST_SAVE
 			game_state.delete_save()
+			Engine.time_scale = 1.0  # a hit-stop from the last test must not leak into this one
 			catcher.take()  # forget anything from before this test
 			var t: TestCase = script.new()
 			t.tree = self

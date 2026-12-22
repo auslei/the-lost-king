@@ -6,6 +6,13 @@ extends Level
 
 ## Debug (editor/test builds only): U gives 100 Ashes, 1 shard and 1 rare shard,
 ## so you can try levelling and upgrades without farming elites.
+func _ready() -> void:
+	super()
+	# The Arena is for trying things: you carry the greatsword and daggers here too (not saved).
+	for file in ["greatsword", "daggers"]:
+		player.arsenal.add_weapon(load("res://data/weapons/%s.tres" % file))
+
+
 func _physics_process(delta: float) -> void:
 	super(delta)  # Level checks for falling into a pit
 	if OS.is_debug_build() and Input.is_action_just_pressed("debug_upgrade"):

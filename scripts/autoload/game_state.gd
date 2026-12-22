@@ -38,6 +38,12 @@ var dropped := {}
 var defeated_bosses: Array[String] = []
 ## Weapons found in the world (file paths), on top of the ones you start with.
 var found_weapons: Array[String] = []
+## A weapon was just found (its file path). The Arsenal adds it; the HUD shows a banner.
+signal weapon_found(path: String)
+## Save files written by this version say 2. Older ones (no number) come from when you
+## started with all three weapons, so they are handed the greatsword and daggers on load.
+const SAVE_VERSION := 2
+const OLD_START_WEAPONS: Array[String] = ["res://data/weapons/greatsword.tres", "res://data/weapons/daggers.tres"]
 ## Potions you can carry, potions left, and sapphires held — each keyed by kind
 ## ("health" = red sapphire, "mana" = blue sapphire).
 var potion_max := {}
@@ -204,10 +210,23 @@ func sapphire_chance_bonus() -> float:
 	return balance.luck_sapphire_chance * attributes.luck
 
 
+# ---------- Weapons ----------
+
+## Adds a weapon (its .tres file path) to the ones you carry, for good. Does not save:
+## the caller does. Finding it twice does nothing.
+func find_weapon(path: String) -> void:
+	if path in found_weapons:
+		return
+	found_weapons.append(path)
+	weapon_found.emit(path)
+	changed.emit()
+
+
 # ---------- Save / load ----------
 
 func save() -> void:
 	var data := {
+		"version": SAVE_VERSION,
 		"ashes": ashes, "level": level, "attributes": attributes,
 		"shards": shards, "rare_shards": rare_shards,
 		"weapon_levels": weapon_levels, "held_weapon": held_weapon,
@@ -256,6 +275,10 @@ func load_game() -> bool:
 		dropped = {"amount": int(pile.amount), "scene": pile.scene, "x": pile.x, "y": pile.y}
 	defeated_bosses = _strings(data.get("defeated_bosses"))
 	found_weapons = _strings(data.get("found_weapons"))
+	if _int(data.get("version"), 1) < 2:  # an old save: you already owned these
+		for path in OLD_START_WEAPONS:
+			if not path in found_weapons:
+				found_weapons.append(path)
 	flags = {}
 	var saved_flags = data.get("flags")
 	if saved_flags is Dictionary:

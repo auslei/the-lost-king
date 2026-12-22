@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_weapon")
 display_name = "Twin Daggers"
+type = "quick"
 light_damage = 6.0
 light_stamina = 9.0
 light_speed = 1.8

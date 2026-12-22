@@ -47,6 +47,8 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/fire_skull.tscn" id="43_cxas7"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hell_beast.tscn" id="44_yj58r"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/dark_ghost.tscn" id="45_5qf1w"]
+[ext_resource type="Resource" path="res://data/weapons/daggers.tres" id="45_kkpv3"]
+[ext_resource type="Resource" path="res://data/weapons/greatsword.tres" id="46_8lp83"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/villager_elder.tscn" id="46_wal4j"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/villager_mara.tscn" id="47_xgud5"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/villager_bram.tscn" id="48_yy5yb"]
@@ -406,6 +408,16 @@ wall_id = "hill_crypt"
 position = Vector2(2152, 10)
 once_id = "hill_crypt_rare"
 kind = 2
+
+[node name="TreasureDaggers" parent="." unique_id=582788763 instance=ExtResource("41_7fu36")]
+position = Vector2(1136, -120)
+once_id = "found_daggers"
+weapon = ExtResource("45_kkpv3")
+
+[node name="TreasureGreatsword" parent="." unique_id=1891775256 instance=ExtResource("41_7fu36")]
+position = Vector2(2616, -120)
+once_id = "found_greatsword"
+weapon = ExtResource("46_8lp83")
 
 [node name="PlatformHillLedge" parent="." unique_id=1082668990 instance=ExtResource("38_x82fv")]
 position = Vector2(2608, -112)
