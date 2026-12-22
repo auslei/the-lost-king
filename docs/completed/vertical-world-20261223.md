@@ -3,7 +3,7 @@
 From: `docs/backlog/vertical-world-20261222.md` (the Human's request, 2026-12-22; file removed when this plan was written).
 Builds on `docs/completed/highland-scenery-20261222.md` (ground and cave shaders).
 
-Status: **building.** The Human said "Let's just do all 4" (2026-12-22): all four steps are built one after another on one branch, `feature/vertical-world`, with a commit series per step and one merge question at the end. Steps 2–4 get their acceptance criteria written here when each starts.
+Status: **done 2026-12-23.** All four steps built on `feature/vertical-world`. Full suite 592 passed, 0 failed. Two review rounds, all findings fixed except: no line-of-sight check for the Rock Hurler, no automated test for "a blocked hit gives no Focus", no caw sound (a pitched stand-in). Hand checks still open for the Human: play-test of fairness and monster warnings, and the web build.
 
 ## Why, goal, use
 
