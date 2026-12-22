@@ -5,7 +5,7 @@ extends "res://scenes/enemies/states/swoop.gd"
 ## tinted red. After the dive it flies back up ("Hover").
 
 ## Pitch of the caw (there is no crow sound yet: this is the hurt sound, played high).
-@export var caw_pitch := 1.8
+@export var caw_pitch := 1.0
 
 const WARN := Color(1.0, 0.35, 0.35)  # the same red as other mobs' wind-ups
 
@@ -15,7 +15,7 @@ func enter(msg := {}) -> void:
 	var e: Enemy = actor
 	e.set_color(WARN)
 	e.sprite.play(&"caw")
-	Sfx.play(e, Sfx.HURT, caw_pitch)
+	Sfx.play(e, Sfx.CAW, caw_pitch)
 
 
 func _launch(e: Enemy) -> void:

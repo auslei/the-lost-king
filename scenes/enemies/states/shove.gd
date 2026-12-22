@@ -48,7 +48,7 @@ func physics_update(delta: float) -> void:
 				e.set_color(e.normal_color())
 				e.sprite.play(&"shove")
 				e.hitbox.activate(damage)
-				Sfx.play(e, Sfx.ATTACK, 0.6)
+				Sfx.play(e, Sfx.ATTACK_SWING, 0.9)
 		Phase.SHOVE:
 			if _time >= shove_time:
 				_phase = Phase.RECOVER

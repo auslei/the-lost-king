@@ -11,7 +11,7 @@ func enter(_msg := {}) -> void:
 	e.velocity.x = 0.0
 	e.hurtbox.invincible = true
 	e.pose(&"slam", 2)  # bell held up
-	e.ring(0.35)
+	e.ring(0.8)
 	e.toll_wait = 0.0  # the first toll may come at once
 	PopupText.spawn(e, "ENRAGED", Color(1.0, 0.3, 0.2), Vector2(-24, -110))
 

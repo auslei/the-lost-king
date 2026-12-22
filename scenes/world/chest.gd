@@ -71,7 +71,7 @@ func open() -> void:
 		return
 	opened = true
 	queue_redraw()
-	Sfx.play(self, Sfx.FOUND)
+	Sfx.play(self, Sfx.CHEST)
 	GameState.set_flag(flag())
 	# A weapon goes straight into the knight's hands (the HUD shows the "found" banner).
 	# It is not left on the floor: a pickup is lost if the game is closed before it is

@@ -34,7 +34,7 @@ func physics_update(delta: float) -> void:
 		e.pose(&"swing", 1)  # bell out in front
 		e.velocity.x = e.facing() * e.lunge_speed
 		e.hitbox.activate(e.attack_damage)
-		Sfx.play(e, Sfx.ATTACK, 0.6)
+		Sfx.play(e, Sfx.ATTACK_SWING, 0.8)
 	elif _swung and _time >= hit_end and e.hitbox.is_active():
 		e.hitbox.deactivate()
 		e.pose(&"swing", 2)  # follow-through, bell low

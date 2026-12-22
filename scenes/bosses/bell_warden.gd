@@ -61,6 +61,6 @@ func brake(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
 
 
-## The bell's sound: a deep clang (the parry sound, played low).
-func ring(pitch := 0.45) -> void:
-	Sfx.play(self, Sfx.PARRY, pitch)
+## The bell's sound. `pitch` < 1 is deeper.
+func ring(pitch := 1.0) -> void:
+	Sfx.play(self, Sfx.BELL, pitch)

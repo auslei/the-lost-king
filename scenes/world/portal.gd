@@ -58,6 +58,7 @@ func enter() -> ConfirmMenu:
 	ask.chosen.connect(func(yes: bool):
 		if yes:
 			ask.keep_paused = true  # the end screen pauses the game itself
+			Sfx.play_ui(self, Sfx.PORTAL)  # a menu-style sound: it plays while the game is paused
 			GameState.set_flag(done_flag)  # the end screen saves
 			EndScreen.open(level, StoryText.STAGE_END))
 	return ask

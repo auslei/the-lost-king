@@ -80,7 +80,7 @@ func _start_charge(e: Enemy) -> void:
 	e.set_solid(false)  # it runs through the knight, not into him
 	e.hitbox.activate(e.attack_damage)
 	e.sprite.play(&"run")
-	Sfx.play(e, Sfx.ATTACK, 0.7)
+	Sfx.play(e, Sfx.SNORT)
 
 
 func _charge(e: Enemy, delta: float) -> void:
@@ -93,7 +93,7 @@ func _charge(e: Enemy, delta: float) -> void:
 	# A slope is floor, not a wall (see Enemy's `steepest_floor`), so this is a real wall.
 	if e.is_on_wall() and e.get_wall_normal().x * _direction < 0.0:
 		e.velocity.x = 0.0
-		Sfx.play(e, Sfx.BLOCK, 0.6)
+		Sfx.play(e, Sfx.IMPACT)
 		machine.change_to(&"Stagger")
 	elif at_ledge or _run >= charge_distance:
 		_phase = Phase.RECOVER

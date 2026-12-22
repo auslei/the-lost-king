@@ -40,7 +40,7 @@ func enter(msg := {}) -> void:
 	_anim_name = _pick_anim(p)
 	p.set_swing_zone(_heavy)  # the heavy chop covers more ground
 	p.play_anim(_anim(), w.heavy_speed if _heavy else w.light_speed)
-	Sfx.play(p, Sfx.ATTACK, p.heavy_swing_pitch if _heavy else 1.0)
+	Sfx.play(p, Sfx.swing_for(w.type), p.heavy_swing_pitch if _heavy else 1.0)
 
 
 func _anim() -> StringName:

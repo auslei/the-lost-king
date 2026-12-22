@@ -13,6 +13,7 @@ func enter(_msg := {}) -> void:
 	e.hurtbox.invincible = true
 	e.crouch(0.0)
 	e.pose(3)
+	Sfx.play(e, Sfx.ROAR)
 	PopupText.spawn(e, "ENRAGED", Color(1.0, 0.3, 0.2), Vector2(-24, -80))
 
 

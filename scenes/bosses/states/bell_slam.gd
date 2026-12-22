@@ -32,7 +32,7 @@ func physics_update(delta: float) -> void:
 		e.set_color(e.normal_color())
 		e.pose(&"slam", 1)  # bell on the ground
 		e.slam_hitbox.activate(e.slam_damage)
-		e.ring(0.6)
+		e.ring(1.2)
 		Spark.spawn(e, Vector2(e.facing() * 30.0, -4.0), Color(1.0, 0.8, 0.5), 18.0)
 	elif _slammed and _time >= windup + e.slam_hit_time:
 		e.slam_hitbox.deactivate()

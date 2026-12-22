@@ -78,7 +78,7 @@ func _leap(e: Enemy) -> void:
 	e.velocity = Vector2(speed_x, -jump_speed)
 	e.hitbox.activate(e.attack_damage)
 	e.sprite.play(&"jump")
-	Sfx.play(e, Sfx.JUMP, 1.3)
+	Sfx.play(e, Sfx.GROWL)
 
 
 ## Is there ground (or a one-way platform) at `x`, no deeper than the enemy's

@@ -4,22 +4,52 @@ class_name Sfx
 ## (the Audio panel at the bottom of the editor).
 ## To change a sound, replace the file (or point the constant at a new one).
 
-const ATTACK := preload("res://assets/audio/sfx/attack.ogg")
-const HURT := preload("res://assets/audio/sfx/hurt.ogg")
-const JUMP := preload("res://assets/audio/sfx/jump.ogg")
-const KILL := preload("res://assets/audio/sfx/kill.ogg")
-const RISE := preload("res://assets/audio/sfx/rise.ogg")
-# Made by tools/make_sfx.py (simple tones and noise). Replace a .wav to change a sound.
+# Recorded sounds, mixed by tools/sfx_build.py from public-domain packs (docs/ops/credits.md).
+# To change one: edit its recipe there and run the tool, or replace the .wav.
+# The knight.
+const ATTACK := preload("res://assets/audio/sfx/attack.wav")
+const ATTACK_SWING := preload("res://assets/audio/sfx/attack_swing.wav")
+const ATTACK_QUICK := preload("res://assets/audio/sfx/attack_quick.wav")
+const HURT := preload("res://assets/audio/sfx/hurt.wav")
+const JUMP := preload("res://assets/audio/sfx/jump.wav")
+const ROLL := preload("res://assets/audio/sfx/roll.wav")
+const STEP := preload("res://assets/audio/sfx/step.wav")
 const BLOCK := preload("res://assets/audio/sfx/block.wav")
 const PARRY := preload("res://assets/audio/sfx/parry.wav")
-const ROLL := preload("res://assets/audio/sfx/roll.wav")
+const DEATH := preload("res://assets/audio/sfx/death.wav")
+const DRINK := preload("res://assets/audio/sfx/drink.wav")
+# Things you find.
 const PICKUP := preload("res://assets/audio/sfx/pickup.wav")
 const FOUND := preload("res://assets/audio/sfx/found.wav")
-const DRINK := preload("res://assets/audio/sfx/drink.wav")
-const STEP := preload("res://assets/audio/sfx/step.wav")
-const DEATH := preload("res://assets/audio/sfx/death.wav")
+const CHEST := preload("res://assets/audio/sfx/chest.wav")
+const PORTAL := preload("res://assets/audio/sfx/portal.wav")
+const CRUMBLE := preload("res://assets/audio/sfx/crumble.wav")
+# Menus.
 const MENU_MOVE := preload("res://assets/audio/sfx/menu_move.wav")
 const MENU_SELECT := preload("res://assets/audio/sfx/menu_select.wav")
+# Monsters.
+const KILL := preload("res://assets/audio/sfx/kill.wav")
+const RISE := preload("res://assets/audio/sfx/rise.wav")
+const SHRIEK := preload("res://assets/audio/sfx/shriek.wav")
+const CAW := preload("res://assets/audio/sfx/caw.wav")
+const GROWL := preload("res://assets/audio/sfx/growl.wav")
+const SPIT := preload("res://assets/audio/sfx/spit.wav")
+const SWOOP := preload("res://assets/audio/sfx/swoop.wav")
+const THROW := preload("res://assets/audio/sfx/throw.wav")
+const SNORT := preload("res://assets/audio/sfx/snort.wav")
+const IMPACT := preload("res://assets/audio/sfx/impact.wav")
+const ROAR := preload("res://assets/audio/sfx/roar.wav")
+const BELL := preload("res://assets/audio/sfx/bell.wav")
+
+
+## The swing sound for a weapon type ("thrust", "swing", "quick"; see Weapon.type).
+static func swing_for(type: String) -> AudioStream:
+	match type:
+		"swing":
+			return ATTACK_SWING
+		"quick":
+			return ATTACK_QUICK
+	return ATTACK
 
 ## How much the pitch wobbles at random (0.08 = ±8 %), so a sound played over
 ## and over doesn't sound robotic.

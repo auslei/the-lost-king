@@ -61,7 +61,7 @@ func _throw(e: Enemy) -> void:
 	var rock: Rock = ROCK.instantiate()
 	rock.setup(from, arc(from, to, rock.gravity, flight_time), e.attack_damage)
 	e.get_parent().add_child(rock)
-	Sfx.play(e, Sfx.ATTACK, 0.5)
+	Sfx.play(e, Sfx.THROW)
 
 
 ## The starting velocity that takes something from `from` to `to` in `time` seconds

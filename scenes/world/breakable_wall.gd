@@ -90,7 +90,7 @@ func _on_hurt(hit: Hitbox) -> void:
 	for i in 6:
 		var at := Vector2(randf() * size.x, randf() * size.y)
 		Spark.spawn(get_parent(), global_position + at, DUST, 16.0)
-	Sfx.play(self, Sfx.KILL, 0.5)
+	Sfx.play(self, Sfx.CRUMBLE)
 	$Shape.set_deferred("disabled", true)
 	if wall_id != "":
 		GameState.set_flag(flag())

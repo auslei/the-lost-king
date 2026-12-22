@@ -79,7 +79,7 @@ func _launch(e: Enemy) -> void:
 	_travel_left = e.global_position.distance_to(aim) + overshoot
 	e.face(_dir.x)
 	e.hitbox.activate(swoop_damage)
-	Sfx.play(e, Sfx.ATTACK, 1.4)
+	Sfx.play(e, Sfx.SWOOP)
 
 
 ## The dive hit you or your shield: it bounces off and flies back up.
