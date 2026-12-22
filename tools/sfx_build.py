@@ -5,7 +5,8 @@ Reads tools/sfx_sources/<pack>/<file>, writes assets/audio/sfx/<name>.wav (44.1 
 No names = build them all. Needs ffmpeg (it reads the .ogg and .wav sources).
 
 Each sound is a RECIPE: one or more layers mixed together.
-  layer = (source file, speed, gain in dB, delay in seconds)
+  layer = (pack, source file, speed, gain in dB, delay in seconds)
+    pack = the folder under tools/sfx_sources (the short names A, SW, H ... below).
     speed < 1 plays it slower and deeper, > 1 faster and higher.
   "level" = how loud the finished sound is (dB below full; quiet things like steps are low).
   "max"   = cut it to this many seconds, with a short fade out.
@@ -65,8 +66,13 @@ def load(pack, name):
     path = os.path.join(SRC, pack, name)
     if not os.path.exists(path):
         sys.exit("missing source: " + path)
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"],
-                         capture_output=True, check=True).stdout
+    try:
+        done = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"], capture_output=True)
+    except FileNotFoundError:
+        sys.exit("ffmpeg is needed to read the source sounds (on a Mac: brew install ffmpeg)")
+    if done.returncode != 0:
+        sys.exit("ffmpeg could not read %s: %s" % (path, done.stderr.decode(errors="replace").strip()))
+    raw = done.stdout
     ints = array.array("h")
     ints.frombytes(raw[: len(raw) // 2 * 2])
     samples = [s / 32768.0 for s in ints]

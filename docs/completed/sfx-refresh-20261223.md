@@ -44,8 +44,11 @@ Builds on `feature/hidden-rooms` (stacked on stage-end and vertical-world; none 
 
 ## Status
 
-In progress.
+Done 2026-12-23. Outcome: 30 recorded sounds built by `tools/sfx_build.py`; 607 tests green. One review round (9 findings: 7 fixed, 1 not real, 1 left for the Human's ear). Criterion 5 (by ear) is still open: the Human has not listened yet.
 
 ## Deviations
 
-(none yet)
+- The acceptance tests were written just before the wiring and were not run red first.
+- Review: the weapon skill now uses the weapon type's swing; the crow dives with a plain whoosh, not the ghost's rush; saved hurt pitches for crow, hurler and Warden were retuned for the new hit sound; the tool reports a missing ffmpeg plainly.
+- Review finding not real: the Hellcat's charge is its own state file with no sound; only the ram snorts.
+- Left for the Human's ear: the menu click and the portal sound start together on "yes".

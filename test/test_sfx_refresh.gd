@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/sfx-refresh-20261223.md: every sound is its own recorded
+## Acceptance tests for docs/completed/sfx-refresh-20261223.md: every sound is its own recorded
 ## file, weapon types sound different, and new events have their own sounds.
 ## (Only the Orchestrator changes this file, with the plan.)
 
@@ -56,9 +56,11 @@ func test_each_weapon_type_has_its_own_swing() -> void:
 		heard.clear()
 		p.machine.change_to(&"Attack", {"heavy": false})
 		await step(1)
-		assert_true(heard.size() >= 1, "%s swings with a sound" % w.display_name)
-		if heard.size() >= 1:
-			by_type[w.type] = heard[0]
+		# Only the three swing sounds count: a skeleton in the room may make a noise of its own.
+		var swings := heard.filter(func(s): return s in [Sfx.ATTACK, Sfx.ATTACK_SWING, Sfx.ATTACK_QUICK])
+		assert_true(swings.size() == 1, "%s swings with one sound (%d)" % [w.display_name, swings.size()])
+		if swings.size() >= 1:
+			by_type[w.type] = swings[0]
 		p.machine.change_to(&"Move")
 		await step(40)
 		p.arsenal.switch_next()

@@ -79,7 +79,12 @@ func _launch(e: Enemy) -> void:
 	_travel_left = e.global_position.distance_to(aim) + overshoot
 	e.face(_dir.x)
 	e.hitbox.activate(swoop_damage)
-	Sfx.play(e, Sfx.SWOOP)
+	Sfx.play(e, _launch_sound())
+
+
+## The sound of the dive starting. Other divers (the crow) give their own.
+func _launch_sound() -> AudioStream:
+	return Sfx.SWOOP
 
 
 ## The dive hit you or your shield: it bounces off and flies back up.
