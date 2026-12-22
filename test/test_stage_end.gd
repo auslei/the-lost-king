@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/stage-end-20261223.md: a portal at the east end of the
+## Acceptance tests for docs/completed/stage-end-20261223.md: a portal at the east end of the
 ## village, a villager beside it, a yes/no question, and the "coming soon" end screen.
 ## (Only the Orchestrator changes this file, with the plan.)
 
@@ -76,6 +76,34 @@ func test_the_villager_talks_about_the_gate_once() -> void:
 		if d.box():
 			d.box().press()
 	assert_true(GameState.has_flag("met_garrick"), "the first talk is remembered")
+	await step(5)
+	# A second talk is one short line, not the whole story again.
+	keeper.talk()
+	await step(5)
+	var again := tree.get_first_node_in_group("cutscene") as CutsceneDirector
+	assert_true(again != null and again.box() != null, "he answers a second time")
+	if again and again.box():
+		assert_true(again.box().line_text() == StoryText.GARRICK_REPEAT[1], "with his short line (%s)" % again.box().line_text())
+
+
+func test_back_means_no() -> void:
+	var portal := await _at_the_portal()
+	if portal == null:
+		return
+	var ask := portal.enter()
+	await step(2)
+	var back := InputEventAction.new()
+	back.action = "ui_cancel"
+	back.pressed = true
+	Input.parse_input_event(back)
+	await step(2)
+	back = back.duplicate()
+	back.pressed = false  # let go again: the menu waits for that before it un-pauses
+	Input.parse_input_event(back)
+	await step(5)
+	assert_true(not is_instance_valid(ask) or not ask.visible, "Back closes the question")
+	assert_true(not tree.paused, "the game goes on")
+	assert_true(_end_screen() == null and not GameState.has_flag("stage1_done"), "and nothing has ended")
 
 
 func test_the_portal_asks_first_and_no_changes_nothing() -> void:

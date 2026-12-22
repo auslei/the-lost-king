@@ -12,6 +12,9 @@ signal chosen(yes: bool)
 var question := ""
 var yes_text := "Yes"
 var no_text := "No"
+## Set this (in a `chosen` listener) when the answer opened something that pauses the game
+## itself, like the end screen: this menu then leaves the pause alone when it closes.
+var keep_paused := false
 var _buttons: VBoxContainer
 var _closing := false
 
@@ -50,7 +53,7 @@ func _ready() -> void:
 	box.add_child(label)
 	_buttons = VBoxContainer.new()
 	box.add_child(_buttons)
-	_add(no_text, false).grab_focus.call_deferred()
+	_add(no_text, false)
 	_add(yes_text, true)
 
 
@@ -60,7 +63,9 @@ func _add(text: String, answer: bool) -> Button:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.pressed.connect(choose.bind(answer))
 	_buttons.add_child(b)
-	Sfx.wire_button.call_deferred(b)  # after the first focus, so opening doesn't tick
+	if _buttons.get_child_count() == 1:
+		b.grab_focus.call_deferred()  # first button ("no") selected, so keys/pad work at once
+	Sfx.wire_button.call_deferred(b)  # after that first focus, so opening doesn't tick
 	return b
 
 
@@ -76,17 +81,9 @@ func choose(yes: bool) -> void:
 
 func _process(_delta: float) -> void:
 	if _closing and not Input.is_anything_pressed():
-		# A "yes" may have opened something that pauses the game itself: leave that alone.
-		if not _someone_else_pauses():
+		if not keep_paused:
 			get_tree().paused = false
 		queue_free()
-
-
-func _someone_else_pauses() -> bool:
-	for c in get_parent().get_children():
-		if c is EndScreen:
-			return true
-	return false
 
 
 func _unhandled_input(event: InputEvent) -> void:

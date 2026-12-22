@@ -23,11 +23,16 @@ extends Area2D
 
 var _player: Player
 var _time := 0.0
+## Tells us whether the portal is on screen: the light is only redrawn while it can be seen.
+var _seen: VisibleOnScreenNotifier2D
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
-		return
+		return  # a still picture in the editor
+	_seen = VisibleOnScreenNotifier2D.new()
+	_seen.rect = Rect2(-opening.x, -opening.y - 24.0, opening.x * 2.0, opening.y + 24.0)
+	add_child(_seen)
 	prompt.text = TouchControls.prompt(prompt.text)  # "Stick up" on phones
 	prompt.visible = false
 	body_entered.connect(func(b): if b is Player: _player = b)
@@ -52,6 +57,7 @@ func enter() -> ConfirmMenu:
 	var ask := ConfirmMenu.open(level, StoryText.PORTAL_QUESTION, StoryText.PORTAL_YES, StoryText.PORTAL_NO)
 	ask.chosen.connect(func(yes: bool):
 		if yes:
+			ask.keep_paused = true  # the end screen pauses the game itself
 			GameState.set_flag(done_flag)  # the end screen saves
 			EndScreen.open(level, StoryText.STAGE_END))
 	return ask
@@ -65,6 +71,8 @@ func _find_level() -> Level:
 
 
 func _process(delta: float) -> void:
+	if _seen == null or not _seen.is_on_screen():
+		return
 	_time += delta
 	queue_redraw()
 
