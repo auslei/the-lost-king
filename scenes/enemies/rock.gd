@@ -27,6 +27,14 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 
 
+## Parried: it flies back the way it came. Turning its speed straight round (not faster, as
+## the Orb does) makes it retrace its own arc, so it lands on whoever threw it.
+func on_parried() -> void:
+	var back := -velocity
+	super()
+	velocity = back
+
+
 func _draw() -> void:
 	draw_circle(Vector2.ZERO, 5.0, STONE_DARK)
 	draw_circle(Vector2(-0.5, -0.5), 4.0, STONE)

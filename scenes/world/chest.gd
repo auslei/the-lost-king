@@ -23,7 +23,7 @@ extends Node2D
 		texture = value
 		queue_redraw()
 ## How far apart (px) the pickups land, so they don't lie on top of each other.
-@export var spill_spread := 14.0
+@export var spill_spread := 26.0
 
 ## Has it been opened (now, or in an earlier play session)?
 var opened := false

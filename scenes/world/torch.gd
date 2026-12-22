@@ -22,6 +22,8 @@ var _phase := 0.0
 
 func _ready() -> void:
 	_phase = global_position.x * 0.37
+	if Engine.is_editor_hint():
+		return  # in the editor a new material would be saved into the scene with every torch
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD  # light adds to what is behind it
 	material = add

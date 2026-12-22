@@ -131,7 +131,7 @@ func test_the_shield_stops_a_light_hit_from_the_front_while_he_patrols() -> void
 	var full := e.health.current
 	_hit(e, 10.0, true)
 	assert_near(e.health.current, full, 0.001, "no damage")
-	assert_true(e.machine.is_in(&"Patrol"), "and he is not bothered")
+	assert_true(e.machine.is_in(&"Chase"), "but now he comes looking (like any monster hit from afar)")
 	assert_true(_sparks(e) == 1, "a spark shows the block")
 
 

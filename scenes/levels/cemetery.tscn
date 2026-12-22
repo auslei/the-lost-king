@@ -774,7 +774,7 @@ shrine_id = "hollowmere"
 position = Vector2(3900, -700)
 script = ExtResource("49_4mit3")
 track = ExtResource("50_s7wac")
-size = Vector2(1900, 1000)
+size = Vector2(1900, 800)
 
 [node name="ElderTobin" parent="." unique_id=2040669474 instance=ExtResource("46_wal4j")]
 position = Vector2(4150, 0)
@@ -1026,69 +1026,71 @@ region = Rect2(160, 80, 16, 8)
 [node name="Deserter1" parent="." unique_id=1157720522 instance=ExtResource("65_yj58r")]
 position = Vector2(880, 0)
 
-[node name="Deserter2" parent="." unique_id=905809098 instance=ExtResource("65_yj58r")]
+[node name="Deserter2" parent="." unique_id=535101404 instance=ExtResource("65_yj58r")]
 position = Vector2(1450, 0)
 
-[node name="Deserter3" parent="." unique_id=1609744527 instance=ExtResource("65_yj58r")]
+[node name="Deserter3" parent="." unique_id=104474909 instance=ExtResource("65_yj58r")]
 position = Vector2(1840, 0)
 
-[node name="Deserter4" parent="." unique_id=293203487 instance=ExtResource("65_yj58r")]
+[node name="Deserter4" parent="." unique_id=231592541 instance=ExtResource("65_yj58r")]
 position = Vector2(2300, -64)
 
-[node name="DeserterCaptain" parent="." unique_id=1943397842 instance=ExtResource("65_yj58r")]
+[node name="DeserterCaptain" parent="." unique_id=1898098829 instance=ExtResource("65_yj58r")]
 position = Vector2(2460, -64)
 elite = true
 
-[node name="Deserter5" parent="." unique_id=731714625 instance=ExtResource("65_yj58r")]
+[node name="Deserter5" parent="." unique_id=1826484961 instance=ExtResource("65_yj58r")]
 position = Vector2(2960, 0)
 
 [node name="Crow1" parent="." unique_id=69848037 instance=ExtResource("66_5qf1w")]
 position = Vector2(620, -10)
 
-[node name="Crow2" parent="." unique_id=1866518842 instance=ExtResource("66_5qf1w")]
+[node name="Crow2" parent="." unique_id=805305057 instance=ExtResource("66_5qf1w")]
 position = Vector2(1056, -122)
 
-[node name="Crow3" parent="." unique_id=1414521533 instance=ExtResource("66_5qf1w")]
+[node name="Crow3" parent="." unique_id=1594756471 instance=ExtResource("66_5qf1w")]
 position = Vector2(1300, -10)
 
-[node name="Crow4" parent="." unique_id=309373540 instance=ExtResource("66_5qf1w")]
+[node name="Crow4" parent="." unique_id=874037182 instance=ExtResource("66_5qf1w")]
 position = Vector2(2040, -10)
 
-[node name="Crow5" parent="." unique_id=1290374568 instance=ExtResource("66_5qf1w")]
+[node name="Crow5" parent="." unique_id=1360529840 instance=ExtResource("66_5qf1w")]
 position = Vector2(2380, -74)
 
-[node name="Crow6" parent="." unique_id=1589188737 instance=ExtResource("66_5qf1w")]
+[node name="Crow6" parent="." unique_id=1659249760 instance=ExtResource("66_5qf1w")]
 position = Vector2(3090, -10)
 
 [node name="Ram1" parent="." unique_id=45490579 instance=ExtResource("67_wal4j")]
 position = Vector2(-480, -190)
 
-[node name="Ram2" parent="." unique_id=1683523410 instance=ExtResource("67_wal4j")]
+[node name="Ram2" parent="." unique_id=1697006988 instance=ExtResource("67_wal4j")]
 position = Vector2(-1300, -580)
 
-[node name="Ram3" parent="." unique_id=1173722988 instance=ExtResource("67_wal4j")]
+[node name="Ram3" parent="." unique_id=1288040218 instance=ExtResource("67_wal4j")]
 position = Vector2(-2120, -900)
 
-[node name="Ram4" parent="." unique_id=1928927489 instance=ExtResource("67_wal4j")]
+[node name="Ram4" parent="." unique_id=264615280 instance=ExtResource("67_wal4j")]
 position = Vector2(-2560, -1090)
 
 [node name="Hurler1" parent="." unique_id=1727367815 instance=ExtResource("68_xgud5")]
 position = Vector2(-1500, -320)
 
-[node name="Hurler2" parent="." unique_id=354866579 instance=ExtResource("68_xgud5")]
+[node name="Hurler2" parent="." unique_id=466378957 instance=ExtResource("68_xgud5")]
 position = Vector2(-1850, -896)
 
-[node name="Hurler3" parent="." unique_id=1860793076 instance=ExtResource("68_xgud5")]
+[node name="Hurler3" parent="." unique_id=1511492972 instance=ExtResource("68_xgud5")]
 position = Vector2(-2200, -656)
 
-[node name="HurlerPeak" parent="." unique_id=91175704 instance=ExtResource("68_xgud5")]
+[node name="HurlerPeak" parent="." unique_id=684376533 instance=ExtResource("68_xgud5")]
 position = Vector2(-3250, -1376)
 elite = true
 
 [node name="BellWarden" parent="." unique_id=30762847 instance=ExtResource("69_yy5yb")]
 position = Vector2(3470, 0)
 
-[node name="DeepFogGate" parent="." unique_id=769097760 node_paths=PackedStringArray("boss") instance=ExtResource("25_gr4ll")]
+[node name="DeepFogGate" parent="." unique_id=535399445 node_paths=PackedStringArray("boss") instance=ExtResource("25_gr4ll")]
 position = Vector2(3104, 736)
 boss = NodePath("../Hellcat")
+from_right = true
+wall_height = 160.0
 veil_height = 160.0

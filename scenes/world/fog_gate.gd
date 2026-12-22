@@ -1,13 +1,18 @@
 class_name FogGate
 extends Node2D
 ## A wall of fog in front of a boss. Stand at it and press E to walk through
-## (one way: from its left side). That wakes the boss. You can't go back until
+## (one way: from its left side, or from its right if `from_right` is on). That wakes the boss. You can't go back until
 ## the boss is dead; once it's beaten the gate is gone for good.
 
 ## The boss behind this gate.
 @export var boss: Boss
 ## How far past the gate you appear when walking through.
 @export var step_through := 32.0
+## On = you come to this gate from its right side and the boss is on its left.
+@export var from_right := false
+## How tall the unseen wall in the fog is (px, up from the floor). Keep it inside the room:
+## a wall taller than the room pokes into the floor above.
+@export var wall_height := 400.0
 ## The look of the veil of mist.
 @export var veil_color := Color(1.0, 0.92, 0.7, 0.9)
 @export var veil_width := 28.0
@@ -25,6 +30,13 @@ func _ready() -> void:
 	if boss == null or not is_instance_valid(boss) or boss.boss_id in GameState.defeated_bosses:
 		queue_free()  # boss already beaten: no fog
 		return
+	# The wall is as tall as asked; the spot where you press the button is on the side you come from.
+	var wall: CollisionShape2D = $Wall/Shape
+	wall.shape = wall.shape.duplicate()
+	wall.shape.size.y = wall_height
+	wall.position.y = -wall_height / 2.0
+	if from_right:
+		$Zone/Shape.position.x = absf($Zone/Shape.position.x)
 	prompt.visible = false
 	zone.body_entered.connect(_on_body_entered)
 	zone.body_exited.connect(_on_body_exited)
@@ -40,7 +52,7 @@ func _physics_process(_delta: float) -> void:
 ## Move the player through and start the fight.
 func enter() -> void:
 	var p := _player if _player else get_tree().get_first_node_in_group("player")
-	p.global_position.x = global_position.x + step_through
+	p.global_position.x = global_position.x + (-step_through if from_right else step_through)
 	prompt.visible = false
 	_player = null
 	boss.wake()

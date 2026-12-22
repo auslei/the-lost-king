@@ -42,3 +42,5 @@ func _on_hurt(hit: Hitbox) -> void:
 	else:
 		Sfx.play(self, Sfx.BLOCK)
 		Spark.spawn(self, spot, BLOCK_COLOR, 8.0)
+		if machine.is_in(&"Patrol"):
+			machine.change_to(engage_state)  # hit from afar: now he is angry (as Enemy._on_hurt does)
