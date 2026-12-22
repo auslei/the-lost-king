@@ -1,13 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/enemy.gd" id="1_f6weq"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-patreon/fire-skull/fire-skull.png" id="2_gf1q3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/fire_skull_burn.png" id="2_f6weq"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-1.png" id="3_av73q"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-2.png" id="4_ksfdj"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-3.png" id="5_3xaqt"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-4.png" id="6_ijg7n"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-5.png" id="7_woa55"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-patreon/fire-skull/fire-skull-no-fire.png" id="8_5tmbw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/fire_skull_stunned.png" id="8_gf1q3"]
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="9_c6kky"]
 [ext_resource type="Script" path="res://scripts/components/health.gd" id="10_flgif"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="11_oxkgw"]
@@ -18,54 +18,54 @@
 [ext_resource type="Script" path="res://scenes/enemies/states/dead.gd" id="16_ieunx"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0h2gx"]
-atlas = ExtResource("2_gf1q3")
+atlas = ExtResource("2_f6weq")
 region = Rect2(0, 0, 96, 112)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ou0j2"]
-atlas = ExtResource("2_gf1q3")
+atlas = ExtResource("2_f6weq")
 region = Rect2(96, 0, 96, 112)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_c6vhe"]
-atlas = ExtResource("2_gf1q3")
+atlas = ExtResource("2_f6weq")
 region = Rect2(192, 0, 96, 112)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qopq5"]
-atlas = ExtResource("2_gf1q3")
+atlas = ExtResource("2_f6weq")
 region = Rect2(288, 0, 96, 112)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_iryid"]
-atlas = ExtResource("2_gf1q3")
+atlas = ExtResource("2_f6weq")
 region = Rect2(384, 0, 96, 112)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6cxhh"]
-atlas = ExtResource("2_gf1q3")
+atlas = ExtResource("2_f6weq")
 region = Rect2(480, 0, 96, 112)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vm15k"]
-atlas = ExtResource("2_gf1q3")
+atlas = ExtResource("2_f6weq")
 region = Rect2(576, 0, 96, 112)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lpq74"]
-atlas = ExtResource("2_gf1q3")
+atlas = ExtResource("2_f6weq")
 region = Rect2(672, 0, 96, 112)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_r4p1y"]
-atlas = ExtResource("8_5tmbw")
+atlas = ExtResource("8_gf1q3")
 region = Rect2(0, 0, 54, 70)
 margin = Rect2(15, 28, 42, 42)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ehd8s"]
-atlas = ExtResource("8_5tmbw")
+atlas = ExtResource("8_gf1q3")
 region = Rect2(54, 0, 54, 70)
 margin = Rect2(15, 28, 42, 42)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_77y0i"]
-atlas = ExtResource("8_5tmbw")
+atlas = ExtResource("8_gf1q3")
 region = Rect2(108, 0, 54, 70)
 margin = Rect2(15, 28, 42, 42)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vw38y"]
-atlas = ExtResource("8_5tmbw")
+atlas = ExtResource("8_gf1q3")
 region = Rect2(162, 0, 54, 70)
 margin = Rect2(15, 28, 42, 42)
 

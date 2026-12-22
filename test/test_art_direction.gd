@@ -5,15 +5,16 @@ extends TestCase
 const ARENA := "res://scenes/levels/arena.tscn"
 const CEMETERY := "res://scenes/levels/cemetery.tscn"
 const OURS := "res://assets/sprites/enemies/"
-## Scene -> animation -> [frames, frame width, frame height]. Same numbers as the old art.
+## Scene -> animation -> [frames, frame width, frame height]. Same numbers as the old art
+## (some scenes pad their frames to one shared size; that padding is kept).
 const REDRAWN := {
 	"res://scenes/enemies/skeleton.tscn": {"walk": [8, 44, 52], "rise": [6, 44, 52]},
 	"res://scenes/enemies/ghost.tscn": {"float": [4, 37, 65]},
 	"res://scenes/bosses/hellcat.tscn": {"run": [4, 96, 53]},
-	"res://scenes/enemies/dark_ghost.tscn": {"idle": [7, 64, 80], "vanish": [7, 64, 64], "appear": [6, 64, 48], "shriek": [4, 64, 80]},
-	"res://scenes/enemies/fire_skull.tscn": {"burn": [8, 96, 112], "stunned": [4, 54, 70]},
-	"res://scenes/enemies/hell_beast.tscn": {"idle": [6, 55, 67], "breath": [4, 64, 64], "death": [6, 74, 160]},
-	"res://scenes/enemies/hell_hound.tscn": {"idle": [6, 64, 32], "walk": [12, 64, 32], "run": [5, 67, 32], "jump": [6, 65, 48]},
+	"res://scenes/enemies/dark_ghost.tscn": {"idle": [7, 64, 80], "vanish": [7, 64, 80], "appear": [6, 64, 80], "shriek": [4, 64, 80]},
+	"res://scenes/enemies/fire_skull.tscn": {"burn": [8, 96, 112], "stunned": [4, 96, 112]},
+	"res://scenes/enemies/hell_beast.tscn": {"idle": [6, 74, 160], "breath": [4, 74, 160], "death": [6, 74, 160]},
+	"res://scenes/enemies/hell_hound.tscn": {"idle": [6, 68, 52], "walk": [12, 68, 52], "run": [5, 68, 52], "jump": [6, 68, 52]},
 }
 
 var level: Level
@@ -54,6 +55,12 @@ func test_every_level_has_the_grade_under_the_hud() -> void:
 			assert_true(shaded.size() == 1, "one full-screen shader rectangle")
 			if shaded.size() == 1:
 				assert_true(shaded[0].get_global_rect().size.x >= _screen().x and shaded[0].get_global_rect().size.y >= _screen().y, "it covers the screen")
+		var fog := level.get_node_or_null("Fog")
+		assert_true(fog != null, "%s has ground fog" % path)
+		if fog:
+			assert_true(fog.get_index() > level.ground.get_index() and fog.get_index() < level.player.get_index(), "fog is drawn over the ground but behind the knight")
+			for enemy in level.get_children().filter(func(n): return n is Enemy):
+				assert_true(fog.get_index() < enemy.get_index(), "and behind %s" % enemy.name)
 		level.free()
 
 

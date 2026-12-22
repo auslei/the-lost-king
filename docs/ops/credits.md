@@ -11,4 +11,5 @@ CC-BY / "credit required" rows must appear in the game's credits screen (when th
 | `assets/audio/sfx/*.wav` | Block, parry, roll, pickup, weapon found, drink, footstep, death, menu sounds | Us, synthesised by `tools/make_sfx.py` | Ours |
 | `assets/sprites/gothicvania-town/**` | Village tiles, houses and props, 4 villagers | Luis Zuno (@ansimuz) | CC0 (`public-license.pdf`) |
 | `assets/sprites/gothicvania-patreon/**` | Hell Hound, Fire Skull, Hell Beast (+ fireball), Dark Ghost | Luis Zuno (@ansimuz) | Public domain (`public-license.txt`) |
+| `assets/sprites/enemies/*.png` | Skeleton, Ghost, Hell Hound, Hell Beast, Fire Skull, Dark Ghost, Hellcat: redrawn in our style | Us, made with Nano Banana 3 through OpenRouter from the public-domain Gothicvania sheets above (same poses; `tools/enemy_sheets.gd`, `tools/nb_restyle.py`) | Ours (AI-generated from public-domain art; check Google's and OpenRouter's current terms before selling the game) |
 | `assets/sprites/knight/**` | The knight (our design; character sheet made with ChatGPT, sprites and animations generated with PixelLab) | Us, AI-assisted | Ours (PixelLab terms: pixellab.ai/termsofservice) |

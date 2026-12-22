@@ -1,10 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/training_dummy.gd" id="1_mn3ee"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-1.png" id="2_jyexh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/skeleton_walk.png" id="2_mn3ee"]
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="3_07ohk"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="4_hgpl1"]
 [ext_resource type="Script" path="res://scripts/components/health.gd" id="5_lktxg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jyexh"]
+atlas = ExtResource("2_mn3ee")
+region = Rect2(0, 0, 44, 52)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qld4m"]
 size = Vector2(30, 12)
@@ -18,7 +22,7 @@ script = ExtResource("1_mn3ee")
 [node name="Body" type="Node2D" parent="." unique_id=1164176508]
 
 [node name="Sprite" type="Sprite2D" parent="Body" unique_id=1376814466]
-texture = ExtResource("2_jyexh")
+texture = SubResource("AtlasTexture_jyexh")
 centered = false
 offset = Vector2(-22, -52)
 flip_h = true

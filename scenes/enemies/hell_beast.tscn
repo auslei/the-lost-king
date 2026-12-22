@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/enemy.gd" id="1_325kj"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-patreon/hell-beast/hell-beast-breath.png" id="2_ylmvl"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-patreon/hell-beast/hell-beast-burn.png" id="3_o4nr1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-patreon/hell-beast/hell-beast-idle.png" id="4_3jork"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/hell_beast_breath.png" id="2_325kj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/hell_beast_death.png" id="3_ylmvl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/hell_beast_idle.png" id="4_o4nr1"]
 [ext_resource type="Script" path="res://scripts/components/health.gd" id="5_cdgh7"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="6_luqkp"]
 [ext_resource type="Script" path="res://scripts/state_machine/state_machine.gd" id="7_b7v1q"]
@@ -11,76 +11,76 @@
 [ext_resource type="Script" path="res://scenes/enemies/states/dead.gd" id="9_80sg6"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hv0p0"]
-atlas = ExtResource("2_ylmvl")
+atlas = ExtResource("2_325kj")
 region = Rect2(0, 0, 64, 64)
 margin = Rect2(5, 96, 10, 96)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4gosq"]
-atlas = ExtResource("2_ylmvl")
+atlas = ExtResource("2_325kj")
 region = Rect2(64, 0, 64, 64)
 margin = Rect2(5, 96, 10, 96)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jlesr"]
-atlas = ExtResource("2_ylmvl")
+atlas = ExtResource("2_325kj")
 region = Rect2(128, 0, 64, 64)
 margin = Rect2(5, 96, 10, 96)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k6ca3"]
-atlas = ExtResource("2_ylmvl")
+atlas = ExtResource("2_325kj")
 region = Rect2(192, 0, 64, 64)
 margin = Rect2(5, 96, 10, 96)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_il1ys"]
-atlas = ExtResource("3_o4nr1")
+atlas = ExtResource("3_ylmvl")
 region = Rect2(0, 0, 74, 160)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_l4seg"]
-atlas = ExtResource("3_o4nr1")
+atlas = ExtResource("3_ylmvl")
 region = Rect2(74, 0, 74, 160)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ys6jd"]
-atlas = ExtResource("3_o4nr1")
+atlas = ExtResource("3_ylmvl")
 region = Rect2(148, 0, 74, 160)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bh7b0"]
-atlas = ExtResource("3_o4nr1")
+atlas = ExtResource("3_ylmvl")
 region = Rect2(222, 0, 74, 160)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sufk0"]
-atlas = ExtResource("3_o4nr1")
+atlas = ExtResource("3_ylmvl")
 region = Rect2(296, 0, 74, 160)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_c4ir1"]
-atlas = ExtResource("3_o4nr1")
+atlas = ExtResource("3_ylmvl")
 region = Rect2(370, 0, 74, 160)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_j7wv2"]
-atlas = ExtResource("4_3jork")
+atlas = ExtResource("4_o4nr1")
 region = Rect2(0, 0, 55, 67)
 margin = Rect2(9, 93, 19, 93)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_thnhl"]
-atlas = ExtResource("4_3jork")
+atlas = ExtResource("4_o4nr1")
 region = Rect2(55, 0, 55, 67)
 margin = Rect2(9, 93, 19, 93)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6fptw"]
-atlas = ExtResource("4_3jork")
+atlas = ExtResource("4_o4nr1")
 region = Rect2(110, 0, 55, 67)
 margin = Rect2(9, 93, 19, 93)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_s586d"]
-atlas = ExtResource("4_3jork")
+atlas = ExtResource("4_o4nr1")
 region = Rect2(165, 0, 55, 67)
 margin = Rect2(9, 93, 19, 93)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_w4ps7"]
-atlas = ExtResource("4_3jork")
+atlas = ExtResource("4_o4nr1")
 region = Rect2(220, 0, 55, 67)
 margin = Rect2(9, 93, 19, 93)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vqiq3"]
-atlas = ExtResource("4_3jork")
+atlas = ExtResource("4_o4nr1")
 region = Rect2(275, 0, 55, 67)
 margin = Rect2(9, 93, 19, 93)
 

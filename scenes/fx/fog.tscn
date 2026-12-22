@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/fx/fog.gd" id="1_bekbm"]
+[ext_resource type="Shader" path="res://scenes/fx/fog.gdshader" id="2_xem8f"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_f2gw8"]
+shader = ExtResource("2_xem8f")
+shader_parameter/fog_color = null
+shader_parameter/strength = null
+shader_parameter/fog_top = null
+shader_parameter/speed = null
+shader_parameter/view_top = null
+shader_parameter/view_height = null
+
+[node name="Fog" type="Node2D" unique_id=619216471]
+script = ExtResource("1_bekbm")
+
+[node name="Mist" type="ColorRect" parent="." unique_id=1710804364]
+material = SubResource("ShaderMaterial_f2gw8")
+mouse_filter = 2

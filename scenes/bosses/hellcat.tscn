@@ -7,10 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-3.png" id="5_1rjje"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-4.png" id="6_apd7b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-5.png" id="7_eqiyu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hell-gato/hell-gato-1.png" id="8_d2esa"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hell-gato/hell-gato-2.png" id="9_xjol0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hell-gato/hell-gato-3.png" id="10_m8q88"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/hell-gato/hell-gato-4.png" id="11_3pmwn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/hellcat_run.png" id="8_n01xg"]
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="12_u0gp8"]
 [ext_resource type="Script" path="res://scripts/components/health.gd" id="13_kkmci"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="14_a55yh"]
@@ -23,6 +20,22 @@
 [ext_resource type="Script" path="res://scenes/bosses/states/roar.gd" id="21_aenwy"]
 [ext_resource type="Script" path="res://scenes/enemies/states/stagger.gd" id="22_p122x"]
 [ext_resource type="Script" path="res://scenes/enemies/states/dead.gd" id="23_spprb"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pq2c3"]
+atlas = ExtResource("8_n01xg")
+region = Rect2(0, 0, 96, 53)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bcgek"]
+atlas = ExtResource("8_n01xg")
+region = Rect2(96, 0, 96, 53)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iashp"]
+atlas = ExtResource("8_n01xg")
+region = Rect2(192, 0, 96, 53)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mrj4a"]
+atlas = ExtResource("8_n01xg")
+region = Rect2(288, 0, 96, 53)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_2esiv"]
 animations = [{
@@ -48,16 +61,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_d2esa")
+"texture": SubResource("AtlasTexture_pq2c3")
 }, {
 "duration": 1.0,
-"texture": ExtResource("9_xjol0")
+"texture": SubResource("AtlasTexture_bcgek")
 }, {
 "duration": 1.0,
-"texture": ExtResource("10_m8q88")
+"texture": SubResource("AtlasTexture_iashp")
 }, {
 "duration": 1.0,
-"texture": ExtResource("11_3pmwn")
+"texture": SubResource("AtlasTexture_mrj4a")
 }],
 "loop": 1,
 "name": &"run",

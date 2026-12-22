@@ -34,6 +34,15 @@ Built by `tools/knight_strips.gd` from `assets/sprites/knight/pixellab_test/raw/
 
 ### Mobs and boss
 
+**Redrawn 2026-12-22** (art direction feature): the animations listed below now use our own strips in
+`assets/sprites/enemies/<creature>_<animation>.png`, redrawn by AI from the old sheets (same frames,
+poses and sizes). The old Gothicvania files stay in the repo as the source the tool redraws from.
+Recipe: `Godot --headless --path . -s res://tools/enemy_sheets.gd -- grid`, then
+`python3 tools/nb_restyle.py <job> <try>` (jobs in `tools/enemy_jobs.json`, designs in
+`tools/nb_prompts/enemy_*.txt`), then `... enemy_sheets.gd -- cut`. Status of these rows: **ours**.
+Still placeholder: death puff, fireball, orb.
+
+
 | Character | Scene | Sprite | Frame | Animations | Missing / faked |
 |---|---|---|---|---|---|
 | Skeleton | `scenes/enemies/skeleton.tscn` | `skeleton`, `skeleton-rise` | 44 × 52 | walk 8, rise-from-grave 6 | attack, hurt, stagger (walk frames reused) |

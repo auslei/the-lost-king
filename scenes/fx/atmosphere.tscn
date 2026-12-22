@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scenes/fx/atmosphere.gdshader" id="1_kowba"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2gx8m"]
+shader = ExtResource("1_kowba")
+shader_parameter/desaturate = null
+shader_parameter/shadow_tint = null
+shader_parameter/light_tint = null
+shader_parameter/gain = null
+shader_parameter/contrast = null
+shader_parameter/fog = null
+shader_parameter/fog_color = null
+shader_parameter/fog_top = null
+shader_parameter/fog_speed = null
+shader_parameter/vignette = null
+
+[node name="Atmosphere" type="CanvasLayer" unique_id=156455004]
+layer = 0
+
+[node name="Shade" type="ColorRect" parent="." unique_id=1268547248]
+material = SubResource("ShaderMaterial_2gx8m")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

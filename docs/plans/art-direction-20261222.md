@@ -50,4 +50,8 @@ Hand-checked (captures): the scene reads as one style; the knight and enemies st
 background; the HUD is readable; nothing important is hidden by fog.
 
 ## Deviations
-(none yet)
+- **Fog is its own piece** (`scenes/fx/fog.tscn`), not part of the screen filter: as a filter it washed over the dark knight and made him look like a ghost. It now draws over the tiles and behind the characters.
+- **Touch screens**: the weapon slot and potions sit under the bars (top-left), because the left thumb covers the bottom-left corner.
+- **Boss bar** is 220 px wide (was 300), so it clears the weapon name in the corner.
+- **Frame sizes** in the acceptance test were corrected: several scenes pad their frames to a shared size (hound 68 x 52, beast 74 x 160, dark ghost 64 x 80, fire skull 96 x 112). The padding is kept, so nothing moves on screen.
+- The tool corrects the size when the AI draws a creature bigger than asked (dark ghost, beast breath / death, bare skull).

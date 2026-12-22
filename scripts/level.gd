@@ -48,6 +48,8 @@ func _ready() -> void:
 	_set_camera_limits()
 	_add_end_walls()
 	hud.bind(player)
+	add_child(preload("res://scenes/fx/atmosphere.tscn").instantiate())  # the "Ash" colour filter, under the HUD
+	ground.add_sibling(preload("res://scenes/fx/fog.tscn").instantiate())  # ground fog: over the tiles, behind the characters
 	add_child(preload("res://scenes/ui/touch_controls.tscn").instantiate())  # on-screen buttons; only shown on touch screens
 	for boss in get_tree().get_nodes_in_group("boss"):
 		if is_ancestor_of(boss):
