@@ -24,13 +24,28 @@ extends Node2D
 @export var grade: ShaderMaterial
 ## This level's ground-fog colour. Fully see-through (the default) = the fog's own grey.
 @export var fog_color := Color(0, 0, 0, 0)
+## Seconds the colour filter and fog take to change when you walk into or out of a LookZone.
+@export var look_fade_time := 1.0
 ## Seconds to wait after dying before the level reloads.
 @export var restart_delay := 2.0
-## How high the camera may go (the sky). Tiles don't decide this, so you can jump
-## above the highest platform without the camera stopping.
+## How high the camera may go (the sky) in a flat level, so you can jump above the
+## highest platform without the camera stopping. A level with a mountain goes higher
+## by itself: the camera always reaches SKY_ABOVE_TILES above the highest tile.
 @export var camera_limit_top := -1000
 ## How far (pixels) below the bottom of the tiles you fall before a pit kills you.
 @export var fall_death_depth := 48.0
+
+## The "Ash" filter's settings: used for any setting a `grade` does not spell out.
+const ASH_LOOK := {
+	"desaturate": 0.62,
+	"shadow_tint": Color(0.75, 0.88, 1.0),
+	"light_tint": Color(1.0, 0.97, 0.86),
+	"gain": 1.25,
+	"contrast": 1.1,
+	"vignette": 0.25,
+}
+## Pixels of sky the camera can show above the highest ground tile.
+const SKY_ABOVE_TILES := 400
 
 @onready var player: Player = $Player
 @onready var hud: Hud = $Hud
@@ -46,6 +61,11 @@ var _boss_fight: bool:
 	get: return _bosses_awake > 0
 ## How many bosses are awake and alive (one today; counted so a second boss can't end the music early).
 var _bosses_awake := 0
+## The colour filter on screen. This level's own copy: fades write into it, never
+## into a `grade` (those are shared between levels and reloads).
+var _shade: ShaderMaterial
+## The fade between two looks that is running now (null = none).
+var _look_tween: Tween
 
 
 func _ready() -> void:
@@ -54,8 +74,9 @@ func _ready() -> void:
 	_add_end_walls()
 	hud.bind(player)
 	var atmosphere := preload("res://scenes/fx/atmosphere.tscn").instantiate()  # the colour filter, under the HUD
-	if grade:
-		(atmosphere.get_node("Shade") as ColorRect).material = grade
+	var shade := atmosphere.get_node("Shade") as ColorRect
+	_shade = shade.material.duplicate()
+	shade.material = _shade
 	add_child(atmosphere)
 	_add_fog()
 	add_child(preload("res://scenes/ui/touch_controls.tscn").instantiate())  # on-screen buttons; only shown on touch screens
@@ -70,11 +91,12 @@ func _ready() -> void:
 	if shrine:
 		player.global_position = shrine.global_position
 	_last_safe_position = player.global_position
-	# Now the knight is where it starts: is that inside a music zone (resting in the village)?
+	# Now the knight is where it starts: is that inside a music or look zone (resting in the village)?
 	for zone in get_children():
-		if zone is MusicZone:
+		if zone is MusicZone or zone is LookZone:
 			zone.inside = zone.contains(player.global_position)
 	update_music()
+	update_look(true)  # no fade: the level opens already looking right
 	var pile := GameState.dropped
 	if not pile.is_empty() and pile.scene == scene_file_path:
 		AshPile.spawn(self, Vector2(pile.x, pile.y))
@@ -117,20 +139,24 @@ func _set_camera_limits() -> void:
 	var camera: Camera2D = player.get_node("Camera")
 	camera.limit_left = int(bounds.position.x)
 	camera.limit_right = int(bounds.end.x)
-	camera.limit_top = camera_limit_top
+	camera.limit_top = mini(camera_limit_top, int(bounds.position.y) - SKY_ABOVE_TILES)  # a mountain is never cut off
 	camera.limit_bottom = int(bounds.end.y)
 
 
-## Two tall invisible walls just outside the left and right tile edges.
+## Two tall invisible walls just outside the left and right tile edges. They reach
+## from above the highest point the camera shows down to where a fall kills.
+## (Call after _set_camera_limits.)
 func _add_end_walls() -> void:
+	var top := (player.get_node("Camera") as Camera2D).limit_top - 200.0
+	var bottom := bounds.end.y + fall_death_depth
 	var walls := StaticBody2D.new()
 	walls.name = "EndWalls"
 	for x in [bounds.position.x - 16.0, bounds.end.x + 16.0]:
 		var shape := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
-		rect.size = Vector2(32, 4000)
+		rect.size = Vector2(32, bottom - top)
 		shape.shape = rect
-		shape.position = Vector2(x, bounds.end.y - 2000.0)
+		shape.position = Vector2(x, (top + bottom) / 2.0)
 		walls.add_child(shape)
 	add_child(walls)
 
@@ -179,6 +205,36 @@ func update_music() -> void:
 		Music.play(self, track)
 	else:
 		Music.stop()
+
+
+## Shows the look that fits right now: the LookZone the knight stands in (the last
+## one in the scene tree if several overlap), else the level's own `grade` with fog.
+## The colour filter and the fog fade there over `look_fade_time` seconds;
+## `at_once` skips the fade (used when the level loads).
+## Everything that changes the look calls this, so they can't disagree.
+func update_look(at_once := false) -> void:
+	var look := grade
+	var fog_alpha := 1.0
+	for zone in get_children():
+		if zone is LookZone and zone.inside:
+			look = zone.grade
+			fog_alpha = 1.0 if zone.fog else 0.0
+	if _look_tween:
+		_look_tween.kill()  # a new fade starts from wherever the old one got to
+	var fog := get_node("Fog") as Node2D
+	var targets := {}  # setting name -> the value to end on
+	for setting in ASH_LOOK:
+		var value: Variant = look.get_shader_parameter(setting) if look else null
+		targets[setting] = ASH_LOOK[setting] if value == null else value
+	if at_once or look_fade_time <= 0.0:
+		for setting in targets:
+			_shade.set_shader_parameter(setting, targets[setting])
+		fog.modulate.a = fog_alpha
+		return
+	_look_tween = create_tween().set_parallel()
+	for setting in targets:
+		_look_tween.tween_property(_shade, "shader_parameter/" + setting, targets[setting], look_fade_time)
+	_look_tween.tween_property(fog, "modulate:a", fog_alpha, look_fade_time)
 
 
 ## Ground fog. It must cover the scenery (tiles, backgrounds, walls, platforms, shrines...)
