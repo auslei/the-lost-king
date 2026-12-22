@@ -52,6 +52,8 @@ except urllib.error.HTTPError as e:
     sys.exit("HTTP %d: %s" % (e.code, e.read().decode()[:500]))
 except OSError as e:  # no network, timeout
     sys.exit("Could not reach OpenRouter: %s" % e)
+if not resp.get("choices"):
+    sys.exit("error: %s" % json.dumps(resp.get("error", resp))[:500])
 msg = resp["choices"][0]["message"]
 imgs = msg.get("images") or []
 if not imgs:

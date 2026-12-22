@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/art-direction-20261222.md: the grade layer,
+## Acceptance tests for docs/completed/art-direction-20261222.md: the grade layer,
 ## the "corner frame" HUD, and enemies redrawn in our own style.
 
 const ARENA := "res://scenes/levels/arena.tscn"
@@ -26,6 +26,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	TouchControls.force_touch = false
 	if is_instance_valid(level):
 		level.queue_free()
 	clear_audio()

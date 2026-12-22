@@ -18,6 +18,9 @@ func _initialize() -> void:
 	var jobs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(JOBS))
 	var args := OS.get_cmdline_user_args()
 	var mode: String = args[0] if args.size() > 0 else ""
+	for wanted in args.slice(1):
+		if not jobs.has(wanted):
+			print("!! no job called '%s' (jobs: %s)" % [wanted, ", ".join(jobs.keys())])
 	for job_name in jobs:
 		if args.size() > 1 and not job_name in args.slice(1):
 			continue  # only the jobs named after the mode
@@ -90,10 +93,14 @@ func _cut(job_name: String, job: Dictionary) -> void:
 		var p := "%s%s_%d.%s" % [RAW, job_name, int(job.pick), ext]
 		if FileAccess.file_exists(p):
 			path = p
+			break  # a .jpg wins over a .png of the same try
 	if path == "":
 		print("%s: no try %d in raw/ yet" % [job_name, int(job.pick)])
 		return
 	var sheet := _load(path)
+	var shape := sheet.get_width() / float(sheet.get_height())
+	if absf(shape - CANVAS.x / float(CANVAS.y)) > 0.05:
+		print("!! %s: the picture is %d x %d, not 16:9 like the one we sent. Frames will be cut wrong: redo this sheet" % [job_name, sheet.get_width(), sheet.get_height()])
 	sheet.resize(CANVAS.x, CANVAS.y, Image.INTERPOLATE_BILINEAR)  # same size as the picture we sent
 	var lay := _layout(job)
 	var old := _old_frames(job)

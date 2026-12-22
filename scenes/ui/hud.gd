@@ -67,9 +67,10 @@ func _build_bars() -> void:
 		var bar := bars[i]
 		bar.custom_minimum_size = Vector2.ZERO
 		bar.position = Vector2(12, y)
-		bar.size = bar_sizes[i]
+		var bar_size := bar_sizes[i] if i < bar_sizes.size() else Vector2(96, 4)  # a missing entry gets a plain size
+		bar.size = bar_size
 		_frame(bar, true)
-		y += bar_sizes[i].y + 5
+		y += bar_size.y + 5
 
 
 ## Bottom-left: the weapon slot, with the potions and the weapon's name beside it.

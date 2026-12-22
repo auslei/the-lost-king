@@ -181,6 +181,10 @@ func _add_fog() -> void:
 	for child in get_children():
 		if _is_scenery(child):
 			child.z_index -= 2
+			var prompt := child.get_node_or_null("Prompt") as CanvasItem
+			if prompt:  # "Up  Rest" and friends stay readable: in front of fog and characters
+				prompt.z_as_relative = false
+				prompt.z_index = 1
 	var fog: Fog = preload("res://scenes/fx/fog.tscn").instantiate()
 	fog.z_index = -1
 	ground.add_sibling(fog)

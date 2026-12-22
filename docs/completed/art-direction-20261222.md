@@ -55,3 +55,23 @@ background; the HUD is readable; nothing important is hidden by fog.
 - **Boss bar** is 220 px wide (was 300), so it clears the weapon name in the corner.
 - **Frame sizes** in the acceptance test were corrected: several scenes pad their frames to a shared size (hound 68 x 52, beast 74 x 160, dark ghost 64 x 80, fire skull 96 x 112). The padding is kept, so nothing moves on screen.
 - The tool corrects the size when the AI draws a creature bigger than asked (dark ghost, beast breath / death, bare skull).
+- Review round 1: fog covers all scenery through draw order (scenery at z -2, fog at -1), not tree order.
+- The last "vanish" frame of the dark ghost is empty in the new art (it has fully vanished).
+
+## Outcome (2026-12-22)
+Shipped on `feature/art-direction`. 428 tests green. Two review rounds. Art spend about US$0.80 (17 sheets + 1 trial).
+
+| Criterion | How it was checked |
+|---|---|
+| 1 Grade layer under the HUD on every level | `test_art_direction.gd` + captures |
+| 2 Money as icons + numbers, top-right | `test_art_direction.gd` + captures |
+| 3 Weapon slot and potions bottom-left | `test_art_direction.gd` (and the touch layout) + captures |
+| 4 Boss bar centred, also after a resize | `test_art_direction.gd` + capture of the boss fight |
+| 5 Seven creatures use our art, same frames and sizes | `test_art_direction.gd` + captures in play |
+| Hand-check: one style, knight and enemies stand out, HUD readable | Captures by Claude at four places; **the Human's eye is the final word** |
+
+## Follow-ups (not done)
+- The colour filter also mutes things drawn in the level (damage numbers, red vs blue sapphire pickups). Not checked in a capture.
+- The sprite tool measures a creature's size before removing stray specks; a sheet with flames crossing cells could be shrunk too much (look at the "size fix" number it prints).
+- The sleeping Hellcat is very dark with the new art.
+- Backlog: `docs/backlog/enemy-animations-20261222.md`, `skill-animations-20261222.md`, `knight-back-spear-20261222.md`, `weapon-pictures-20261222.md`.
