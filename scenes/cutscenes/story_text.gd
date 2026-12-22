@@ -7,6 +7,7 @@ const WANDERER := "Old Wanderer"
 const ELDER := "Elder Tobin"
 const MARA := "Mara"
 const BRAM := "Bram"
+const GARRICK := "Old Garrick"
 
 ## The knight wakes at the shrine (first time the game starts).
 const INTRO := [
@@ -69,6 +70,22 @@ const BRAM_FIRST := [
 	[BRAM, "There's a ladder round the side. Up to the roof. Look at the windows."],
 ]
 const BRAM_REPEAT := [BRAM, "From above. The roof windows."]
+
+## Old Garrick keeps the gate at the end of the street: the way out of this land.
+const GARRICK_FIRST := [
+	[KNIGHT, "That light. What is it?"],
+	[GARRICK, "The Pilgrim Gate. It was dark all my life, until the bell fell silent."],
+	[GARRICK, "The King walked through it, they say, and the road beyond took him."],
+	[KNIGHT, "Then that is my road too."],
+	[GARRICK, "Maybe so. But it opens one way. Finish what you have to do here first."],
+]
+const GARRICK_REPEAT := [GARRICK, "The gate opens one way. Go through when you are ready."]
+
+## What the gate asks, and what the screen says after it (the end of the demo).
+const PORTAL_QUESTION := "Step through the Pilgrim Gate?\nThis ends stage 1."
+const PORTAL_YES := "Step through"
+const PORTAL_NO := "Not yet"
+const STAGE_END := ["Stage 1 complete", "The next stage is coming soon.", "Thank you for playing the demo."]
 
 ## The hidden door: a loose shutter on the Weaver house roof. The end of the game for now.
 const HIDDEN_DOOR := [

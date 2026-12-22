@@ -70,6 +70,8 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/hurler.tscn" id="68_xgud5"]
 [ext_resource type="PackedScene" path="res://scenes/bosses/bell_warden.tscn" id="69_yy5yb"]
 [ext_resource type="Script" path="res://scenes/world/boss_seal.gd" id="70_5qf1w"]
+[ext_resource type="PackedScene" path="res://scenes/world/portal.tscn" id="71_xgud5"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/villager_garrick.tscn" id="72_yy5yb"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_eb0m6"]
 shader = ExtResource("5_4mit3")
@@ -432,8 +434,8 @@ position = Vector2(5330, 0)
 texture = ExtResource("31_8r3r2")
 offset = Vector2(0, -122)
 
-[node name="Barrel_5452" type="Sprite2D" parent="Decor" unique_id=989030921]
-position = Vector2(5452, 0)
+[node name="Barrel_5290" type="Sprite2D" parent="Decor" unique_id=989030921]
+position = Vector2(5290, 0)
 texture = ExtResource("27_4x00s")
 offset = Vector2(0, -15)
 
@@ -1099,3 +1101,9 @@ veil_height = 160.0
 position = Vector2(4528, 176)
 script = ExtResource("70_5qf1w")
 boss = NodePath("../BellWarden")
+
+[node name="StagePortal" parent="." unique_id=1934244257 instance=ExtResource("71_xgud5")]
+position = Vector2(5440, 0)
+
+[node name="Garrick" parent="." unique_id=1372215808 instance=ExtResource("72_yy5yb")]
+position = Vector2(5380, 0)
