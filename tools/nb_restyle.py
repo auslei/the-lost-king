@@ -13,11 +13,20 @@ is not try 1, then  Godot --headless --path . -s res://tools/enemy_sheets.gd -- 
 import base64, json, os, sys, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if len(sys.argv) < 3:
+    sys.exit("Usage: python3 tools/nb_restyle.py <job> <try number> [extra picture ...]")
+if not os.path.exists(ROOT + "/.env"):
+    sys.exit("No .env file (it holds OPENROUTER_API_KEY=...)")
 key = next((l.split("=", 1)[1].strip().strip("\"'") for l in open(ROOT + "/.env") if l.startswith("OPENROUTER_API_KEY=")), "")
 if not key:
     sys.exit("No OPENROUTER_API_KEY=... line in .env")
 name, attempt, extras = sys.argv[1], sys.argv[2], sys.argv[3:]
-job = json.load(open(ROOT + "/tools/enemy_jobs.json"))[name]
+jobs = json.load(open(ROOT + "/tools/enemy_jobs.json"))
+if name not in jobs:
+    sys.exit("No job '%s'. Jobs: %s" % (name, ", ".join(jobs)))
+job = jobs[name]
+if not os.path.exists(ROOT + "/assets/sprites/enemies/raw/" + name + "_in.png"):
+    sys.exit("No raw/%s_in.png yet: run  Godot --headless --path . -s res://tools/enemy_sheets.gd -- grid" % name)
 rows = -(-job["frames"] // job["cols"])  # rounded up
 prompt = open(ROOT + "/tools/nb_prompts/_enemy.txt").read().format(
     frames=job["frames"], cols=job["cols"], rows=rows, what=job["what"],
@@ -41,6 +50,8 @@ try:
     resp = json.load(urllib.request.urlopen(req, timeout=300))
 except urllib.error.HTTPError as e:
     sys.exit("HTTP %d: %s" % (e.code, e.read().decode()[:500]))
+except OSError as e:  # no network, timeout
+    sys.exit("Could not reach OpenRouter: %s" % e)
 msg = resp["choices"][0]["message"]
 imgs = msg.get("images") or []
 if not imgs:

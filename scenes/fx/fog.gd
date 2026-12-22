@@ -1,8 +1,7 @@
 class_name Fog
 extends Node2D
-## Ground fog over the bottom of the screen. Every Level adds one right after its
-## Ground, so it is drawn over the tiles and backgrounds but BEHIND the knight and
-## the enemies (they come later in the level's list of children).
+## Ground fog over the bottom of the screen. Every Level adds one (Level._add_fog),
+## drawn over the scenery but BEHIND the knight, the enemies and effects.
 ## The look (colour, thickness, height, drift) is set on the material: open
 ## scenes/fx/fog.tscn and change the Shader Parameters.
 
@@ -10,6 +9,11 @@ extends Node2D
 const MARGIN := 64.0
 
 @onready var mist: ColorRect = $Mist
+
+
+func _ready() -> void:
+	process_priority = 100  # after the camera has moved this frame
+	_process(0.0)  # in place from the first frame
 
 
 func _process(_delta: float) -> void:

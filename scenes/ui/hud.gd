@@ -25,6 +25,11 @@ var _banner_tween: Tween
 @export var banner_time := 2.5
 ## How wide (px) the boss's health bar is.
 @export var boss_bar_width := 220.0
+## Touch screens only: how far (px) from the right edge the money row ends (clear of the buttons there).
+@export var touch_wallet_inset := 112.0
+## Width and height (px) of the health, stamina and focus bars. (Set here, not in hud.tscn:
+## _build_bars places the bars and their frames from these.)
+@export var bar_sizes: Array[Vector2] = [Vector2(120, 5), Vector2(96, 4), Vector2(72, 3)]
 ## Colour of the thin frames around bars and slots.
 @export var frame_color := Color(0.62, 0.58, 0.48)
 
@@ -57,13 +62,14 @@ func _ready() -> void:
 ## Top-left: health, stamina, focus, each in a thin frame with a diamond at its left end.
 func _build_bars() -> void:
 	var y := 7.0
-	for spec in [[health_bar, 120, 5], [stamina_bar, 96, 4], [focus_bar, 72, 3]]:
-		var bar: ProgressBar = spec[0]
+	var bars: Array[ProgressBar] = [health_bar, stamina_bar, focus_bar]
+	for i in bars.size():
+		var bar := bars[i]
 		bar.custom_minimum_size = Vector2.ZERO
 		bar.position = Vector2(12, y)
-		bar.size = Vector2(spec[1], spec[2])
+		bar.size = bar_sizes[i]
 		_frame(bar, true)
-		y += spec[2] + 5
+		y += bar_sizes[i].y + 5
 
 
 ## Bottom-left: the weapon slot, with the potions and the weapon's name beside it.
@@ -125,8 +131,10 @@ func _build_wallet() -> void:
 	add_child(row)
 	row.anchor_left = 1.0
 	row.anchor_right = 1.0
-	row.offset_left = -8
-	row.offset_right = -8
+	# On a touch screen three buttons sit in the top-right corner: stop to the left of them.
+	var edge := -touch_wallet_inset if TouchControls.touch_screen() else -8.0
+	row.offset_left = edge
+	row.offset_right = edge
 	row.offset_top = 6
 	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	for kind in WALLET_KINDS:

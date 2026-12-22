@@ -42,7 +42,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ttakn"]
 size = Vector2(14, 40)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_wva7c"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5q8fn"]
 shader = ExtResource("2_5q8fn")
 shader_parameter/outline_color = null
 
@@ -638,7 +638,7 @@ shape = SubResource("RectangleShape2D_ttakn")
 [node name="Body" type="Node2D" parent="." unique_id=652910094]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Body" unique_id=365904313]
-material = SubResource("ShaderMaterial_wva7c")
+material = SubResource("ShaderMaterial_5q8fn")
 sprite_frames = SubResource("SpriteFrames_rw8a5")
 animation = &"idle"
 autoplay = "idle"

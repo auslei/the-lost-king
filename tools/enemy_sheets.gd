@@ -126,6 +126,7 @@ func _cut(job_name: String, job: Dictionary) -> void:
 	var worst := 0
 	for i in old.size():
 		var art := cells[i]
+		art.fix_alpha_edges()  # give see-through pixels their neighbour's colour, so shrinking leaves no dark rim
 		art.resize(maxi(roundi(art.get_width() * shrink), 1), maxi(roundi(art.get_height() * shrink), 1), Image.INTERPOLATE_LANCZOS)
 		for y in art.get_height():
 			for x in art.get_width():
@@ -137,6 +138,8 @@ func _cut(job_name: String, job: Dictionary) -> void:
 		var was := old[i].get_used_rect()
 		var now := art.get_used_rect()
 		if now.size == Vector2i.ZERO or was.size == Vector2i.ZERO:
+			if was.size != Vector2i.ZERO:
+				print("!! %s frame %d came out EMPTY (the old frame had art): redo this sheet" % [job_name, i])
 			continue  # an empty frame stays empty
 		var at := Vector2i(was.position.x + was.size.x / 2 - (now.position.x + now.size.x / 2), was.end.y - now.end.y)
 		# How far it had to move from where the AI drew it (big = the AI did not keep the layout).

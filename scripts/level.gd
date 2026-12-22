@@ -49,7 +49,7 @@ func _ready() -> void:
 	_add_end_walls()
 	hud.bind(player)
 	add_child(preload("res://scenes/fx/atmosphere.tscn").instantiate())  # the "Ash" colour filter, under the HUD
-	ground.add_sibling(preload("res://scenes/fx/fog.tscn").instantiate())  # ground fog: over the tiles, behind the characters
+	_add_fog()
 	add_child(preload("res://scenes/ui/touch_controls.tscn").instantiate())  # on-screen buttons; only shown on touch screens
 	for boss in get_tree().get_nodes_in_group("boss"):
 		if is_ancestor_of(boss):
@@ -171,3 +171,22 @@ func update_music() -> void:
 		Music.play(self, track)
 	else:
 		Music.stop()
+
+
+## Ground fog. It must cover the scenery (tiles, backgrounds, walls, platforms, shrines...)
+## but not the knight, enemies, pickups or effects. So the scenery is pushed back two
+## steps in the draw order (z_index), and the fog sits one step back, between the two.
+## Anything added later (a fireball, a popup) is at step 0: in front of the fog.
+func _add_fog() -> void:
+	for child in get_children():
+		if _is_scenery(child):
+			child.z_index -= 2
+	var fog: Fog = preload("res://scenes/fx/fog.tscn").instantiate()
+	fog.z_index = -1
+	ground.add_sibling(fog)
+
+
+func _is_scenery(node: Node) -> bool:
+	return node is TileMapLayer or node.name in [&"Background", &"Decor"] or node is BreakableWall \
+			or node is OneWayPlatform or node is Ladder or node is Shrine or node is Treasure \
+			or node is HiddenDoor or node is FogGate

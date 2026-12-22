@@ -58,9 +58,12 @@ func test_every_level_has_the_grade_under_the_hud() -> void:
 		var fog := level.get_node_or_null("Fog")
 		assert_true(fog != null, "%s has ground fog" % path)
 		if fog:
-			assert_true(fog.get_index() > level.ground.get_index() and fog.get_index() < level.player.get_index(), "fog is drawn over the ground but behind the knight")
-			for enemy in level.get_children().filter(func(n): return n is Enemy):
-				assert_true(fog.get_index() < enemy.get_index(), "and behind %s" % enemy.name)
+			assert_true(fog.z_index > level.ground.z_index and fog.z_index < level.player.z_index, "fog is drawn over the ground but behind the knight")
+			for child in level.get_children():
+				if child is Enemy or child is Npc or child is Pickup:
+					assert_true(fog.z_index < child.z_index, "and behind %s" % child.name)
+				elif child is BreakableWall or child is OneWayPlatform or child is Shrine or child is Ladder or child is Treasure:
+					assert_true(fog.z_index > child.z_index, "and over %s (a secret wall must not stand out)" % child.name)
 		level.free()
 
 
@@ -138,3 +141,19 @@ func test_enemies_use_our_redrawn_art_with_the_old_frame_layout() -> void:
 				assert_true(ok, "%s frame %d is our art" % [where, i])
 				assert_true(t.get_width() == want[1] and t.get_height() == want[2], "%s frame %d is %d x %d (%d x %d)" % [where, i, want[1], want[2], t.get_width(), t.get_height()])
 		enemy.free()
+
+
+# ---------- Review fixes ----------
+
+func test_on_a_touch_screen_the_hud_keeps_clear_of_thumbs_and_buttons() -> void:
+	TouchControls.force_touch = true
+	await _load(ARENA)
+	TouchControls.force_touch = false
+	var hud := level.hud
+	var slot: Vector2 = hud.weapon_icon.get_global_rect().get_center()
+	assert_true(slot.x < _screen().x / 2 and slot.y < _screen().y / 2, "weapon slot is top-left, under the bars (%s)" % slot)
+	assert_true(slot.y > hud.focus_bar.get_global_rect().end.y, "below the last bar")
+	for kind in hud.wallet:
+		var right: float = hud.wallet[kind].get_global_rect().end.x
+		assert_true(right <= _screen().x - 105, "%s ends left of the top-right buttons (%.0f)" % [kind, right])
+		assert_true(hud.wallet[kind].get_global_rect().position.x > hud.health_bar.get_global_rect().end.x, "%s is right of the bars" % kind)
