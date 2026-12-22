@@ -97,9 +97,7 @@ func show_banner(text: String) -> void:
 	banner.text = text
 	banner.modulate.a = 1.0
 	banner.show()
-	var knight := get_parent().get_node_or_null("Player") as Node2D  # the sound plays where the knight stands
-	if knight:
-		Sfx.play(knight, Sfx.RISE, 1.6)
+	Sfx.play_ui(self, Sfx.FOUND)
 	if _banner_tween:
 		_banner_tween.kill()  # an older banner's fade must not hide this one
 	_banner_tween = banner.create_tween()

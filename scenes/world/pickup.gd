@@ -71,6 +71,9 @@ static func give(what: Kind, how_many: int) -> void:
 		Kind.BLUE_SAPPHIRE: GameState.sapphires["mana"] += how_many
 	GameState.changed.emit()
 
+## The physics frame the pickup chime last played (shared by all pickups).
+static var _sound_frame := -1
+
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -138,5 +141,8 @@ func _on_body_entered(body: Node) -> void:
 	give(kind, amount)
 	collected.emit()  # before saving, so a listener's flags are saved too
 	GameState.save()
+	if Engine.get_physics_frames() != _sound_frame:  # several collected at once: one chime, not a pile
+		_sound_frame = Engine.get_physics_frames()
+		Sfx.play(body, Sfx.PICKUP)
 	PopupText.spawn(body, text(kind, amount), COLORS[kind].lightened(0.3), Vector2(-24, -60 - 12 * kind))  # stacked by kind
 	queue_free()

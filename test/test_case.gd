@@ -38,6 +38,14 @@ func carry_all_weapons() -> void:
 	tree.root.get_node("GameState").found_weapons = found
 
 
+## Frees every music and menu-sound player on the tree root, so one test's audio can't be
+## counted by the next. (In the silent test mode sounds never "finish" on their own.)
+func clear_audio() -> void:
+	for n in tree.root.get_children():
+		if n is AudioStreamPlayer:
+			n.free()
+
+
 ## A fake attack: a Hitbox with some damage, placed at `pos` (where the hit comes from).
 func make_hit(parent: Node, damage: float, pos: Vector2) -> Hitbox:
 	var hit := Hitbox.new()

@@ -17,6 +17,8 @@ extends Node2D
 @export var intro_cutscene: Script
 ## Background music for this level (loops; keeps playing through reloads). Empty = silence.
 @export var music: AudioStream
+## Plays while a boss in this level is awake; `music` comes back when it dies. Empty = no change.
+@export var boss_music: AudioStream
 ## Seconds to wait after dying before the level reloads.
 @export var restart_delay := 2.0
 ## How high the camera may go (the sky). Tiles don't decide this, so you can jump
@@ -34,6 +36,11 @@ var bounds: Rect2
 ## The last spot where the player stood on solid ground. If you die in a pit,
 ## your Ashes are left here instead of at the bottom of the pit.
 var _last_safe_position: Vector2
+## True from a boss waking until the last awake boss dies (the boss track plays).
+var _boss_fight: bool:
+	get: return _bosses_awake > 0
+## How many bosses are awake and alive (one today; counted so a second boss can't end the music early).
+var _bosses_awake := 0
 
 
 func _ready() -> void:
@@ -42,18 +49,22 @@ func _ready() -> void:
 	_add_end_walls()
 	hud.bind(player)
 	add_child(preload("res://scenes/ui/touch_controls.tscn").instantiate())  # on-screen buttons; only shown on touch screens
-	if music:
-		Music.play(self, music)
-	else:
-		Music.stop()
 	for boss in get_tree().get_nodes_in_group("boss"):
 		if is_ancestor_of(boss):
 			boss.woke.connect(hud.show_boss.bind(boss))
+			if boss_music:
+				boss.woke.connect(_set_boss_fight.bind(true))
+				boss.died.connect(_set_boss_fight.bind(false))
 	player.died.connect(_on_player_died)
 	var shrine := _find_shrine(GameState.shrine_id)
 	if shrine:
 		player.global_position = shrine.global_position
 	_last_safe_position = player.global_position
+	# Now the knight is where it starts: is that inside a music zone (resting in the village)?
+	for zone in get_children():
+		if zone is MusicZone:
+			zone.inside = zone.contains(player.global_position)
+	update_music()
 	var pile := GameState.dropped
 	if not pile.is_empty() and pile.scene == scene_file_path:
 		AshPile.spawn(self, Vector2(pile.x, pile.y))
@@ -137,3 +148,24 @@ func _on_player_died() -> void:
 	GameState.save()
 	await get_tree().create_timer(restart_delay).timeout
 	restart()
+
+
+func _set_boss_fight(on: bool) -> void:
+	_bosses_awake = maxi(_bosses_awake + (1 if on else -1), 0)
+	update_music()
+
+
+## Plays the track that fits right now. A boss fight wins, then a MusicZone the
+## knight stands in, then the level's own `music` (or silence if it has none).
+## Everything that changes the music calls this, so they can't disagree.
+func update_music() -> void:
+	var track := music
+	for zone in get_children():
+		if zone is MusicZone and zone.inside and zone.track:
+			track = zone.track
+	if _boss_fight and boss_music:
+		track = boss_music
+	if track:
+		Music.play(self, track)
+	else:
+		Music.stop()

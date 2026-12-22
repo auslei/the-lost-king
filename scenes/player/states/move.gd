@@ -3,6 +3,12 @@ extends State
 ## potion drinks, ladder climbs; switches weapons and potions.
 
 
+## The frames of the 8-frame run where a foot hits the ground. (Belongs to the run art:
+## re-check it if the run sheet is redrawn.)
+const STEP_FRAMES := [1, 5]
+var _last_step_frame := -1
+
+
 func physics_update(delta: float) -> void:
 	var p: Player = actor
 	# Up at a ladder (or Down on its top) grabs it.
@@ -65,3 +71,8 @@ func _update_animation(p: Player) -> void:
 		anim = &"run"
 	if p.sprite.animation != anim:
 		p.play_anim(anim)
+		_last_step_frame = -1
+	# Footsteps: a soft thud on the two run frames where a boot lands.
+	if anim == &"run" and p.sprite.frame in STEP_FRAMES and p.sprite.frame != _last_step_frame:
+		Sfx.play(p, Sfx.STEP)
+	_last_step_frame = p.sprite.frame

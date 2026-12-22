@@ -7,8 +7,7 @@ extends Control
 
 ## The level Continue / Start / New Game opens.
 @export_file("*.tscn") var first_level := "res://scenes/levels/cemetery.tscn"
-## Music while the title is up. Using the first level's track means it plays on
-## into the level without restarting.
+## Music while the title is up (it crossfades into the level's own track).
 @export var music: AudioStream
 
 ## Set when a button sends you into the game (tests check this; the scene only
@@ -42,6 +41,8 @@ func _ready() -> void:
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		$Controls.add_child(hint)
 	(continue_button if has_save else new_game_button).grab_focus()
+	for b in [continue_button, new_game_button, quit_button, yes_button, no_button]:
+		Sfx.wire_button(b)  # after the first grab_focus, so opening the menu is silent
 	if music:
 		Music.play(self, music)
 
