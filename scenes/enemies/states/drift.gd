@@ -12,6 +12,8 @@ extends State
 @export var ready_margin := 10.0
 ## Seconds it waits in place before each swoop — time for you to get ready.
 @export var swoop_cooldown := 0.6
+## The animation it plays while floating ("burn" for the Fire Skull, "fly" for the Crow).
+@export var animation: StringName = &"burn"
 
 var _home_y := NAN  # height it was placed at; returns there when it loses you
 var _engaged := false
@@ -25,7 +27,7 @@ func enter(_msg := {}) -> void:
 		_home_y = e.global_position.y
 	_cooldown = swoop_cooldown
 	e.set_color(e.normal_color())
-	e.sprite.play(&"burn")
+	e.sprite.play(animation)
 
 
 func physics_update(delta: float) -> void:
