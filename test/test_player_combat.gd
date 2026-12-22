@@ -352,3 +352,53 @@ func test_dummy_flash_during_warning_returns_to_normal_after_swing() -> void:
 	assert_true(not dummy.sprite.modulate.is_equal_approx(TrainingDummy.BASE_COLOR), "still flashing/warning")
 	await step(15)  # swing has happened
 	assert_true(dummy.sprite.modulate.is_equal_approx(TrainingDummy.BASE_COLOR), "normal colour after the swing")
+
+
+# ---------- Light → heavy combo ----------
+
+func _arc_colors() -> Array:
+	var out := []
+	for c in player.body.get_children():
+		if c is SlashArc:
+			out.append(c.color)
+	return out
+
+
+func test_combo_heavy_shows_a_gold_arc() -> void:
+	await _press("attack_light")
+	await step(6)
+	await _press("attack_heavy")
+	var gold := false
+	for i in 150:
+		await step(1)
+		for c in _arc_colors():
+			gold = gold or c == Color(1.0, 0.85, 0.3)
+	assert_true(gold, "the combo chop's arc is gold")
+
+
+func test_interrupted_light_opens_no_combo() -> void:
+	await _add_dummy(-170)
+	await _press("attack_light")
+	player.machine.change_to(&"Move")  # the swing was cut short (e.g. by a hit)
+	await step(2)
+	await _press("attack_heavy")
+	await step(100)
+	assert_near(dummy.health.max_health - dummy.health.current, player.heavy_damage, 0.001, "no combo: normal heavy")
+
+
+func test_two_heavies_after_a_light_only_double_the_first() -> void:
+	await _add_dummy(-170)
+	player.stamina.max_stamina = 500.0
+	player.stamina.current = 500.0
+	var light := player.light_damage
+	var heavy := player.heavy_damage
+	await _press("attack_light")
+	await step(6)
+	await _press("attack_heavy")
+	for i in 200:
+		await step(1)
+		if player.machine.is_in(&"Attack") and player.sprite.animation == &"attack_heavy" and player.sprite.frame >= 4:
+			break
+	await _press("attack_heavy")  # queue a second heavy
+	await step(200)
+	assert_near(dummy.health.max_health - dummy.health.current, light + 3.0 * heavy, 0.001, "light + 2× heavy + 1× heavy")

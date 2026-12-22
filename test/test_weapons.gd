@@ -52,7 +52,7 @@ func _damage_taken(dummy: TrainingDummy) -> float:
 	return dummy.health.max_health - dummy.health.current
 
 
-## Switch to the weapon whose skill is `skill` (charge, slam or flurry).
+## Switch to the weapon whose skill is `skill` (charge, slam or throw).
 func _equip(skill: String) -> void:
 	while player.weapon().skill != skill:
 		player.arsenal.switch_next()
@@ -210,7 +210,7 @@ func test_reach_follows_weapon() -> void:
 
 func test_daggers_too_short_where_greatsword_reaches() -> void:
 	var dummy := _dummy_at(-150)  # 50 px away
-	_equip("flurry")
+	_equip("throw")
 	await step(2)
 	await _press("attack_light")
 	await step(30)
@@ -282,14 +282,49 @@ func test_slam_hits_both_sides() -> void:
 	assert_true(player.machine.is_in(&"Move"), "back to Move")
 
 
-func test_flurry_hits_several_times() -> void:
-	var dummy := _dummy_at(-180)
-	_equip("flurry")
+func _knives() -> Array:
+	return tree.get_nodes_in_group("player_knife")
+
+
+func test_knife_flies_the_way_you_face_and_costs_focus() -> void:
+	_equip("throw")
+	player.body.scale.x = -1.0  # face left
 	player.focus.gain(100.0)
 	await _press("weapon_skill")
-	await step(40)
-	assert_near(_damage_taken(dummy), player.skill_damage * player.flurry_hits, 0.001, "every stab lands")
-	assert_true(player.machine.is_in(&"Move"), "back to Move")
+	await step(3)
+	assert_near(player.focus.current, 100.0 - player.weapon().skill_focus_cost, 0.001, "Focus paid")
+	assert_true(_knives().size() == 1 and _knives()[0].velocity.x < 0.0, "the knife flies left")
+	assert_true(_knives()[0].global_position.x < player.global_position.x, "and starts in front of you")
+
+
+func test_knife_vanishes_on_a_wall() -> void:
+	var wall := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(16, 200)
+	shape.shape = rect
+	wall.add_child(shape)
+	wall.position = Vector2(-100, -100)
+	world.add_child(wall)
+	var beyond := _dummy_at(-40)  # behind the wall
+	_equip("throw")
+	player.focus.gain(100.0)
+	await _press("weapon_skill")
+	await step(60)
+	assert_true(_knives().is_empty(), "the knife stopped at the wall")
+	assert_near(_damage_taken(beyond), 0.0, 0.001, "nothing behind the wall was hit")
+
+
+func test_knife_hits_only_the_first_mob() -> void:
+	var first := _dummy_at(-120)
+	var second := _dummy_at(-60)
+	_equip("throw")
+	player.focus.gain(100.0)
+	await _press("weapon_skill")
+	await step(80)
+	assert_near(_damage_taken(first), player.skill_damage, 0.001, "first mob hit")
+	assert_near(_damage_taken(second), 0.0, 0.001, "the knife did not fly on")
+	assert_near(player.focus.current, 100.0 - player.weapon().skill_focus_cost, 0.001, "a knife hit earns no Focus")
 
 
 func test_unknown_skill_name_does_not_get_stuck() -> void:
