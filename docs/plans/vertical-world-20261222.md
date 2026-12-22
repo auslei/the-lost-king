@@ -118,8 +118,8 @@ Hand-checked in captures:
 - **`Chest`** (`scenes/world/chest.tscn`, `chest.gd`, `class_name Chest`, a `Node2D`; position = bottom-middle, on the floor):
   exports `once_id: String`, `ashes`, `shards`, `rare_shards`, `red_sapphires`, `blue_sapphires` (ints, default 0),
   `weapon: Weapon`; `var opened: bool`; `func open()`. Opens when the knight stands at it in the `Move` state and
-  presses `interact` (prompt label like the Shrine's). Loot comes out as `Pickup`s (weapon via the pickup's `weapon`,
-  as `Treasure` does). Remembered with the GameState flag `chest:<once_id>`; set when opened, saved at once.
+  presses `interact` (prompt label like the Shrine's). Currency comes out as `Pickup`s; a weapon is handed over at once with `GameState.find_weapon` (changed from
+  the first draft: a weapon pickup left on the floor would be lost on reload while the chest stays open). Remembered with the GameState flag `chest:<once_id>`; set when opened, saved at once.
   Picture: `texture` export, 2 frames side by side (closed, open); drawn in code if empty.
 - **`LookZone`** (`scenes/world/look_zone.gd`, `class_name LookZone`, an `Area2D` box like `MusicZone`): exports
   `grade: ShaderMaterial`, `fog := false`, `size`. `Level.update_look()` is the one place that picks the look
