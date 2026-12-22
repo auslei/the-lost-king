@@ -19,6 +19,11 @@ extends Node2D
 @export var music: AudioStream
 ## Plays while a boss in this level is awake; `music` comes back when it dies. Empty = no change.
 @export var boss_music: AudioStream
+## This level's own colour filter (a ShaderMaterial using scenes/fx/atmosphere.gdshader).
+## Empty = the default cold "Ash" look.
+@export var grade: ShaderMaterial
+## This level's ground-fog colour. Fully see-through (the default) = the fog's own grey.
+@export var fog_color := Color(0, 0, 0, 0)
 ## Seconds to wait after dying before the level reloads.
 @export var restart_delay := 2.0
 ## How high the camera may go (the sky). Tiles don't decide this, so you can jump
@@ -48,7 +53,10 @@ func _ready() -> void:
 	_set_camera_limits()
 	_add_end_walls()
 	hud.bind(player)
-	add_child(preload("res://scenes/fx/atmosphere.tscn").instantiate())  # the "Ash" colour filter, under the HUD
+	var atmosphere := preload("res://scenes/fx/atmosphere.tscn").instantiate()  # the colour filter, under the HUD
+	if grade:
+		(atmosphere.get_node("Shade") as ColorRect).material = grade
+	add_child(atmosphere)
 	_add_fog()
 	add_child(preload("res://scenes/ui/touch_controls.tscn").instantiate())  # on-screen buttons; only shown on touch screens
 	for boss in get_tree().get_nodes_in_group("boss"):
@@ -187,6 +195,10 @@ func _add_fog() -> void:
 				prompt.z_index = 1
 	var fog: Fog = preload("res://scenes/fx/fog.tscn").instantiate()
 	fog.z_index = -1
+	if fog_color.a > 0.0:
+		var mist := fog.get_node("Mist") as ColorRect
+		mist.material = mist.material.duplicate()  # our own copy: every fog shares one material otherwise
+		(mist.material as ShaderMaterial).set_shader_parameter("fog_color", fog_color)
 	ground.add_sibling(fog)
 
 

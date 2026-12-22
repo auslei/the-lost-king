@@ -2,38 +2,38 @@
 
 [ext_resource type="Script" path="res://scenes/npcs/npc.gd" id="1_dkvwe"]
 [ext_resource type="Script" path="res://scenes/cutscenes/elder_talk.gd" id="2_qlqwn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-town/villagers/oldman-idle.png" id="3_kvpr4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/highland/villager_elder.png" id="3_dkvwe"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jhxlu"]
-atlas = ExtResource("3_kvpr4")
+atlas = ExtResource("3_dkvwe")
 region = Rect2(0, 0, 34, 42)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_iu6bm"]
-atlas = ExtResource("3_kvpr4")
+atlas = ExtResource("3_dkvwe")
 region = Rect2(34, 0, 34, 42)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7j8dv"]
-atlas = ExtResource("3_kvpr4")
+atlas = ExtResource("3_dkvwe")
 region = Rect2(68, 0, 34, 42)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xqjwi"]
-atlas = ExtResource("3_kvpr4")
+atlas = ExtResource("3_dkvwe")
 region = Rect2(102, 0, 34, 42)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dujhi"]
-atlas = ExtResource("3_kvpr4")
+atlas = ExtResource("3_dkvwe")
 region = Rect2(136, 0, 34, 42)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k7nbv"]
-atlas = ExtResource("3_kvpr4")
+atlas = ExtResource("3_dkvwe")
 region = Rect2(170, 0, 34, 42)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3sa8p"]
-atlas = ExtResource("3_kvpr4")
+atlas = ExtResource("3_dkvwe")
 region = Rect2(204, 0, 34, 42)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xa6b2"]
-atlas = ExtResource("3_kvpr4")
+atlas = ExtResource("3_dkvwe")
 region = Rect2(238, 0, 34, 42)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_u7ve1"]

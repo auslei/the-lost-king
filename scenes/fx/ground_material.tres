@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/fx/ground.gdshader" id="1_cwr26"]
+[ext_resource type="Texture2D" path="res://assets/sprites/highland/grass.png" id="2_sfpa6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/highland/rock.png" id="3_muvko"]
+
+[resource]
+shader = ExtResource("1_cwr26")
+shader_parameter/rock = ExtResource("3_muvko")
+shader_parameter/grass = ExtResource("2_sfpa6")
+shader_parameter/rock_brightness = 0.7

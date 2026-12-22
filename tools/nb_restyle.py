@@ -1,4 +1,4 @@
-"""Redraw one enemy sprite sheet in our own style with Nano Banana 3 via OpenRouter (~4 US cents).
+"""Redraw one enemy sprite sheet (or a sheet of highland scenery: tools/scenery_jobs.json) in our own style with Nano Banana 3 via OpenRouter (~4 US cents).
 
 Usage (from the project folder):  python3 tools/nb_restyle.py <job> <try number> [extra picture ...]
   e.g.  python3 tools/nb_restyle.py skeleton_walk 1
@@ -21,16 +21,24 @@ key = next((l.split("=", 1)[1].strip().strip("\"'") for l in open(ROOT + "/.env"
 if not key:
     sys.exit("No OPENROUTER_API_KEY=... line in .env")
 name, attempt, extras = sys.argv[1], sys.argv[2], sys.argv[3:]
-jobs = json.load(open(ROOT + "/tools/enemy_jobs.json"))
-if name not in jobs:
-    sys.exit("No job '%s'. Jobs: %s" % (name, ", ".join(jobs)))
-job = jobs[name]
-if not os.path.exists(ROOT + "/assets/sprites/enemies/raw/" + name + "_in.png"):
+# Two sets of jobs: enemies, and the highland scenery (props, buildings, villagers).
+SETS = [("enemy_jobs.json", "/assets/sprites/enemies/raw/", "enemy_"), ("scenery_jobs.json", "/assets/sprites/highland/raw/", "scenery_")]
+known = []
+job = None
+for file, folder, prefix in SETS:
+    jobs = json.load(open(ROOT + "/tools/" + file))
+    known += list(jobs)
+    if name in jobs:
+        job, raw, design_prefix = jobs[name], ROOT + folder, prefix
+if job is None:
+    sys.exit("No job '%s'. Jobs: %s" % (name, ", ".join(known)))
+if not os.path.exists(raw + name + "_in.png"):
     sys.exit("No raw/%s_in.png yet: run  Godot --headless --path . -s res://tools/enemy_sheets.gd -- grid" % name)
 rows = -(-job["frames"] // job["cols"])  # rounded up
-prompt = open(ROOT + "/tools/nb_prompts/_enemy.txt").read().format(
+# "template" picks the shared prompt: _enemy.txt (a figure, frame by frame) or _scenery.txt (objects).
+prompt = open("%s/tools/nb_prompts/%s.txt" % (ROOT, job.get("template", "_enemy"))).read().format(
     frames=job["frames"], cols=job["cols"], rows=rows, what=job["what"],
-    design=open("%s/tools/nb_prompts/enemy_%s.txt" % (ROOT, job["creature"])).read().strip(),
+    design=open("%s/tools/nb_prompts/%s%s.txt" % (ROOT, design_prefix, job["creature"])).read().strip(),
     extra="The other attached picture(s) show the SAME creature already redrawn: match that design and its colours exactly.\n" if extras else "")
 
 
@@ -39,7 +47,6 @@ def picture(path):
     return {"type": "image_url", "image_url": {"url": "data:image/%s;base64,%s" % (kind, base64.b64encode(open(path, "rb").read()).decode())}}
 
 
-raw = ROOT + "/assets/sprites/enemies/raw/"
 body = {"model": "google/gemini-nano-banana-3", "modalities": ["image", "text"],
         "image_config": {"aspect_ratio": "16:9"}, "usage": {"include": True},
         "messages": [{"role": "user", "content": [{"type": "text", "text": prompt}, picture(raw + name + "_in.png"),

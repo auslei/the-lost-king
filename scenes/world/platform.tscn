@@ -1,17 +1,19 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://scenes/fx/ground_material.tres" id="1_5ecf0"]
 [ext_resource type="Script" path="res://scenes/world/platform.gd" id="1_plat"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_plat"]
 resource_local_to_scene = true
 size = Vector2(64, 6)
 
-[node name="Platform" type="StaticBody2D"]
+[node name="Platform" type="StaticBody2D" unique_id=442882723]
+material = ExtResource("1_5ecf0")
 collision_layer = 32
 collision_mask = 0
 script = ExtResource("1_plat")
 
-[node name="Shape" type="CollisionShape2D" parent="."]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=587944011]
 position = Vector2(32, 3)
 shape = SubResource("RectangleShape2D_plat")
 one_way_collision = true

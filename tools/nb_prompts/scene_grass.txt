@@ -1,0 +1,3 @@
+Paint a long STRIP OF GRASS TURF for the top of the ground in a side-scrolling game, seen exactly from the side, as a cut-out on a flat pure magenta (#FF00FF) background.
+One single straight horizontal band running across the full width of the picture at mid-height, touching the left and right edges: thick wild highland grass, blades of mixed lengths leaning to the right in the wind, golden-green and deep green with sunlit yellow tips, a few tiny white and yellow wildflowers and seed heads. Under the blades a thin band of dark roots and soil with a ragged lower edge.
+The band is thin: its total height is about one eighth of the picture height, and it is the same height all the way across. Flat magenta above and below it. Never use magenta, pink or purple in the grass.

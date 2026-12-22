@@ -2,9 +2,13 @@
 
 [ext_resource type="Script" path="res://scenes/ui/title_screen.gd" id="1_r23qo"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/title.mp3" id="2_r23qo"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/background.png" id="3_6ik4u"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/mountains.png" id="4_aqu7r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/environment/graveyard.png" id="5_jsbfx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/highland/sky.png" id="3_r23qo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/highland/hills.png" id="4_cfe2f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/highland/near.png" id="5_6ik4u"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r23qo"]
+atlas = ExtResource("3_r23qo")
+region = Rect2(0, 0, 480, 270)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7oraf"]
 
@@ -43,31 +47,32 @@ layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("3_6ik4u")
+texture = SubResource("AtlasTexture_r23qo")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Mountains" type="TextureRect" parent="." unique_id=1633368311]
+[node name="Hills" type="TextureRect" parent="." unique_id=1633368311]
 texture_filter = 1
 layout_mode = 0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -179.0
+offset_top = -177.0
+offset_bottom = -30.0
 mouse_filter = 2
-texture = ExtResource("4_aqu7r")
+texture = ExtResource("4_cfe2f")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Graveyard" type="TextureRect" parent="." unique_id=64392437]
+[node name="Near" type="TextureRect" parent="." unique_id=64392437]
 texture_filter = 1
 layout_mode = 0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -123.0
+offset_top = -129.0
 mouse_filter = 2
-texture = ExtResource("5_jsbfx")
+texture = ExtResource("5_6ik4u")
 expand_mode = 1
 stretch_mode = 1
 
@@ -416,5 +421,5 @@ theme_override_font_sizes/font_size = 7
 theme_override_colors/font_color = Color(0.6, 0.6, 0.65, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
-text = "Art: Luis Zuno (ansimuz)   ·   Music: Pascal Belisle (soundcloud.com/thetoadz)"
+text = "Some art and sounds after Luis Zuno (ansimuz)"
 horizontal_alignment = 1

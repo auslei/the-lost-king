@@ -11,14 +11,18 @@ extends StaticBody2D
 ## don't (and only the player's hits count, see _on_hurt). Hitting it earns no Focus.
 
 const TILE := 16
+## How far (px) the wall wobbles sideways when hit.
+const SHAKE := 2.0
 const DUST := Color(0.55, 0.48, 0.42)
 
+## How much brighter the wall flashes when a hit lands (1 = no flash).
+@export var flash_brightness := 1.6
 @export var size_tiles := Vector2i(2, 4):
 	set(value):
 		size_tiles = Vector2i(maxi(value.x, 1), maxi(value.y, 1))
 		_update()
-## The picture to repeat (one 16 px tile). Default: the cemetery's earth-and-skulls fill.
-@export var texture: Texture2D = preload("res://assets/sprites/gothicvania-cemetery/environment/tileset.png"):
+## The picture to repeat (one 16 px tile). Default: the highland tile sheet (its pixels are orders for the ground shader, which fills in rock).
+@export var texture: Texture2D = preload("res://assets/sprites/highland/tileset.png"):
 	set(value):
 		texture = value
 		queue_redraw()
@@ -31,10 +35,18 @@ const DUST := Color(0.55, 0.48, 0.42)
 @export var wall_id := ""
 
 var hits_taken := 0
+## The wall's tint when it is not flashing (alpha -1 = not remembered yet).
+var _plain_tint := Color(0, 0, 0, -1)
 ## Sideways wobble (px) while shaking after a hit; drawn, the collision doesn't move.
+## The rock picture is laid by level position (it must match the ground), so only the
+## wall's edges and crack can wobble: the wall also flashes brighter so the hit shows.
 var _shake := 0.0:
 	set(value):
 		_shake = value
+		if _plain_tint.a < 0.0:
+			_plain_tint = self_modulate  # the wall's own tint, remembered at the first shake
+		self_modulate = _plain_tint.lerp(_plain_tint * flash_brightness, absf(value) / SHAKE)
+		self_modulate.a = _plain_tint.a
 		queue_redraw()
 
 
@@ -62,8 +74,8 @@ func _on_hurt(hit: Hitbox) -> void:
 	Spark.spawn(get_parent(), hit.global_position, DUST, 10.0)
 	if hits_taken < hits_to_break:
 		var tween := create_tween()
-		tween.tween_property(self, "_shake", 2.0, 0.03)
-		tween.tween_property(self, "_shake", -2.0, 0.06)
+		tween.tween_property(self, "_shake", SHAKE, 0.03)
+		tween.tween_property(self, "_shake", -SHAKE, 0.06)
 		tween.tween_property(self, "_shake", 0.0, 0.03)
 		return
 	# Crumble: a dust cloud over the whole wall, then it's gone for good.

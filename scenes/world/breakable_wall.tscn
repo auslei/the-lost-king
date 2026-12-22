@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://scenes/fx/ground_material.tres" id="1_cnnts"]
 [ext_resource type="Script" path="res://scenes/world/breakable_wall.gd" id="1_wall"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="2_hurt"]
 
@@ -11,19 +12,20 @@ size = Vector2(32, 64)
 resource_local_to_scene = true
 size = Vector2(32, 64)
 
-[node name="BreakableWall" type="StaticBody2D"]
+[node name="BreakableWall" type="StaticBody2D" unique_id=58338686]
+material = ExtResource("1_cnnts")
 collision_mask = 0
 script = ExtResource("1_wall")
 
-[node name="Shape" type="CollisionShape2D" parent="."]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=506941183]
 position = Vector2(16, 32)
 shape = SubResource("RectangleShape2D_body")
 
-[node name="Hurtbox" type="Area2D" parent="."]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=35671118]
 collision_layer = 16
 collision_mask = 0
 script = ExtResource("2_hurt")
 
-[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox" unique_id=1208492960]
 position = Vector2(16, 32)
 shape = SubResource("RectangleShape2D_hurt")

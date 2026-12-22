@@ -1,0 +1,3 @@
+aspect: 1:1
+Paint a flat, repeating TEXTURE for the inside of the ground in a side-scrolling game: a cross-section of highland earth, seen straight on, filling the whole picture edge to edge.
+Packed dark earth and layered pale-grey and tan rock: irregular flat stones and slabs of many sizes fitted together, with dark soil in the cracks, a few thin roots, small pebbles, and here and there a patch of moss. Even lighting, no strong highlights, no big single feature, no horizon, no sky, no grass on top. The same density of detail everywhere, so it can repeat. Medium-dark overall: darker and more muted than grass would be, so it reads as solid ground under a bright scene.

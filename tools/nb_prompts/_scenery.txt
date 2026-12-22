@@ -1,0 +1,14 @@
+Redraw the FIRST attached picture as new, more detailed pixel-art scenery for a 2D side-scrolling game. The first picture shows {what}, on flat magenta: {frames} object(s) in a {cols} x {rows} grid (read left to right, top to bottom).
+
+KEEP EXACTLY: the same {cols} x {rows} grid, one object per cell, each object in the same place in its cell, the same overall width and height, standing on the same bottom line, seen from the same side. Do not add or remove objects.
+
+REDESIGN each object as described below. It should fill about the same outline as the old one, but it is a new drawing: do not copy the old details.
+
+Art style: match the SECOND attached picture (the game's hero, a dark armoured knight): gritty dark-fantasy pixel art, muted natural colours, strong shading, fine detail. The world is an open, windswept highland in the late afternoon: low warm golden sunlight coming from the upper right, cool teal-blue in the shade. Everything is ancient, weathered and half-ruined.
+{extra}
+Design: {design}
+
+Sheet rules (strict):
+- Background: one flat solid pure magenta colour (#FF00FF) everywhere, also between the objects and showing through every gap, window hole and space between branches. No grid lines, no borders, no ground, no grass strip under the objects, no cast shadows on the ground, no text, no labels, no characters.
+- Never use magenta, pink or purple in the objects themselves.
+- Crisp hard-edged pixel art, chunky pixels, no anti-aliasing, no blur, no soft gradients, no glow halo, limited palette.

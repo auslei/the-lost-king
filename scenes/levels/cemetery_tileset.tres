@@ -1,6 +1,6 @@
-[gd_resource type="TileSet" format=3 uid="uid://lr8kggnsun8f"]
+[gd_resource type="TileSet" format=3]
 
-[ext_resource type="Texture2D" uid="uid://c48tiwqfl11pm" path="res://assets/sprites/gothicvania-cemetery/environment/tileset.png" id="1_q3vaq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/highland/tileset.png" id="1_q3vaq"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ici40"]
 texture = ExtResource("1_q3vaq")
