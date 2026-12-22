@@ -29,10 +29,11 @@ const PITCH_WOBBLE := 0.08
 ## Plays `sound` where `at` stands. `pitch` < 1 is deeper (heavy attack), > 1 higher.
 ## The player node goes on `at`'s parent, so the sound keeps playing even if `at`
 ## is freed right away (an enemy dying).
-static func play(at: Node2D, sound: AudioStream, pitch := 1.0) -> void:
+## Returns the player node, in case you need to cut the sound short (null if nothing played).
+static func play(at: Node2D, sound: AudioStream, pitch := 1.0) -> AudioStreamPlayer2D:
 	var parent := at.get_parent()
 	if parent == null:
-		return
+		return null
 	var p := AudioStreamPlayer2D.new()
 	p.stream = sound
 	p.bus = &"SFX"
@@ -41,6 +42,7 @@ static func play(at: Node2D, sound: AudioStream, pitch := 1.0) -> void:
 	parent.add_child(p)
 	p.global_position = at.global_position
 	p.play()
+	return p
 
 
 ## The frame a menu button was last pressed (see wire_button).
@@ -73,5 +75,6 @@ static func wire_button(button: BaseButton) -> void:
 ## The tick waits until the end of the frame: if a press moved the selection
 ## (a new page opened), only the click plays.
 static func _tick() -> void:
-	if Engine.get_process_frames() != _select_frame:
+	# No tick either while a finger / mouse button is down: that tap is about to press the button.
+	if Engine.get_process_frames() != _select_frame and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		play_ui(null, MENU_MOVE)

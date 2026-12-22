@@ -3,7 +3,8 @@ extends State
 ## potion drinks, ladder climbs; switches weapons and potions.
 
 
-## The frames of the 8-frame run where a foot hits the ground.
+## The frames of the 8-frame run where a foot hits the ground. (Belongs to the run art:
+## re-check it if the run sheet is redrawn.)
 const STEP_FRAMES := [1, 5]
 var _last_step_frame := -1
 

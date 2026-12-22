@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/audio-refresh-20261222.md: a track per area,
+## Acceptance tests for docs/completed/audio-refresh-20261222.md: a track per area,
 ## boss and village music, and the sounds that were missing.
 
 const ARENA := "res://scenes/levels/arena.tscn"

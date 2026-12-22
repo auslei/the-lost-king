@@ -10,6 +10,7 @@ var _kind := "health"
 var _time := 0.0
 var _done := false
 var _wasted := false
+var _sound: AudioStreamPlayer2D
 
 
 func enter(msg := {}) -> void:
@@ -19,12 +20,14 @@ func enter(msg := {}) -> void:
 	_done = false
 	_wasted = false
 	p.play_anim(&"drink")
-	Sfx.play(p, Sfx.DRINK)
+	_sound = Sfx.play(p, Sfx.DRINK)
 
 
 func exit() -> void:
 	var p: Player = actor
 	p.sprite.modulate = Color.WHITE
+	if not _done and is_instance_valid(_sound):
+		_sound.queue_free()  # interrupted: the gulping stops too
 	if not _done and not _wasted:
 		GameState.refund_potion(_kind)
 

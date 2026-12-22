@@ -6,7 +6,8 @@ class_name Music
 ## Changing track crossfades: the old one fades out while the new one fades in.
 
 const NODE_NAME := "Music"
-## Seconds a change of track takes.
+## Seconds a change of track takes. (A const, not an @export: this class is never a node,
+## so there is no Inspector to show it in. Change it here.)
 const FADE_TIME := 1.0
 ## Where a fade starts / ends: 0.001 of full loudness (-60 dB), as good as silent.
 const SILENT := 0.001
@@ -69,6 +70,8 @@ static func _fade_volume(player: AudioStreamPlayer, from: float, to: float) -> T
 
 ## Silence (a level without music).
 static func stop() -> void:
+	if is_instance_valid(_player) and _player.is_inside_tree() and _player.playing:
+		_fade_out_copy()  # fades away instead of cutting dead
 	if is_instance_valid(_player):
 		_player.stop()
 

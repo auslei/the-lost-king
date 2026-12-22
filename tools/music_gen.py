@@ -10,7 +10,9 @@ then set loop=true in <name>.mp3.import.
 import base64, json, os, sys, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-key = next(l.split("=", 1)[1].strip() for l in open(ROOT + "/.env") if l.startswith("OPENROUTER_API_KEY="))
+key = next((l.split("=", 1)[1].strip().strip("\"'") for l in open(ROOT + "/.env") if l.startswith("OPENROUTER_API_KEY=")), "")
+if not key:
+    sys.exit("No OPENROUTER_API_KEY=... line in .env")
 name, attempt = sys.argv[1], sys.argv[2]
 # _style.txt (instrumental, mood, loop rule) is shared by every prompt.
 prompt = open("%s/tools/music_prompts/%s.txt" % (ROOT, name)).read() + "\n" + open(ROOT + "/tools/music_prompts/_style.txt").read()
@@ -29,23 +31,26 @@ try:
 except urllib.error.HTTPError as e:
     sys.exit("HTTP %d: %s" % (e.code, e.read().decode()[:500]))
 pieces, text, usage = [], [], {}
-for line in resp:
-    line = line.decode("utf-8", "replace").strip()
-    if not line.startswith("data: ") or line == "data: [DONE]":
-        continue
-    chunk = json.loads(line[6:])
-    if chunk.get("error"):
-        sys.exit("error: %s" % json.dumps(chunk["error"])[:500])
-    usage = chunk.get("usage") or usage
-    for choice in chunk.get("choices", []):
-        delta = choice.get("delta", {})
-        audio = delta.get("audio") or {}
-        if audio.get("data"):
-            pieces.append(audio["data"])
-        if audio.get("transcript"):
-            text.append(audio["transcript"])
-        if isinstance(delta.get("content"), str):
-            text.append(delta["content"])
+try:
+    for line in resp:
+        line = line.decode("utf-8", "replace").strip()
+        if not line.startswith("data: ") or line == "data: [DONE]":
+            continue
+        chunk = json.loads(line[6:])
+        if chunk.get("error"):
+            sys.exit("error: %s" % json.dumps(chunk["error"])[:500])
+        usage = chunk.get("usage") or usage
+        for choice in chunk.get("choices", []):
+            delta = choice.get("delta", {})
+            audio = delta.get("audio") or {}
+            if audio.get("data"):
+                pieces.append(audio["data"])
+            if audio.get("transcript"):
+                text.append(audio["transcript"])
+            if isinstance(delta.get("content"), str):
+                text.append(delta["content"])
+except OSError as e:  # the connection dropped: keep what already arrived (it is paid for)
+    print("stream cut short: %s" % e)
 if not pieces:
     sys.exit("no audio; text: %s" % "".join(text)[:500])
 # Each piece may be padded on its own, so decode them one by one.

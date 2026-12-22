@@ -36,8 +36,11 @@ var bounds: Rect2
 ## The last spot where the player stood on solid ground. If you die in a pit,
 ## your Ashes are left here instead of at the bottom of the pit.
 var _last_safe_position: Vector2
-## True from a boss waking until it dies (the boss track plays).
-var _boss_fight := false
+## True from a boss waking until the last awake boss dies (the boss track plays).
+var _boss_fight: bool:
+	get: return _bosses_awake > 0
+## How many bosses are awake and alive (one today; counted so a second boss can't end the music early).
+var _bosses_awake := 0
 
 
 func _ready() -> void:
@@ -148,7 +151,7 @@ func _on_player_died() -> void:
 
 
 func _set_boss_fight(on: bool) -> void:
-	_boss_fight = on
+	_bosses_awake = maxi(_bosses_awake + (1 if on else -1), 0)
 	update_music()
 
 
