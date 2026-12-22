@@ -69,6 +69,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/ram.tscn" id="67_wal4j"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hurler.tscn" id="68_xgud5"]
 [ext_resource type="PackedScene" path="res://scenes/bosses/bell_warden.tscn" id="69_yy5yb"]
+[ext_resource type="Script" path="res://scenes/world/boss_seal.gd" id="70_5qf1w"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_eb0m6"]
 shader = ExtResource("5_4mit3")
@@ -1093,3 +1094,8 @@ boss = NodePath("../Hellcat")
 from_right = true
 wall_height = 160.0
 veil_height = 160.0
+
+[node name="WellSeal" type="StaticBody2D" parent="." unique_id=1752717011 node_paths=PackedStringArray("boss")]
+position = Vector2(4528, 176)
+script = ExtResource("70_5qf1w")
+boss = NodePath("../BellWarden")

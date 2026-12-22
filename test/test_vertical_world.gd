@@ -32,9 +32,10 @@ func _load() -> void:
 
 
 ## Clears the monsters out: for the tests that are only about walking the map.
+## (Bosses stay: they sleep until their fog gate is used, and the well's grate watches one.)
 func _alone() -> void:
 	for e in level.get_children():
-		if e is Enemy:
+		if e is Enemy and not e is Boss:
 			e.queue_free()
 	await step(2)
 
@@ -299,17 +300,39 @@ func test_the_foothill_path_leads_to_the_mountain_cave_on_foot() -> void:
 	assert_true(cave.y < _spot("FoothillStart").y - 200.0, "which is well above the start")
 
 
-func test_the_well_ladder_climbs_back_to_the_village() -> void:
-	await _load()
+## Holds Up on the well ladder from the catacombs; returns how high the knight got (y).
+func _climb_the_well() -> float:
 	await _alone()
 	if not await _stand_at("WellBottom"):
-		return
+		return INF
 	var top := _spot("WellTop")
-	assert_true(_spot("WellBottom").y > 100.0 and top.y <= 0.0, "the well joins the underground to the village")
 	Input.action_press("move_up")
 	for i in 1500:
 		await step(1)
 		if level.player.global_position.y <= top.y + 2.0 and level.player.is_on_floor():
 			break
 	Input.action_release("move_up")
-	assert_near(level.player.global_position.y, top.y, 6.0, "holding Up climbs out at the top (y %d)" % level.player.global_position.y)
+	return level.player.global_position.y
+
+
+func test_the_well_ladder_climbs_back_to_the_village_once_the_warden_is_beaten() -> void:
+	GameState.defeated_bosses.append("bell_warden")
+	await _load()
+	var top := _spot("WellTop")
+	assert_true(_spot("WellBottom").y > 100.0 and top.y <= 0.0, "the well joins the underground to the village")
+	var y := await _climb_the_well()
+	assert_near(y, top.y, 6.0, "holding Up climbs out at the top (y %d)" % y)
+
+
+func test_the_well_is_barred_while_the_warden_lives() -> void:
+	await _load()
+	var y := await _climb_the_well()
+	assert_true(y > _spot("WellTop").y + 100.0, "a grate stops the climb well below the village (y %d)" % y)
+	assert_true(level.player.global_position.x > level.get_node("FogGateEast").global_position.x, "still under the village side")
+	# Beating the warden opens it, there and then.
+	var warden: Boss = level.get_node("BellWarden")
+	warden.health.take_damage(warden.health.max_health * 2.0)
+	warden.die()
+	await step(3)
+	y = await _climb_the_well()
+	assert_near(y, _spot("WellTop").y, 6.0, "with him beaten the well is open (y %d)" % y)
