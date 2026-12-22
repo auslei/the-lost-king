@@ -366,8 +366,9 @@ func set_swing_zone(heavy: bool) -> void:
 	var height := heavy_zone_top if heavy else weapon().light_zone_height
 	shape.shape.size = Vector2(length, height)
 	shape.position.x = WEAPON_START + length / 2.0
-	# Light: centred on the body (20 px up). Heavy: bottom edge on the ground.
-	shape.position.y = -height / 2.0 if heavy else -20.0
+	# Heavy: bottom edge on the ground. Light: bottom edge 4 px above it (a 32 px zone
+	# is centred on the body, 20 px up; a taller one only grows upwards).
+	shape.position.y = -height / 2.0 if heavy else -4.0 - height / 2.0
 
 
 ## Our light/heavy attack connected: earn some Focus. (Skills don't earn Focus,
@@ -384,7 +385,8 @@ func _on_hit_landed(target: Hurtbox) -> void:
 
 ## A thrown knife landed (skill.gd connects the knife's hitbox to this).
 func on_knife_landed(_target: Hurtbox) -> void:
-	hit_feel(hit_stop_skill, true)
+	if not health.is_dead():  # no freeze in the middle of your own death
+		hit_feel(hit_stop_skill, true)
 
 
 ## Hit-stop (the game freezes for `stop` seconds) and, if `shake`, a short camera shake.

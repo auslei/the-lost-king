@@ -2,7 +2,7 @@ From: docs/backlog/weapon-layer-20261216.md, docs/research/weapon-sprites-202612
 
 # Weapon identity: weapons that look, feel and are found differently
 
-Status: approved by the Human 2026-12-22 (Lance-only start; art budget up to US$3).
+Status: done 2026-12-22 (approved the same day: Lance-only start; art budget up to US$3, about US$0.17 spent).
 
 ## Motivation
 Switching weapons only changes numbers. Every weapon uses the same thrust and chop.
@@ -65,3 +65,8 @@ Hand-checked: the new animations and the banner look right in a play capture.
 - Tests that switch weapons call `carry_all_weapons()`; three old expectations were updated
   (weapon count after a bad save path, treasure count in the Cemetery, 5 more steps for the slam).
 - The knife throw also gives hit-stop. A weapon treasure over a pit pays no shards.
+
+## Outcome (2026-12-22)
+Shipped on `feature/weapon-identity`. 411 tests green. Two review rounds, findings fixed.
+New animations, pickup and banner checked in play captures. Left for the art feature: the spear
+drawn on the knight's back, real skill animations, better weapon pictures.

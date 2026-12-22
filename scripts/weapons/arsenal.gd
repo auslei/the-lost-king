@@ -17,11 +17,16 @@ func _ready() -> void:
 	# Weapons found in the world (e.g. boss drops) join the starting ones.
 	for path in GameState.found_weapons:
 		_add_path(path)
-	GameState.weapon_found.connect(_add_path)  # picked up while playing
-	# The save may name a weapon you don't carry (held in the Arena test room, or a removed
-	# file): forget it, or it would jump into your hand the moment you found it.
-	if weapons.all(func(w): return w.resource_path != GameState.held_weapon):
-		GameState.held_weapon = ""
+	GameState.weapon_found.connect(_on_weapon_found)  # picked up while playing
+
+
+## Finding a weapon never changes the one in your hand. (The save can name a weapon you
+## didn't carry until now, e.g. one held in the Arena test room: it must not jump into your hand.)
+func _on_weapon_found(path: String) -> void:
+	var in_hand := current()
+	_add_path(path)
+	if current() != in_hand:
+		GameState.held_weapon = in_hand.resource_path
 
 
 func _add_path(path: String) -> void:

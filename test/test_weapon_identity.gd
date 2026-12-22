@@ -338,3 +338,19 @@ func test_two_banners_in_a_row_keep_the_second_one_up() -> void:
 	await step(15)
 	assert_true(hud.banner.visible and hud.banner.modulate.a > 0.9, "the second banner is still fully shown")
 	hud.queue_free()
+
+
+func test_guarding_against_a_wall_does_not_walk_on_the_spot() -> void:
+	await _spawn_player()
+	var wall := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(16, 200)
+	shape.shape = rect
+	wall.add_child(shape)
+	wall.position = Vector2(-170, -100)
+	world.add_child(wall)
+	Input.action_press("block")
+	Input.action_press("move_right")
+	await step(90)  # walks up to the wall and keeps pushing
+	assert_true(player.sprite.animation == &"block", "pushing a wall: guard pose, no shuffle (%s)" % player.sprite.animation)
