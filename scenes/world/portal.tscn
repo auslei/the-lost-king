@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/portal.gd" id="1_portl"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_portl"]
+size = Vector2(28, 40)
+
+[node name="Portal" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_portl")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_portl")
+
+[node name="Prompt" type="Label" parent="."]
+offset_left = -16.0
+offset_top = -96.0
+offset_right = -16.0
+offset_bottom = -96.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Up/Y  Enter"

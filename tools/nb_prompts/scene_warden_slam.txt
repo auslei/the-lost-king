@@ -1,0 +1,4 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: the same towering BELL WARDEN boss (deep-hooded dark grey-green robe, bronze mask, corroded bronze armour, a great cracked bronze bell on a long iron chain), 4 frames in a 4 x 1 row.
+Frame 1: LIFT, he raises the great bell high above his head with both arms, standing tall. Frame 2: SLAM, the bell driven down onto the ground right in front of his feet, his body bent double over it. Frame 3: TOLL, standing upright, holding the bell up in front of his chest by its crown with one hand and striking it with his other fist, head thrown back. Frame 4: STAGGERED, down on one knee, bell on the ground, head bowed, one hand on the bell.

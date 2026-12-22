@@ -51,7 +51,7 @@ func physics_update(delta: float) -> void:
 				e.set_color(e.normal_color())
 				e.hitbox.activate(blast_damage)
 				Spark.spawn(e, Vector2.ZERO, WARN, blast_radius)
-				Sfx.play(e, Sfx.RISE, 1.6)
+				Sfx.play(e, Sfx.SHRIEK)
 		Phase.BLAST:
 			if _time >= blast_time:
 				machine.change_to(&"Idle")

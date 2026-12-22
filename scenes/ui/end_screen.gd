@@ -3,6 +3,7 @@ extends CanvasLayer
 ## The end of the game (for now): the screen fades to black, "To be continued..."
 ## appears, and any button (or a tap) goes back to the title. The save stays,
 ## so Continue puts you back at your last shrine.
+## The words can be changed: EndScreen.open(level, ["Big title", "smaller line", ...]).
 
 const TITLE := "res://scenes/ui/title_screen.tscn"
 
@@ -11,12 +12,18 @@ const TITLE := "res://scenes/ui/title_screen.tscn"
 ## Seconds before a button press counts (so a held button doesn't skip the screen).
 @export var wait_before_input := 2.0
 
+## What the screen says: the first line is the big title, the rest are small.
+var lines: Array = ["To be continued...", "Thank you for playing The Lost King"]
+
 var _ready_for_input := false
 
 
 ## Shows the end screen over `level` and pauses the game behind it.
-static func open(level: Node) -> EndScreen:
+## `words` = [title, smaller lines...]; leave it empty for the usual words.
+static func open(level: Node, words: Array = []) -> EndScreen:
 	var screen := EndScreen.new()
+	if not words.is_empty():
+		screen.lines = words
 	level.add_child(screen)
 	return screen
 
@@ -36,8 +43,11 @@ func _ready() -> void:
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	black.add_child(box)
-	_label(box, "To be continued...", 24, Color(1.0, 0.85, 0.5))
-	_label(box, "Thank you for playing The Lost King", 8, Color(0.8, 0.8, 0.8))
+	for i in lines.size():
+		if i == 0:
+			_label(box, lines[i], 24, Color(1.0, 0.85, 0.5))
+		else:
+			_label(box, lines[i], 8, Color(0.8, 0.8, 0.8))
 	var hint := _label(box, "Press any button", 8, Color(0.6, 0.6, 0.6))
 	hint.name = "Hint"
 	hint.modulate.a = 0.0
@@ -56,6 +66,13 @@ func _label(parent: Node, text: String, size: int, color: Color) -> Label:
 	l.add_theme_color_override("font_color", color)
 	parent.add_child(l)
 	return l
+
+
+## For tests: the words on the screen.
+func texts() -> Array[String]:
+	var out: Array[String] = []
+	out.assign(lines)
+	return out
 
 
 ## True once a button press will be taken. For tests.

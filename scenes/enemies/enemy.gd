@@ -40,6 +40,12 @@ signal died
 ## The biggest drop (pixels) a walker will step down to follow you. Anything
 ## deeper — or a pit with no floor at all — counts as a ledge and it stops.
 @export var max_step_down := 72.0
+## Walking downhill, Godot pulls a walker back onto the ground if it is within this many
+## pixels below its feet; otherwise it would hop down a slope in little falls.
+@export var slope_snap := 8.0
+## The steepest ground (degrees) that still counts as floor. The steep slope tiles are
+## exactly 45, so this needs to be a little more.
+@export var steepest_floor := 50.0
 
 @export_group("Melee attack")
 ## Starts a swing when the player is this close.
@@ -86,6 +92,7 @@ signal died
 @export var slide_off_speed := 150.0
 
 const CLEAR_LOOK := 24.0  # px: wider than two half-bodies, see slide_off_heads()
+const SINK_SPEED := 60.0  # px/s: how fast the picture settles onto a slope, see plant_feet()
 
 var _solid_when_clear := false  # waiting for the player to step out before turning solid
 
@@ -124,6 +131,10 @@ func _ready() -> void:
 	set_solid(solid and not starts_dormant)  # buried ones turn solid when they rise
 	if not flying:
 		set_collision_mask_value(6, true)  # walkers stand on one-way platforms too
+	# Slopes (Godot's own CharacterBody2D settings; the Player sets the same three).
+	floor_snap_length = slope_snap
+	floor_max_angle = deg_to_rad(steepest_floor)
+	floor_constant_speed = true  # same speed uphill and downhill as on the flat
 
 
 func _physics_process(delta: float) -> void:
@@ -138,6 +149,7 @@ func _physics_process(delta: float) -> void:
 		set_solid(true)
 	if not machine.is_in(&"Dead"):
 		slide_off_heads(self, func(c): return c is Player, slide_off_speed * delta)
+	plant_feet(self, body, delta)
 
 
 # ---------- Toolbox for states ----------
@@ -183,6 +195,19 @@ static func slide_off_heads(body: CharacterBody2D, is_head: Callable, step: floa
 			return
 
 
+## Our collision shape is a box, and a box rests on a slope by one bottom corner, so
+## its middle hangs a few pixels in the air. This draws the character (`pivot`, its
+## "Body" node) that much lower, so the feet look planted. Only the picture moves: on
+## flat ground and in the air the amount is 0. Used by Player and Enemy.
+static func plant_feet(body: CharacterBody2D, pivot: Node2D, delta: float) -> void:
+	var sink := 0.0
+	var shape_node := body.get_node_or_null("Collision") as CollisionShape2D
+	if body.is_on_floor() and shape_node and shape_node.shape is RectangleShape2D:
+		var normal := body.get_floor_normal()  # points straight out of the ground
+		sink = shape_node.shape.size.x / 2.0 * absf(normal.x / normal.y)
+	pivot.position.y = move_toward(pivot.position.y, sink, SINK_SPEED * delta)
+
+
 func player() -> Node2D:
 	return get_tree().get_first_node_in_group("player")
 
@@ -226,6 +251,7 @@ func keep_off_ledges() -> bool:
 		return false
 	var from := global_position + Vector2(signf(velocity.x) * ledge_look_ahead, -4.0)
 	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 4.0 + max_step_down), 1 | 32)  # world + platforms
+	ray.hit_from_inside = true  # walking uphill, the look-ahead point is inside the slope: that is ground too
 	if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 		velocity.x = 0.0
 		return true

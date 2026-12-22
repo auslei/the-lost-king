@@ -1,0 +1,5 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: a CARRION CROW, 4 frames in a 4 x 1 row: a FLYING cycle.
+Design: a large, ragged carrion crow, bigger than a normal crow: dusty charcoal-black feathers with a grey-brown sheen, tattered wing tips, a heavy pale bone-coloured hooked beak, one pale yellow eye, a bald scarred patch on its neck, grey talons.
+The animation: flapping in place in the air: wings up, wings level, wings down, wings level. Body roughly horizontal, legs tucked.

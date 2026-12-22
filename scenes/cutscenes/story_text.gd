@@ -7,6 +7,7 @@ const WANDERER := "Old Wanderer"
 const ELDER := "Elder Tobin"
 const MARA := "Mara"
 const BRAM := "Bram"
+const GARRICK := "Old Garrick"
 
 ## The knight wakes at the shrine (first time the game starts).
 const INTRO := [
@@ -37,12 +38,14 @@ const FOG_WARNING := [
 ]
 
 
-## --- Hollowmere, the village past Ashmaw's yard ---
+## --- Hollowmere, the village past the Bell Warden's yard ---
+## (The village can also be reached through the catacombs and the well, so nobody here
+## says that a boss is dead.)
 
 ## The village elder: what happened to the King.
 const ELDER_FIRST := [
-	[ELDER, "A knight... walking in from the cemetery road? Then the Grave Cat is dead."],
-	[ELDER, "Ashmaw kept us shut in Hollowmere for longer than I can count."],
+	[ELDER, "A knight... come in from the cemetery? Nobody has, since the Bell Warden took the road."],
+	[ELDER, "His bell has kept us shut in Hollowmere for longer than I can count."],
 	[KNIGHT, "I'm looking for the King."],
 	[ELDER, "The King? He passed through here once. Before the light began to fail."],
 	[ELDER, "He stayed a night in the old Weaver house, at the end of the street."],
@@ -52,7 +55,7 @@ const ELDER_REPEAT := [ELDER, "The Weaver house. The King slept there, once."]
 
 ## Mara: thanks, and a hint about the secret walls.
 const MARA_FIRST := [
-	[MARA, "You're the one who slew the beast? Thank you. Truly."],
+	[MARA, "You came through the graves? Past the Warden and all the dead? Thank you for coming. Truly."],
 	[MARA, "My brother used to hide in the cemetery as a boy."],
 	[MARA, "He swore some of the old walls there were hollow. Strike one hard enough, and it crumbles."],
 	[MARA, "He found shards and sapphires behind them. Or so he said."],
@@ -67,6 +70,22 @@ const BRAM_FIRST := [
 	[BRAM, "There's a ladder round the side. Up to the roof. Look at the windows."],
 ]
 const BRAM_REPEAT := [BRAM, "From above. The roof windows."]
+
+## Old Garrick keeps the gate at the end of the street: the way out of this land.
+const GARRICK_FIRST := [
+	[KNIGHT, "That light. What is it?"],
+	[GARRICK, "The Pilgrim Gate. It was dark all my life, until the bell fell silent."],
+	[GARRICK, "The King walked through it, they say, and the road beyond took him."],
+	[KNIGHT, "Then that is my road too."],
+	[GARRICK, "Maybe so. But it opens one way. Finish what you have to do here first."],
+]
+const GARRICK_REPEAT := [GARRICK, "The gate opens one way. Go through when you are ready."]
+
+## What the gate asks, and what the screen says after it (the end of the demo).
+const PORTAL_QUESTION := "Step through the Pilgrim Gate?\nThis ends stage 1."
+const PORTAL_YES := "Step through"
+const PORTAL_NO := "Not yet"
+const STAGE_END := ["Stage 1 complete", "The next stage is coming soon.", "Thank you for playing the demo."]
 
 ## The hidden door: a loose shutter on the Weaver house roof. The end of the game for now.
 const HIDDEN_DOOR := [

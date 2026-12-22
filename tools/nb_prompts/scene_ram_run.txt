@@ -1,0 +1,5 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: a CRAG RAM, 6 frames in a 3 x 2 grid: a RUN cycle.
+Design: a massive wild mountain ram, as tall as a man's chest: shaggy dirty-cream and grey-brown wool matted with burrs, a dark face, huge thick curled horns of ridged grey-brown horn (one chipped), heavy shoulders, thin strong dark legs with cloven hooves, a pale amber eye with a slit pupil, scars on its flank.
+The animation: a heavy galloping run, six frames of a gallop cycle, head held level.

@@ -1,0 +1,4 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: the same large ragged CARRION CROW (charcoal feathers, pale hooked beak, yellow eye), 4 frames in a 4 x 1 row.
+Frame 1: PERCHED, standing on its feet with wings folded, hunched, head turned to look ahead. Frame 2: perched and CAWING, beak wide open, neck stretched up, wings half raised (a warning). Frame 3: DIVING, wings swept back in a V, body angled steeply down to the right, talons thrust forward, beak open. Frame 4: HIT, tumbling in the air, wings askew, a few loose feathers.

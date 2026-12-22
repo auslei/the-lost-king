@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/chest.gd" id="1_chest"]
+[ext_resource type="Texture2D" path="res://assets/sprites/highland/chest.png" id="2_cpfxo"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_chest"]
+size = Vector2(40, 32)
+
+[node name="Chest" type="Node2D" unique_id=74368656]
+script = ExtResource("1_chest")
+texture = ExtResource("2_cpfxo")
+
+[node name="Zone" type="Area2D" parent="." unique_id=276804540]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Zone" unique_id=1859177894]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_chest")
+
+[node name="Prompt" type="Label" parent="." unique_id=178264021]
+offset_left = -18.0
+offset_top = -36.0
+offset_right = -18.0
+offset_bottom = -36.0
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Up/Y  Open"

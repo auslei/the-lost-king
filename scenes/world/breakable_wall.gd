@@ -10,6 +10,9 @@ extends StaticBody2D
 ## the enemy-hurtbox layer, so the player's attacks reach it; enemies' attacks
 ## don't (and only the player's hits count, see _on_hurt). Hitting it earns no Focus.
 
+## Sent when the last hit lands and the wall crumbles.
+signal broken
+
 const TILE := 16
 ## How far (px) the wall wobbles sideways when hit.
 const SHAKE := 2.0
@@ -29,6 +32,11 @@ const DUST := Color(0.55, 0.48, 0.42)
 @export var region := Rect2(80, 80, 16, 16):
 	set(value):
 		region = value
+		queue_redraw()
+## How dark the crack is (0 = no crack, 1 = black). Keep it faint: it is the only hint.
+@export_range(0.0, 1.0) var crack_strength := 0.25:
+	set(value):
+		crack_strength = value
 		queue_redraw()
 @export var hits_to_break := 3
 ## Unique name, e.g. "cemetery_crypt". Empty = it can't be remembered and comes back on reload.
@@ -82,11 +90,12 @@ func _on_hurt(hit: Hitbox) -> void:
 	for i in 6:
 		var at := Vector2(randf() * size.x, randf() * size.y)
 		Spark.spawn(get_parent(), global_position + at, DUST, 16.0)
-	Sfx.play(self, Sfx.KILL, 0.5)
+	Sfx.play(self, Sfx.CRUMBLE)
 	$Shape.set_deferred("disabled", true)
 	if wall_id != "":
 		GameState.set_flag(flag())
 		GameState.save()
+	broken.emit()  # after the flag is set, so listeners can ask the save
 	queue_free()
 
 
@@ -108,7 +117,7 @@ func _draw() -> void:
 			for y in size_tiles.y:
 				draw_texture_rect_region(texture, Rect2(_shake + x * TILE, y * TILE, TILE, TILE), region)
 	# The crack: a thin dark zigzag down the middle, easy to miss.
-	var crack := Color(0, 0, 0, 0.35)
+	var crack := Color(0, 0, 0, crack_strength)
 	var points := PackedVector2Array()
 	var steps := size_tiles.y * 2
 	for i in steps + 1:

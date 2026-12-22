@@ -151,6 +151,15 @@ signal potion_refused
 ## Safety net (s): platforms become solid again after this, even mid-drop.
 @export var drop_max_time := 0.5
 
+@export_group("Slopes")
+## Walking downhill, the ground drops away under our feet every frame. Godot pulls us
+## back down onto it if it is within this many pixels; otherwise we'd hop down in little
+## falls. Must be more than the fastest move (a roll) drops in one frame on the steepest slope.
+@export var slope_snap := 8.0
+## The steepest ground (degrees) that still counts as floor. The steep slope tiles are
+## exactly 45, so this needs to be a little more. Anything steeper is a wall.
+@export var steepest_floor := 50.0
+
 @export_group("Getting hit")
 @export var hurt_time := 0.35
 @export var knockback_speed := 110.0
@@ -212,6 +221,10 @@ var _base_focus: float
 
 func _ready() -> void:
 	add_to_group("player")  # enemies find us with get_first_node_in_group("player")
+	# Slopes (these three are Godot's own CharacterBody2D settings; see the "Slopes" exports).
+	floor_snap_length = slope_snap
+	floor_max_angle = deg_to_rad(steepest_floor)
+	floor_constant_speed = true  # same speed uphill and downhill as on the flat
 	hurtbox.hurt.connect(_on_hurt)
 	hitbox.landed.connect(_on_hit_landed)
 	skill_hitbox.landed.connect(_on_hit_landed)
@@ -267,6 +280,7 @@ func _physics_process(delta: float) -> void:
 	# Enemies are solid, so you could land on one's head and stand out of its reach: slide off.
 	if not machine.is_in(&"Dead") and not machine.is_in(&"Scripted"):
 		Enemy.slide_off_heads(self, func(c): return c is Enemy, enemy_slide_off_speed * delta)
+	Enemy.plant_feet(self, body, delta)
 
 
 # ---------- Potions ----------
@@ -374,7 +388,9 @@ func set_swing_zone(heavy: bool) -> void:
 ## Our light/heavy attack connected: earn some Focus. (Skills don't earn Focus,
 ## or one skill could pay for the next.)
 func _on_hit_landed(target: Hurtbox) -> void:
-	if machine.is_in(&"Attack") and not target.owner is BreakableWall:  # walls give no Focus
+	# Walls give no Focus, and neither does a hit that a shield stopped (the Deserter's `guards`).
+	var stopped: bool = target.owner.has_method(&"guards") and target.owner.guards(hitbox)
+	if machine.is_in(&"Attack") and not target.owner is BreakableWall and not stopped:
 		focus.gain(focus_per_hit)
 	if machine.is_in(&"Attack"):
 		var heavy: bool = machine.current.is_heavy()

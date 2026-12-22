@@ -39,9 +39,12 @@ Drag a `.tscn` from FileSystem onto the view. It lands where you drop it.
 | `ladder.tscn` | Climbable ladder (pad: use the stick to climb down) | `height_tiles` | Position = its **top**. The top must be a one-way platform (a gap in solid floor does not work). Not over a shrine/NPC/door (Up also interacts) |
 | `breakable_wall.tscn` | Looks like wall, crumbles after a few hits, stays broken | `size_tiles`, `hits_to_break`, **`wall_id`** | Position = top-left. `wall_id` must be unique |
 | `treasure.tscn` | A reward you can take only once | **`once_id`**, `kind` (Ashes, shard, rare shard, red/blue sapphire), `amount` | `once_id` required and unique. Needs a floor below (the pickup falls) |
+| `chest.tscn` | A chest you open with interact; pays once | **`once_id`**, `ashes`, `shards`, `rare_shards`, `red_sapphires`, `blue_sapphires`, `weapon` | Position = bottom-middle, on a floor. `once_id` required and unique. A weapon is handed over at once |
+| `torch.gd` (add a Node2D, attach the script) | A wall torch: flame and a pool of light. Picture only | `light_radius`, `light_color`, `flicker` | Put it under **Decor** so it sits behind characters |
+| `look_zone.gd` (Node2D + script) | Inside its box the screen gets its own colour filter and fog | `size`, `grade`, `fog` | Position = top-left. Caves use `scenes/fx/cave_grade.tres`, fog off |
 | `shrine.tscn` | Checkpoint: rest, save, level up | **`shrine_id`** | `shrine_id` unique |
 | `hidden_door.tscn` | Secret way in; ends the game ("To be continued") | — | Place it over a window/door in the background |
-| `fog_gate.tscn` | Boss fog wall | `boss` (pick the boss node) | — |
+| `fog_gate.tscn` | Boss fog wall | `boss` (pick the boss node), `from_right` (you arrive from its right side), `wall_height`, `veil_height` | Keep `wall_height` inside the room, or the wall pokes into the floor above. One boss can have a gate on each side |
 | `trigger_zone.tscn` | Plays a cutscene when you walk in | `cutscene` | — |
 
 **Enemies** (`scenes/enemies/`, bosses in `scenes/bosses/`)
@@ -53,7 +56,12 @@ Drag a `.tscn` from FileSystem onto the view. It lands where you drop it.
 | `hell_beast.tscn` | Rooted, spits 3 fireballs | On a ledge it guards |
 | `fire_skull.tscn` | Floats, flares, swoops | In the air |
 | `dark_ghost.tscn` | Vanishes, reappears beside you, shrieks | Anywhere (passes walls) |
-| `bosses/hellcat.tscn` | Ashmaw, the boss | Behind a fog gate |
+| `deserter.tscn` | Shield stops hits from the front (a heavy blow breaks the guard); long spear thrust | On the ground, above ground |
+| `crow.tscn` | Sits still, caws, dives, climbs back up | Perched: on the ground or a ledge (y about 10 above it), above ground |
+| `ram.tscn` | Paws the ground, then charges; a wall stuns it | Mountain slopes and terraces, with room to run |
+| `hurler.tscn` | Never walks: lobs rocks from far, shoves up close | Mountain terraces and caves (low roof: lower `flight_time` on its `Throw` node) |
+| `bosses/hellcat.tscn` | Ashmaw, the boss of the deep hall | Behind a fog gate |
+| `bosses/bell_warden.tscn` | The Bell Warden: swing, slam, and a ground shock wave in phase 2 | Behind a fog gate, on a flat floor (the wave stops at slopes) |
 
 Every enemy has its numbers in the Inspector (health, damage, speeds, Ashes reward…). Hover a setting to read what it does.
 
@@ -62,6 +70,9 @@ Every enemy has its numbers in the Inspector (health, damage, speeds, Ashes rewa
 **Decoration**: drag any picture (`.png`) from `assets/sprites/…/props/` or `sliced-objects/` onto the level's **Decor** node. It's just a picture: no collision.
 
 ### Rules that matter
+- **Who lives where:** deserters and crows above ground, rams and hurlers on the mountain (x < 0), the older six underground. `test/test_vertical_monsters.gd` checks it.
+- **Slopes** are tiles in row 4 of the sheet (45°: columns 14–15; gentle: 16–19). Put the matching row-3 cell above and row-5 cell below each one, or the grass shows a step. Changing the ground means new numbers in `test_highland_scenery.gd` (`GROUND_CELLS`, `GROUND_HASH`).
+- **Keep monsters about 160 px away from shrines**, so nobody is attacked the moment they wake there.
 - **Enemies go directly under the level** (in the Scene panel they sit under the level's root, not inside another node). Otherwise falling into a pit won't kill them.
 - **Ids must be unique**: every `wall_id`, `once_id` and `shrine_id`. Two the same and the game mixes them up.
 - **A ladder's top must be a one-way platform.** Climbing passes through platforms, not solid tiles: over a gap in a solid floor you fall back down.

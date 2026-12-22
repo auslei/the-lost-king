@@ -1,0 +1,5 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: the BELL WARDEN, a boss, 4 frames in a 4 x 1 row: an IDLE and WALK set.
+Design: a towering guardian of a ruined chapel, more than twice the height of a man: a huge figure in a long, heavy, weather-stained hooded robe of dark grey-green wool over corroded bronze-green plate armour on the shoulders, forearms and shins. The hood is deep and the face is a dark void with a plain tarnished bronze mask, no mouth. In both hands he drags a GREAT BRONZE BELL, as big as a barrel, green with verdigris and cracked, on a long thick iron chain: the bell is his weapon. Prayer cords, small candles stuck on with wax on his shoulders, moss and ivy on the robe hem.
+Frame 1: standing, bell resting on the ground beside him, chain slack. Frame 2: standing, breathing, shoulders raised. Frame 3: a slow heavy step forward, dragging the bell. Frame 4: the other step, bell dragging behind.

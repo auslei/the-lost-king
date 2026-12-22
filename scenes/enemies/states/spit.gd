@@ -77,4 +77,4 @@ func _spit(e: Enemy) -> void:
 	var from := e.global_position + Vector2(mouth.x * e.facing(), mouth.y)
 	ball.setup(from, Vector2(e.facing() * fireball_speed, 0.0), e.attack_damage)
 	e.get_parent().add_child(ball)
-	Sfx.play(e, Sfx.ATTACK, 0.6)
+	Sfx.play(e, Sfx.SPIT)
