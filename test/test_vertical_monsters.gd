@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for steps 2-4 of the vertical world (docs/plans/vertical-world-20261222.md):
+## Acceptance tests for steps 2-4 of the vertical world (docs/completed/vertical-world-20261223.md):
 ## the two ground monsters, the two mountain monsters, the Bell Warden and the Hellcat's new den.
 ## Owned by the Orchestrator: Developers make these pass and do not edit them.
 ## The room: a flat floor, top at y = 0 (x -800..800), walls at both ends. The knight stands at x = 0.

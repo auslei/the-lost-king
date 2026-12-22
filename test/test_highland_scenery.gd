@@ -129,7 +129,7 @@ func test_every_prop_stands_on_its_spot() -> void:
 # ---------- 4. Ground collides where it did ----------
 
 func test_ground_is_where_it_was() -> void:
-	# The vertical world (docs/plans/vertical-world-20261222.md) repainted the map around the old
+	# The vertical world (docs/completed/vertical-world-20261223.md) repainted the map around the old
 	# strip, so this no longer fingerprints every tile: it checks the old surface at known spots.
 	await _load(CEMETERY)
 	var ground := (scene as Level).ground

@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/vertical-world-20261222.md, step 1: one map with a
+## Acceptance tests for docs/completed/vertical-world-20261223.md, step 1: one map with a
 ## mountain above and an underground below, slopes, chests, and a look per layer.
 ## The Cemetery has a `Markers` node with named Marker2D spots; the tests stand on those.
 ## (Developers: read-only. Only the Orchestrator changes this file, with the plan.)

@@ -1,6 +1,6 @@
 extends TestCase
 ## Look per layer (LookZone + Level.update_look) and tall-map support in Level:
-## docs/plans/vertical-world-20261222.md, step 1, sections 2 and 3.
+## docs/completed/vertical-world-20261223.md, step 1, sections 2 and 3.
 
 const ARENA := "res://scenes/levels/arena.tscn"
 const SHADER := "res://scenes/fx/atmosphere.gdshader"
