@@ -72,8 +72,10 @@ signal potion_refused
 @export var slam_recover := 0.35
 ## Throw (daggers): a knife flies straight ahead at this speed (px/s).
 @export var knife_speed := 320.0
-## The knife drops out of the air after flying this far (px): about half a screen.
+## The knife vanishes after flying this far (px): about half a screen.
 @export var knife_range := 240.0
+## How high above your feet the knife flies (px). Low enough to hit a hound.
+@export var knife_height := 16.0
 ## How long the knight stays in the throwing pose (s).
 @export var throw_recover := 0.25
 

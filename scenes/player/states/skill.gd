@@ -16,8 +16,8 @@ var _time := 0.0
 var _hits := 0  # whether the slam has landed (0 or 1)
 
 const KNIFE := preload("res://scenes/player/knife.tscn")
-## Where the knife leaves the hand (y = 0 is at the feet): low enough to hit a hound too.
-const KNIFE_START := Vector2(14, -16)
+## How far in front of the knight the knife appears (px). Its height is Player.knife_height.
+const KNIFE_AHEAD := 14.0
 var _ghost_timer := 0.0
 
 
@@ -41,9 +41,9 @@ func enter(_msg := {}) -> void:
 			var knife: Node2D = KNIFE.instantiate()
 			knife.color = p.weapon().tint
 			knife.max_range = p.knife_range
-			knife.setup(p.global_position + Vector2(p.facing() * KNIFE_START.x, KNIFE_START.y),
-				Vector2(p.facing() * p.knife_speed, 0.0), p.skill_damage)
+			knife.setup(Vector2.ZERO, Vector2(p.facing() * p.knife_speed, 0.0), p.skill_damage)
 			p.get_parent().add_child(knife)
+			knife.global_position = p.global_position + Vector2(p.facing() * KNIFE_AHEAD, -p.knife_height)
 		_:
 			push_error("Unknown skill '%s' on %s" % [_skill, p.weapon().display_name])
 

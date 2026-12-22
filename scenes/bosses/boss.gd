@@ -51,12 +51,6 @@ func wake() -> void:
 	machine.change_to(engage_state)
 
 
-## A sleeping boss can't be hurt: no chipping it down from outside the fog gate.
-func _on_hurt(hit: Hitbox) -> void:
-	if awake:
-		super(hit)
-
-
 func _on_health_changed(current: float, maximum: float) -> void:
 	if phase == 1 and current > 0.0 and current <= maximum * phase_two_at:
 		phase = 2

@@ -63,5 +63,8 @@ Hand-checked: knife and gold combo arc are visible in a play capture.
   removed at the attic, cave and right-end roof; a fire skull moved). They look like editor edits by the
   Human and were kept as they were; they are outside this plan's "stay solid" assumption.
 
+- Known and left as is (review round 2): like every other `OneWayPlatform`, the three ledges no longer
+  stop projectiles (fireballs, orbs, the knife). A knife stops at a `BreakableWall` without damaging it.
+
 ## Outcome (2026-12-22)
 Shipped on `feature/combat-tweaks`. 390 tests green. Knife and gold combo arc checked in a play capture.
