@@ -56,32 +56,36 @@ func test_the_knight_walks_up_and_down_a_slope_without_jumping() -> void:
 		return
 	var top := _spot("SlopeTop")
 	var foot := level.player.global_position
-	assert_true(top.y < foot.y - 60.0 and top.x > foot.x, "the slope climbs to the right by a good height")
+	assert_true(top.y < foot.y - 60.0, "the slope climbs a good height")
+	# The mountain is west of the start, so its slopes climb to the left; the test works either way.
+	var uphill := "move_right" if top.x > foot.x else "move_left"
+	var downhill := "move_left" if top.x > foot.x else "move_right"
+	var way := signf(top.x - foot.x)
 	assert_true(level.player.is_on_floor(), "standing at the foot")
 	await step(40)
 	assert_near(level.player.global_position.x, foot.x, 1.0, "he does not slide while standing still")
-	Input.action_press("move_right")
+	Input.action_press(uphill)
 	var airborne := 0
 	for i in 600:
 		await step(1)
 		if not level.player.is_on_floor():
 			airborne += 1
-		if level.player.global_position.x >= top.x:
+		if (level.player.global_position.x - top.x) * way >= 0.0:
 			break
-	Input.action_release("move_right")
-	assert_true(level.player.global_position.x >= top.x, "holding Right alone gets him to the top (x %d of %d)" % [level.player.global_position.x, top.x])
+	Input.action_release(uphill)
+	assert_true((level.player.global_position.x - top.x) * way >= 0.0, "holding one direction alone gets him to the top (x %d of %d)" % [level.player.global_position.x, top.x])
 	assert_near(level.player.global_position.y, top.y, 12.0, "and he is at the top's height")
 	assert_true(airborne <= 6, "he stayed on the ground going up (%d frames in the air)" % airborne)
-	Input.action_press("move_left")
+	Input.action_press(downhill)
 	airborne = 0
 	for i in 600:
 		await step(1)
 		if not level.player.is_on_floor():
 			airborne += 1
-		if level.player.global_position.x <= foot.x:
+		if (level.player.global_position.x - foot.x) * way <= 0.0:
 			break
-	Input.action_release("move_left")
-	assert_true(level.player.global_position.x <= foot.x, "and Left walks him back down")
+	Input.action_release(downhill)
+	assert_true((level.player.global_position.x - foot.x) * way <= 0.0, "and the other direction walks him back down")
 	assert_true(airborne <= 6, "without hopping (%d frames in the air)" % airborne)
 
 
@@ -144,7 +148,10 @@ func test_a_chest_pays_its_contents_once() -> void:
 	var sword := "res://data/weapons/greatsword.tres"
 	var chest := _chest({"once_id": "test_chest", "ashes": 150, "shards": 2, "rare_shards": 1, "red_sapphires": 1, "blue_sapphires": 2, "weapon": load(sword)})
 	await _stand_at("SlopeFoot")
-	var before := {"ashes": GameState.ashes, "shards": GameState.shards, "rare": GameState.rare_shards}
+	collect_drops(level)  # the level's own treasures lie about as pickups: bank them first
+	await step(2)
+	var before := {"ashes": GameState.ashes, "shards": GameState.shards, "rare": GameState.rare_shards,
+			"red": GameState.sapphires.health, "blue": GameState.sapphires.mana}
 	await step(30)
 	assert_true(not chest.opened and GameState.ashes == before.ashes and not sword in GameState.found_weapons, "walking up to it does not open it")
 	Input.action_press("interact")
@@ -156,7 +163,7 @@ func test_a_chest_pays_its_contents_once() -> void:
 	await step(2)
 	assert_true(GameState.ashes == before.ashes + 150, "150 Ashes (%d)" % (GameState.ashes - before.ashes))
 	assert_true(GameState.shards == before.shards + 2 and GameState.rare_shards == before.rare + 1, "2 shards and 1 rare shard")
-	assert_true(GameState.sapphires.health == 1 and GameState.sapphires.mana == 2, "1 red and 2 blue sapphires (%s)" % [GameState.sapphires])
+	assert_true(GameState.sapphires.health == before.red + 1 and GameState.sapphires.mana == before.blue + 2, "1 red and 2 blue sapphires (%s)" % [GameState.sapphires])
 	assert_true(sword in GameState.found_weapons, "and the greatsword")
 	chest.open()
 	await step(90)
@@ -266,15 +273,17 @@ func test_the_foothill_path_leads_to_the_mountain_cave_on_foot() -> void:
 	if not await _stand_at("FoothillStart"):
 		return
 	var cave := _spot("MountainCave")
-	Input.action_press("move_right")
+	var way := signf(cave.x - level.player.global_position.x)  # the mountain is west of the start
+	var action := "move_right" if way > 0.0 else "move_left"
+	Input.action_press(action)
 	for i in 1800:
 		await step(1)
-		if level.player.global_position.x >= cave.x:
+		if (level.player.global_position.x - cave.x) * way >= 0.0:
 			break
-	Input.action_release("move_right")
-	assert_true(level.player.global_position.x >= cave.x, "holding Right from the foothill reaches the cave (x %d of %d)" % [level.player.global_position.x, cave.x])
+	Input.action_release(action)
+	assert_true((level.player.global_position.x - cave.x) * way >= 0.0, "holding one direction from the foothill reaches the cave (x %d of %d)" % [level.player.global_position.x, cave.x])
 	assert_near(level.player.global_position.y, cave.y, 24.0, "at the cave's height")
-	assert_true(cave.y < _spot("FoothillStart").y - 200.0, "which is well above the village")
+	assert_true(cave.y < _spot("FoothillStart").y - 200.0, "which is well above the start")
 
 
 func test_the_well_ladder_climbs_back_to_the_village() -> void:

@@ -52,8 +52,8 @@ Monster and boss ideas, to confirm at each step (our own designs):
 ```
  y -1300   .................................. PEAK (chest: rare gems) .....
            mountain: slopes + ledges + 2 caves (chest: Ashes; shrine)
- y  -200   ...................... foothill slope starts east of the village
- y     0   START - graves - hill - boss gate - arena - village - foothill ->
+ y  -200   <- foothill slope starts just west of the START
+ y     0   foothill - START - graves - hill - boss gate - arena - village
            pit drop        hill crypt stairs          village well (ladder)
  y  +150   CATACOMBS: three joined halls under the graves and hill
            (chest: daggers; chest: greatsword; shrine; all current monsters)
@@ -71,13 +71,15 @@ Monster and boss ideas, to confirm at each step (our own designs):
    setting and the fog can be switched off. Underground = dark and cold (the "Ash" look), no sky.
 4. **Chests.** New world piece `Chest`: closed until the knight interacts; then opens, pays out its list
    (Ashes, shards, rare shards, red and blue sapphires, a weapon) and stays open for good (`once_id`). Own art.
-5. **The map.** Mountain east of the village; catacombs and deep dungeon below; three ways down (pit,
+5. **The map.** Mountain west of the start; catacombs and deep dungeon below; three ways down (pit,
    hill crypt, village well). Shrines: one on the mountain, one underground.
 6. **Placing things.** All seven monster kinds underground; stop-gap skeletons on the ground; five chests
    (daggers, greatsword, three with Ashes and gems); the two loose weapon treasures are removed.
 7. **Docs.** Project `CLAUDE.md`, `docs/ops/sprites.md`, `docs/ops/credits.md`, `README.md` if it describes the level.
 
 ### Acceptance criteria
+
+**Step 1 result (2026-12-22): built; full suite 494 passed, 0 failed; captures of mountain, caves and catacombs checked.**
 
 Automated (`test/test_vertical_world.gd`):
 
@@ -132,4 +134,9 @@ Hand-checked in captures:
 
 ## Deviations
 
-(none yet)
+- The mountain is **west of the start**, not east of the village: the village ends in a cliff that holds the attic secret, with no room for a foothill. The slope and foothill acceptance tests were made direction-free to match.
+- Slopes got extra cells above and below each slope tile (rows 3 and 5, columns 14–19) so the grass has no step.
+- Chests hand a weapon over directly instead of dropping it as a pickup (see Contracts).
+- Added `Torch` (`scenes/world/torch.gd`, code-drawn flame and light) and a cave-floor tile `(10,5)`: without them the halls were too dark to read.
+- Stale tests from older features were updated to the new layout (weapons in chests, seven ladders, four loose treasures, monsters under the village, the old ground checked at known spots instead of a full fingerprint).
+- The underground has its own dark filter (`scenes/fx/cave_grade.tres`) rather than plain "Ash", which is brighter than the Cemetery's.

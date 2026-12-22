@@ -7,7 +7,7 @@ extends SceneTree
 
 const RAW := "res://assets/sprites/highland/raw/"
 const OUT := "res://assets/sprites/highland/"
-const PICK := {"sky": 1, "hills": 1, "keep": 1, "near": 1, "rock": 1, "grass": 1}
+const PICK := {"sky": 1, "hills": 1, "keep": 1, "near": 1, "rock": 1, "grass": 1, "chest": 1}
 ## The game screen. Backdrop pictures are shrunk to this width, then mirrored so they repeat with no seam.
 const SCREEN := Vector2i(480, 270)
 ## Extra rows under the sky (pale air) and under the near layer (dark earth, seen in pits).
@@ -26,6 +26,7 @@ func _initialize() -> void:
 	_rock()
 	_grass()
 	_tileset()
+	_chest()
 	quit()
 
 
@@ -170,6 +171,37 @@ func _grass() -> void:
 	print("grass.png %s (band was %d px high)" % [img.get_size(), band.size.y])
 
 
+## The treasure chest: the picture has it closed (left half) and open (right half). Both are
+## shrunk by the same amount (the closed one ends up CHEST_WIDTH px wide) and stood on the
+## bottom-middle of their frame, side by side: chest.png = [closed][open].
+func _chest() -> void:
+	const CHEST_WIDTH := 30.0
+	const FRAME := Vector2i(44, 44)
+	var img := _raw("chest")
+	for y in img.get_height():
+		for x in img.get_width():
+			if _is_background(img.get_pixel(x, y)):
+				img.set_pixel(x, y, CLEAR)
+	img.fix_alpha_edges()
+	var half := img.get_width() / 2
+	var sheet := Image.create(FRAME.x * 2, FRAME.y, false, Image.FORMAT_RGBA8)
+	sheet.fill(CLEAR)
+	var scale := 0.0
+	for i in 2:
+		var part := img.get_region(Rect2i(i * half, 0, half, img.get_height()))
+		part = part.get_region(part.get_used_rect())
+		if i == 0:
+			scale = CHEST_WIDTH / part.get_width()
+		part.resize(roundi(part.get_width() * scale), roundi(part.get_height() * scale), Image.INTERPOLATE_LANCZOS)
+		for y in part.get_height():
+			for x in part.get_width():
+				var p := part.get_pixel(x, y)
+				part.set_pixel(x, y, Color(p.r, p.g, p.b, 1.0) if p.a >= 0.5 else CLEAR)
+		sheet.blit_rect(part, Rect2i(Vector2i.ZERO, part.get_size()), Vector2i(i * FRAME.x + (FRAME.x - part.get_width()) / 2, FRAME.y - part.get_height()))
+	sheet.save_png(OUT + "chest.png")
+	print("chest.png %s" % sheet.get_size())
+
+
 # ---------- The tile sheet ----------
 # Same cells as the old cemetery sheet, so the level's tile map needs no repainting.
 # The pixels are not art but ORDERS for the ground shader (scenes/fx/ground.gdshader),
@@ -216,8 +248,41 @@ func _tileset() -> void:
 						order = _grass_order(TILE + y, true)
 					sheet.set_pixel(int(side[0]) * TILE + x, row * TILE + y, order)
 	_plank(sheet, Vector2i(320, 80))
+	# Slopes, row 4. Each entry: [column, how far below the top of the cell the surface is
+	# at the left edge (px), the same at the right edge]. 16 = the bottom of the cell.
+	for slope in [[14, 16, 0], [15, 0, 16],                     # 45 degrees: / and \
+			[16, 16, 8], [17, 8, 0], [18, 0, 8], [19, 8, 16]]:  # gentle: / low, / high, \ high, \ low
+		_slope(sheet, slope[0], slope[1], slope[2])
+	# Plain rock, twice: (8,5) is the inside of thick ground (no collision, see the TileSet),
+	# (9,5) is for ceilings and cave walls (solid, a little darker), and (10,5) is a cave
+	# floor (solid): the same dark rock with a worn, lighter top edge so the floor line shows.
+	sheet.fill_rect(Rect2i(8 * TILE, 5 * TILE, TILE, TILE), _rock_order(1.0))
+	sheet.fill_rect(Rect2i(9 * TILE, 5 * TILE, TILE, TILE), _rock_order(0.8))
+	sheet.fill_rect(Rect2i(10 * TILE, 5 * TILE, TILE, TILE), _rock_order(0.8))
+	sheet.fill_rect(Rect2i(10 * TILE, 5 * TILE, TILE, 2), _rock_order(1.0))
+	sheet.fill_rect(Rect2i(10 * TILE, 5 * TILE + 2, TILE, 1), _rock_order(0.55))
 	sheet.save_png(OUT + "tileset.png")
 	print("tileset.png %s" % sheet.get_size())
+
+
+## One slope, as three cells in a column of the sheet: row 4 is the slope itself, row 3 the
+## cell above it (only blades of grass poking up into it; no collision) and row 5 the cell
+## below it (solid: the grass roots carry on down into it, so there is no step in the grass).
+## The surface runs in a straight line from `left` px below the top of the row-4 cell (at its
+## left edge) to `right` px (at its right edge). Blades stand up to `BLADES` px above it.
+func _slope(sheet: Image, col: int, left: float, right: float) -> void:
+	const BLADES := 8
+	for x in TILE:
+		# The surface under the middle of this pixel column, rounded down to a whole pixel.
+		var surface := int(floor(lerpf(left, right, (x + 0.5) / TILE)))
+		for y in range(surface - BLADES, TILE * 2):  # y counts from the top of the row-4 cell
+			var depth := y - surface  # 0 = the top pixel of the ground; under 0 = above the ground
+			var order := _rock_order(1.0)
+			if depth < 0:
+				order = _grass_order(TILE + depth, false)  # blades over thin air
+			elif depth < TILE:
+				order = _grass_order(TILE + depth, true)   # grass and roots over rock
+			sheet.set_pixel(col * TILE + x, 4 * TILE + y, order)
 
 
 ## A weathered timber plank, 16 x 16, drawn by hand (same place as the old town sheet's floor piece).

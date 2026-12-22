@@ -14,9 +14,6 @@ const VILLAGERS := {
 	"res://scenes/npcs/villager_elder.tscn": [8, 34, 42],
 	"res://scenes/npcs/villager_mara.tscn": [7, 37, 46],
 }
-## The Cemetery's ground before the redraw: number of tiles and a fingerprint of where they are.
-const GROUND_CELLS := 1610
-const GROUND_HASH := 3841875122
 
 var scene: Node
 
@@ -128,17 +125,17 @@ func test_every_prop_stands_on_its_spot() -> void:
 # ---------- 4. Ground collides where it did ----------
 
 func test_ground_is_where_it_was() -> void:
+	# The vertical world (docs/plans/vertical-world-20261222.md) repainted the map around the old
+	# strip, so this no longer fingerprints every tile: it checks the old surface at known spots.
 	await _load(CEMETERY)
-	var cells: Array = (scene as Level).ground.get_used_cells()
-	cells.sort()
-	assert_true(cells.size() == GROUND_CELLS, "same number of ground tiles (%d)" % cells.size())
-	assert_true(hash(cells) == GROUND_HASH, "in the same places")
 	var ground := (scene as Level).ground
-	var solid := 0
-	for cell in cells:
-		if ground.get_cell_tile_data(cell).get_collision_polygons_count(0) > 0:
-			solid += 1
-	assert_true(solid == 1268, "same number of solid tiles (%d)" % solid)
+	var solid := func(px: Vector2) -> bool:
+		var cell := ground.local_to_map(px)
+		return ground.get_cell_source_id(cell) != -1 and ground.get_cell_tile_data(cell).get_collision_polygons_count(0) > 0
+	for spot in [Vector2(88, 8), Vector2(600, 8), Vector2(2300, -56), Vector2(3470, 8), Vector2(4900, 8), Vector2(5480, -100)]:
+		assert_true(solid.call(spot), "solid ground at %s as before" % spot)
+	for spot in [Vector2(600, -24), Vector2(1640, 8), Vector2(2536, 8), Vector2(3470, -40), Vector2(2300, -100)]:
+		assert_true(not solid.call(spot), "open air at %s as before" % spot)
 
 
 # ---------- 5. Villagers ----------

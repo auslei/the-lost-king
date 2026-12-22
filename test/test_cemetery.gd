@@ -27,7 +27,7 @@ func after_each() -> void:
 
 func test_fresh_game_starts_at_the_left_end() -> void:
 	assert_true(level.player.global_position.x < 200.0, "player starts near the gate (x=%.1f)" % level.player.global_position.x)
-	assert_true(level.bounds.position.x == 0.0 and level.bounds.size.x > 3000.0, "a long level from x 0 (%s)" % level.bounds)
+	assert_true(level.bounds.position.x <= 0.0 and level.bounds.size.x > 3000.0, "a long level; the mountain lies west of x 0 (%s)" % level.bounds)
 
 
 func test_shrines_have_different_ids_and_the_intro_one_exists() -> void:
@@ -111,7 +111,7 @@ func test_secret_ids_are_unique_and_set() -> void:
 			assert_true(n.once_id != "" and not n.once_id in treasures, "treasure id '%s' set and used once" % n.once_id)
 			treasures.append(n.once_id)
 	assert_true(walls.size() == 3, "three breakable walls (%d)" % walls.size())
-	assert_true(treasures.size() == 6, "six treasures: four hidden ones and two weapons (%d)" % treasures.size())
+	assert_true(treasures.size() == 4, "four hidden treasures (the weapons are in chests now) (%d)" % treasures.size())
 
 
 func test_every_ladder_top_meets_a_platform() -> void:
@@ -128,7 +128,7 @@ func test_every_ladder_top_meets_a_platform() -> void:
 		assert_true(met, "%s's top is on a platform" % l.name)
 		var foot := level.ground.local_to_map(Vector2(l.global_position.x, l.bottom() + 8))
 		assert_true(level.ground.get_cell_source_id(foot) != -1, "%s's foot is on the ground" % l.name)
-	assert_true(ladders == 2, "two ladders (grave field, Weaver house) (%d)" % ladders)
+	assert_true(ladders == 7, "seven ladders: grave field, Weaver house, crypt, well, deep hall, cliff, mountain cave (%d)" % ladders)
 
 
 # ---------- Secrets: each treasure sits behind its wall ----------

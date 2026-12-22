@@ -50,7 +50,8 @@ func test_no_enemies_in_the_village() -> void:
 	var outside := 0
 	for e in level.get_children():
 		if e is Enemy:
-			assert_true(e.global_position.x < VILLAGE_X, "%s is outside the village (x %.0f)" % [e.name, e.global_position.x])
+			# The catacombs run under the village: only the village itself (above ground) is safe.
+			assert_true(e.global_position.x < VILLAGE_X or e.global_position.y > 100.0, "%s is outside the village (x %.0f, y %.0f)" % [e.name, e.global_position.x, e.global_position.y])
 			outside += 1
 	assert_true(outside > 0, "the Cemetery still has its enemies")
 

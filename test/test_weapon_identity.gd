@@ -221,40 +221,51 @@ func _weapon_treasure(path: String) -> Treasure:
 	return null
 
 
+## The chest in the Cemetery that holds this weapon (since the vertical world, weapons are in chests).
+func _weapon_chest(path: String) -> Chest:
+	for child in level.get_children():
+		if child is Chest and child.weapon and child.weapon.resource_path == path:
+			return child
+	return null
+
+
 func test_cemetery_holds_the_greatsword_and_the_daggers() -> void:
 	await _load_cemetery()
-	assert_true(_weapon_treasure(GREATSWORD) != null, "a greatsword pickup is placed")
-	assert_true(_weapon_treasure(DAGGERS) != null, "a daggers pickup is placed")
+	assert_true(_weapon_chest(GREATSWORD) != null, "a chest holds the greatsword")
+	assert_true(_weapon_chest(DAGGERS) != null, "a chest holds the daggers")
 
 
-func test_walking_over_the_greatsword_adds_it_shows_a_banner_and_stays_after_reload() -> void:
+func test_opening_the_greatsword_chest_adds_it_shows_a_banner_and_stays_after_reload() -> void:
 	await _load_cemetery()
-	var t := _weapon_treasure(GREATSWORD)
-	assert_true(t != null and t.pickup != null, "the greatsword lies in the level")
-	if t == null or t.pickup == null:
+	var chest := _weapon_chest(GREATSWORD)
+	assert_true(chest != null and not chest.opened, "the greatsword chest is closed")
+	if chest == null:
 		return
 	for e in level.get_children():
 		if e is Enemy:
 			e.queue_free()  # nobody gets in the way
-	var pickup := t.pickup  # the treasure node frees itself once collected
-	player.global_position = pickup.global_position
+	player.global_position = chest.global_position
+	await step(20)
+	Input.action_press("interact")
+	await step(3)
+	Input.action_release("interact")
 	await step(4)
+	assert_true(chest.opened, "interact opens it")
 	assert_true("Greatsword" in _names(), "the greatsword is carried now (%s)" % [_names()])
 	assert_true(level.hud.banner.visible and "Greatsword" in level.hud.banner.text,
 		"a banner names it ('%s')" % level.hud.banner.text)
-	assert_true(not is_instance_valid(pickup) or pickup.is_queued_for_deletion(), "the pickup is gone")
 	# Reload: a fresh level, read from the save file.
 	level.queue_free()
 	await step(2)
 	GameState.reset()
-	assert_true(GameState.load_game(), "the pickup saved the game")
+	assert_true(GameState.load_game(), "opening the chest saved the game")
 	GameState.shrine_id = ""
 	level = load(CEMETERY).instantiate()
 	tree.root.add_child(level)
 	await step(4)
 	player = level.player
 	assert_true("Greatsword" in _names(), "still carried after a reload")
-	assert_true(_weapon_treasure(GREATSWORD) == null, "and not lying in the level any more")
+	assert_true(_weapon_chest(GREATSWORD).opened, "and its chest is open and empty")
 
 
 # ---------- 5. Old saves ----------
