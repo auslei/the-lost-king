@@ -211,7 +211,8 @@ func test_todays_monsters_live_underground() -> void:
 		if child.global_position.y > 40.0:
 			below[kind] = true
 		elif not child is Boss:
-			assert_true(kind == "skeleton", "%s is above ground but is not a stop-gap skeleton" % child.name)
+			# Step 1 had stop-gap skeletons up here; steps 2-3 put the new monsters in (test_vertical_monsters.gd).
+			assert_true(not kind in KINDS, "%s is above ground but is one of the old monsters" % child.name)
 	for kind in KINDS:
 		assert_true(below.has(kind), "a %s lives underground" % kind)
 

@@ -132,6 +132,47 @@ Hand-checked in captures:
 - **Markers**: the Cemetery has a `Markers` node (Node2D) with `Marker2D` children used by the tests:
   `SlopeFoot`, `SlopeTop`, `Peak`, `DeepHall`, `PitDrop`, `FoothillStart`, `MountainCave`, `WellBottom`, `WellTop`.
 
+## Steps 2–4 — monsters and bosses (written 2026-12-22, when step 1 was done)
+
+Art is drawn (AI sheets cut by `tools/creature_strips.gd`): strips in `assets/sprites/enemies/`, all facing right.
+
+| Creature | Strips (frames) | Cell | Anchor (feet / middle) |
+|---|---|---|---|
+| Deserter | `deserter_walk` (6), `deserter_attack` (4: guard, wind-up, thrust, recover) | 81 × 55 | (34, 54) |
+| Carrion Crow | `crow_fly` (4), `crow_dive` (4: perched, cawing, diving, hit) | 38 × 40 | (19, 20) middle |
+| Crag Ram | `ram_run` (6), `ram_charge` (4: standing, pawing, charging, stunned) | 58 × 41 | (29, 40) |
+| Rock Hurler | `hurler_idle` (4: breathe ×2, step ×2), `hurler_throw` (4: wind-up, throw, shove, hurt) | 63 × 77 | (30, 76) |
+| Bell Warden | `warden_walk` (4: stand ×2, step ×2), `warden_swing` (4: wind-up, swing, follow-through, recover), `warden_slam` (4: lift, slam, toll, staggered) | 100 × 132 | (39, 131) |
+
+### What each one does (contracts)
+
+All are `Enemy` scenes built like the skeleton (Body/Sprite, Hitbox, Hurtbox, Health, StateMachine; one state file per mode; tunables as `@export`s; a `Stagger` and a `Dead` state). New state files go in `scenes/enemies/states/` (bosses: `scenes/bosses/states/`).
+
+- **Deserter** — `scenes/enemies/deserter.tscn`, script with `@export var guard_break_damage`. Walks a patrol, chases, thrusts a long spear (wind-up shown, then open while he recovers). His shield stops hits that come from the side he faces: no damage, a clang. It does not stop hits from behind, hits while he is attacking, recovering or staggered, or a hit of `guard_break_damage` or more (set so the Lance's heavy attack breaks it and its light attack does not): that one staggers him.
+- **Carrion Crow** — `scenes/enemies/crow.tscn`, flying. Sits still on its perch until the knight is near, caws (the warning), dives at where he stands, then climbs back up and circles for another go. Dies in one or two hits.
+- **Crag Ram** — `scenes/enemies/ram.tscn`. Paws the ground (the warning), then charges in a straight line, up and down slopes too, faster than the knight walks. A charge that runs into a wall leaves it in `Stagger`; one that runs out of ground or distance just ends. Stops at ledges like other walkers.
+- **Rock Hurler** — `scenes/enemies/hurler.tscn` + a rock projectile scene. Slow and tough. From a distance it lobs rocks in an arc that land where the knight stands (they can be blocked and dodged, and break on the ground); it does not walk up to him. Up close it shoves him away.
+- **Bell Warden** — `scenes/bosses/bell_warden.tscn`, a `Boss`, `boss_id = "bell_warden"`, `display_name = "The Bell Warden"`, at least 500 ashes. Moves: a wide bell swing, an overhead slam, and from phase 2 a toll that sends a shock wave along the ground both ways (unblockable: jump or roll). Uses the stock `Asleep` / `Roar` flow of `Boss`.
+
+### Placement (Orchestrator, by builder script)
+
+- Ground (x ≥ 0, above ground): deserters and crows replace the stop-gap skeletons. No old monsters above ground.
+- Mountain (x < 0): rams on the slopes and terraces, hurlers on terraces and in the caves.
+- The Hellcat and a fog gate move to the west end of the deep hall; the deep chest sits behind it. The Bell Warden and the old fog gate take the arena before the village.
+
+### Acceptance criteria (`test/test_vertical_monsters.gd`)
+
+1. Above ground: at least 3 deserters and 3 crows, nothing else; all six old kinds still underground, nothing else there.
+2. A deserter blocks a light hit from the front, is hurt from behind, and a guard-breaking hit opens him up.
+3. A deserter's thrust and a crow's dive each hurt a knight who stands still; a far-off crow stays on its perch.
+4. Mountain: at least 3 rams and 2 hurlers, nothing else; none of them elsewhere.
+5. A ram's charge hits from 260 px away; a charge into a wall leaves it staggered.
+6. A hurler hurts a standing knight from a distance without walking up; a raised shield stops the rock.
+7. The Bell Warden (id, name, fog gate, asleep) stands in the old arena; it fights when woken, enters phase 2 below half health, pays out and stays beaten.
+8. The Hellcat and its fog gate are deep underground, with the richest chest behind it.
+
+Hand checks: each monster's warning is readable; sizes look right next to the knight; the Warden fight is fair on the first try; no monster walks off its terrace.
+
 ## Deviations
 
 - The mountain is **west of the start**, not east of the village: the village ends in a cliff that holds the attic secret, with no room for a foothill. The slope and foothill acceptance tests were made direction-free to match.
