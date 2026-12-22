@@ -92,6 +92,9 @@ func test_floating_ledges_are_one_way_platforms_not_ground() -> void:
 func test_jump_up_through_a_ledge_and_drop_back_down() -> void:
 	await _load_cemetery()
 	var p := level.player
+	for e in level.get_children():
+		if e is Enemy:
+			e.queue_free()  # nobody gets in the way
 	var top := -4 * 16.0
 	p.global_position = Vector2(88.5 * 16, 0)  # on the ground under ledge 1 (ground top is y = 0)
 	p.velocity = Vector2.ZERO

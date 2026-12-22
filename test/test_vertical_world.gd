@@ -31,6 +31,14 @@ func _load() -> void:
 	await step(3)
 
 
+## Clears the monsters out: for the tests that are only about walking the map.
+func _alone() -> void:
+	for e in level.get_children():
+		if e is Enemy:
+			e.queue_free()
+	await step(2)
+
+
 ## A named spot in the level (Vector2.INF and a failed check if it is missing).
 func _spot(marker: String) -> Vector2:
 	var node := level.get_node_or_null("Markers/" + marker) as Node2D
@@ -52,6 +60,7 @@ func _stand_at(marker: String) -> bool:
 
 func test_the_knight_walks_up_and_down_a_slope_without_jumping() -> void:
 	await _load()
+	await _alone()
 	if not await _stand_at("SlopeFoot"):
 		return
 	var top := _spot("SlopeTop")
@@ -110,6 +119,7 @@ func test_the_map_has_a_mountain_and_an_underground() -> void:
 
 func test_a_pit_drops_the_knight_underground_alive() -> void:
 	await _load()
+	await _alone()
 	var at := _spot("PitDrop")
 	if at == Vector2.INF:
 		return
@@ -142,6 +152,7 @@ func _chest(setup: Dictionary) -> Node2D:
 
 func test_a_chest_pays_its_contents_once() -> void:
 	await _load()
+	await _alone()
 	if not ResourceLoader.exists(CHEST):
 		assert_true(false, "there is a chest scene")
 		return
@@ -271,6 +282,7 @@ func test_underground_is_darker_and_colder_then_the_ground_is_warm_again() -> vo
 
 func test_the_foothill_path_leads_to_the_mountain_cave_on_foot() -> void:
 	await _load()
+	await _alone()
 	if not await _stand_at("FoothillStart"):
 		return
 	var cave := _spot("MountainCave")
@@ -289,6 +301,7 @@ func test_the_foothill_path_leads_to_the_mountain_cave_on_foot() -> void:
 
 func test_the_well_ladder_climbs_back_to_the_village() -> void:
 	await _load()
+	await _alone()
 	if not await _stand_at("WellBottom"):
 		return
 	var top := _spot("WellTop")
