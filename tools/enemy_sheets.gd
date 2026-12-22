@@ -156,7 +156,7 @@ func _cut(job_name: String, job: Dictionary) -> void:
 	for i in old.size():
 		var art := cells[i]
 		if not split.is_empty():  # different things, not frames of one animation: each gets its own size fix
-			_drop_specks(art)  # first, or one stray dot in the cell would count as part of the thing
+			_drop_specks(art, 6 * int(lay.zoom) * int(lay.zoom))  # first (the cell is still blown up), or a stray dot would count as part of the thing
 			var was_size := old[i].get_used_rect().size * int(lay.zoom)
 			var now_size := art.get_used_rect().size
 			fix = 1.0
@@ -204,9 +204,9 @@ func _is_background(p: Color) -> bool:
 	return d < 0.35 or (p.r > p.g + 0.25 and p.b > p.g + 0.25)
 
 
-## Removes leftovers around the figure: tiny islands (under 6 pixels), and small pieces
+## Removes leftovers around the figure: tiny islands (under `tiny` pixels; 6 at game size), and small pieces
 ## touching the edge of the cell (a neighbouring frame's flames poking in).
-func _drop_specks(img: Image) -> void:
+func _drop_specks(img: Image, tiny := 6) -> void:
 	var seen := {}
 	var islands: Array = []  # each: [pixels, touches the edge?]
 	var biggest := 0
@@ -234,6 +234,6 @@ func _drop_specks(img: Image) -> void:
 			biggest = maxi(biggest, island.size())
 	for entry in islands:
 		var island: Array[Vector2i] = entry[0]
-		if island.size() < 6 or (entry[1] and island.size() < biggest / 4):
+		if island.size() < tiny or (entry[1] and island.size() < biggest / 4):
 			for p in island:
 				img.set_pixel(p.x, p.y, Color(0, 0, 0, 0))

@@ -3,8 +3,9 @@ shader_type canvas_item;
 // ORDERS: "rock here", "grass row 5 here". This shader fills them in from two bigger
 // pictures, placed by where the pixel is in the LEVEL. So the rock never repeats every
 // 16 pixels, and a secret wall or a ledge matches the ground around it exactly.
-// Orders are pixels with blue = 1 and almost no green (written by tools/scenery.gd).
-// Ordinary art must stay clear of that: no pure magenta, no pure blue.
+// Orders are pixels with blue = 1 and green under 0.2 (written by tools/scenery.gd).
+// Ordinary art drawn with this material must stay clear of that: no magenta, violet or pure blue.
+// (Green holds the grass row, so the grass strip can be at most 50 rows high.)
 //   (shade, 0, 1)         rock, darkened by shade
 //   (1, (row+1)/255, 1)   that row of the grass strip; rock in the gaps
 //   (0, (row+1)/255, 1)   that row of the grass strip; nothing in the gaps

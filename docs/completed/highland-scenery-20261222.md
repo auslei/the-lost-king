@@ -1,5 +1,7 @@
 # Highland scenery — the first stage redrawn
 
+Outcome (2026-12-22): shipped on `feature/highland-scenery`. 438 tests green, two review rounds, about US$0.81 of pictures (19, all first tries).
+
 From: the Human's request on 2026-12-22, after the art direction feature
 (`docs/completed/art-direction-20261222.md`): "review all other graphics including background and
 tiles, buildings ... the first stage" should feel like an open highland at golden hour.
@@ -68,12 +70,30 @@ Automated (`test/test_highland_scenery.gd`):
 
 Hand-checked in captures:
 
-- [ ] Golden highland mood reads at a glance; one clear landmark on the horizon.
-- [ ] No visible seams in backdrops or ground; cliffs no longer look like wallpaper.
-- [ ] Knight, enemies, pickups and HUD stay easy to read against the brighter scene.
-- [ ] Buildings read as patched ruins and match the knight's style.
-- [ ] Boss fight and village still look right; fog sits behind characters.
+- [x] Golden highland mood reads at a glance; one clear landmark on the horizon.
+- [x] No visible seams in backdrops or ground; cliffs no longer look like wallpaper.
+- [x] Knight, enemies, pickups and HUD stay easy to read against the brighter scene.
+- [x] Buildings read as patched ruins and match the knight's style.
+- [x] Boss fight and village still look right; fog sits behind characters.
 
 ## Deviations
 
-(none yet)
+- Added `scenes/fx/cave.gdshader` for secret-room back walls: the old near-black boxes stood out against a bright sky.
+- Sky is fixed to the screen vertically (it used to scroll with the level) so it always fills the view.
+- Title screen credit line changed: the old music credit named a track that is no longer in the game.
+- Extra tests added after review: fog colour does not leak between levels, hit walls flash, title sky is not mirrored.
+
+## Results
+
+- Acceptance tests 1–6: pass (`test/test_highland_scenery.gd`, 10 tests). Full suite: 438 passed, 0 failed.
+- Hand checks: done in captures of the grave field, platforms, hill, boss gate and fight, village, attic houses, title screen.
+- Review round 1: 7 findings, all fixed. Round 2: 8 findings; fixed the speck threshold, sky height, wall tint and flash setting, comments, test wall id.
+
+## Open follow-ups
+
+- Not checked on a real upright phone: sky height (made 1670 rows) and the title screen sky (shown as a 480 x 270 piece, so it is blown up on tall screens).
+- The wall-flash test sets the shake by hand; it does not send a real hit.
+- `tools/enemy_sheets.gd`: animation jobs still measure size before removing specks (older issue, enemies only).
+- Not played by a person yet; not opened in a browser.
+- Old Wanderer, death puff, fireball and orb are still old art.
+- Next feature: `docs/backlog/vertical-world-20261222.md`.

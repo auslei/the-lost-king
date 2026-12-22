@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/highland-scenery-20261222.md: the first stage's
+## Acceptance tests for docs/completed/highland-scenery-20261222.md: the first stage's
 ## backdrops, ground, props, buildings and villagers are our own "golden highland" art.
 
 const ARENA := "res://scenes/levels/arena.tscn"
@@ -197,11 +197,13 @@ func test_a_levels_fog_colour_does_not_leak_into_the_next_level() -> void:
 
 func test_a_hit_wall_flashes() -> void:
 	var wall: BreakableWall = load("res://scenes/world/breakable_wall.tscn").instantiate()
+	wall.wall_id = "flash_test"
+	wall.self_modulate = Color(0.8, 0.8, 0.8)  # a wall tinted to match darker ground
 	tree.root.add_child(wall)
-	wall._shake = 2.0
+	wall._shake = BreakableWall.SHAKE
 	assert_true(wall.self_modulate.r > 1.2, "brighter while it shakes")
 	wall._shake = 0.0
-	assert_true(wall.self_modulate == Color.WHITE, "back to normal after")
+	assert_true(wall.self_modulate.is_equal_approx(Color(0.8, 0.8, 0.8)), "back to its own tint after")
 	wall.free()
 
 
