@@ -30,6 +30,14 @@ func step(frames: int) -> void:
 		await tree.physics_frame
 
 
+## The knight starts with only the Lance. Call this at the top of before_each (before
+## the player is made) for tests about switching weapons: it marks the greatsword and
+## the daggers as found. (GameState is fetched by path: see _pickups below for why.)
+func carry_all_weapons() -> void:
+	var found: Array[String] = ["res://data/weapons/greatsword.tres", "res://data/weapons/daggers.tres"]
+	tree.root.get_node("GameState").found_weapons = found
+
+
 ## A fake attack: a Hitbox with some damage, placed at `pos` (where the hit comes from).
 func make_hit(parent: Node, damage: float, pos: Vector2) -> Hitbox:
 	var hit := Hitbox.new()

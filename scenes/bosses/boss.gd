@@ -69,10 +69,6 @@ func _give_rewards() -> void:
 	super()  # the Ashes (Enemy saves once all rewards are in)
 	drop(Pickup.Kind.RARE_SHARD, rare_shard_reward)
 	GameState.defeated_bosses.append(boss_id)
-	if drop_weapon and not drop_weapon.resource_path in GameState.found_weapons:
-		GameState.found_weapons.append(drop_weapon.resource_path)
-		var p := player()
-		if p is Player:
-			p.arsenal.add_weapon(drop_weapon)
-		PopupText.spawn(self, "NEW WEAPON: %s" % drop_weapon.display_name, Color(1.0, 0.85, 0.4), Vector2(-56, -110))
+	if drop_weapon:
+		GameState.find_weapon(drop_weapon.resource_path)  # the Arsenal adds it, the HUD shows a banner
 	GameState.changed.emit()

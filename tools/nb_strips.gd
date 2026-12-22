@@ -36,6 +36,10 @@ const STRIPS := {
 	"knight_block": ["block_2.jpg", 4, 1, [0, 1], 48],  # shield; ends holding the guard
 	"knight_parry": ["parry_3.jpg", 4, 1, [0, 1, 2, 3], 48],  # shield bash
 	"knight_climb": ["climb_1.jpg", 4, 1, [0, 1, 2, 3], 52],  # tallest pose counts the raised fist
+	"knight_attack_light_swing": ["attack_light_swing_1.jpg", 4, 1, [0, 1, 2, 3], 48],  # greatsword, scythe: wide slash
+	"knight_attack_light_quick": ["attack_light_quick_1.jpg", 4, 1, [0, 1, 2, 3], 48],  # daggers: quick cut
+	"knight_attack_heavy_quick": ["attack_heavy_quick_1.jpg", 4, 1, [0, 1, 2, 3], 48],  # daggers: leaping double stab
+	"knight_block_walk": ["block_walk_1.jpg", 4, 1, [0, 1, 2, 3], 48],  # shield up, shuffling forward
 }
 
 ## The knight palette from docs/ops/sprite-prompts.md.

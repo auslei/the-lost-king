@@ -36,9 +36,6 @@ signal potion_refused
 @export var max_fall_speed := 420.0
 
 @export_group("Attack zone")
-## How tall the light attack's hit zone is (px). It is centred on the body,
-## so a taller zone also reaches low mobs (hounds) and ones just above you.
-@export var light_zone_height := 32.0
 ## The heavy attack is an overhead chop: its zone runs from this high above
 ## your feet (px) all the way down to the ground.
 @export var heavy_zone_top := 56.0
@@ -54,6 +51,18 @@ signal potion_refused
 @export var combo_window := 0.4
 ## A combo heavy deals this many times its normal damage.
 @export var combo_multiplier := 2.0
+
+@export_group("Hit feel")
+## The game freezes this long (s) when a light hit lands. 0 = no freeze.
+@export var hit_stop_light := 0.05
+## Freeze for a heavy hit: longer, so it feels heavier.
+@export var hit_stop_heavy := 0.1
+## Freeze for a weapon skill hit.
+@export var hit_stop_skill := 0.08
+## Heavy and skill hits shake the camera this many pixels... (0 = no shake)
+@export var hit_shake := 2.0
+## ...for this long (s).
+@export var hit_shake_time := 0.15
 
 @export_group("Focus")
 ## Focus gained each time a light or heavy attack lands.
@@ -160,6 +169,7 @@ signal potion_refused
 @onready var focus: Focus = $Focus
 ## Wide hit zone around the knight, used by the Slam skill. Not inside Body, so it doesn't flip.
 @onready var skill_hitbox: Hitbox = $SkillHitbox
+@onready var camera: Camera2D = $Camera
 
 ## Attack numbers come from the weapon in hand, with its upgrades applied,
 ## then your attributes (Strength for attacks, Intelligence for skills).
@@ -180,6 +190,8 @@ var heavy_stamina: float:
 var parry_cooldown_left := 0.0
 ## Counts down after a light swing ends; a heavy started while above 0 is a combo.
 var combo_time_left := 0.0
+## Seconds of camera shake left (see hit_shake).
+var _shake_left := 0.0
 var _coyote_timer := 0.0
 ## Seconds left on each remembered press (see input_buffer_time).
 var _buffered := {}
@@ -202,6 +214,7 @@ func _ready() -> void:
 	add_to_group("player")  # enemies find us with get_first_node_in_group("player")
 	hurtbox.hurt.connect(_on_hurt)
 	hitbox.landed.connect(_on_hit_landed)
+	skill_hitbox.landed.connect(_on_hit_landed)
 	sprite.frame_changed.connect(_place_weapon)
 	sprite.animation_changed.connect(_place_weapon)
 	# Each player gets its own copy of the hitbox shape, so changing its size
@@ -226,6 +239,15 @@ func apply_attributes() -> void:
 	stamina.changed.emit(stamina.current, stamina.max_stamina)
 	focus.max_focus = _base_focus + GameState.bonus_focus()
 	focus.gain(0.0)  # clamps and tells the HUD
+
+
+## Camera shake: jiggle the camera's offset a little less every frame until it's over.
+func _process(delta: float) -> void:
+	if _shake_left <= 0.0:
+		return
+	_shake_left -= delta
+	var strength := hit_shake * maxf(_shake_left, 0.0) / hit_shake_time
+	camera.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * strength
 
 
 ## Godot calls this 60 times a second. The current state does the work.
@@ -313,6 +335,15 @@ const HAND := {
 	# low in the back hand, trailing behind him (150 = pointing back and a little down).
 	&"block": [[Vector2(45, 36), 150.0], [Vector2(45, 35), 150.0]],
 	&"parry": [[Vector2(45, 37), 150.0], [Vector2(45, 36), 150.0], [Vector2(44, 34), 150.0], [Vector2(43, 37), 150.0]],
+	# Guarded walk: same as block, the weapon trailing low behind.
+	&"block_walk": [[Vector2(45, 35), 150.0], [Vector2(44, 34), 150.0], [Vector2(44, 34), 150.0], [Vector2(44, 35), 150.0]],
+	# Swing (greatsword, scythe): drawn back at the hip pointing up behind him, swept
+	# through to straight ahead (frame 2 = the hit), then carried up over the shoulder.
+	&"attack_light_swing": [[Vector2(49, 33), -140.0], [Vector2(64, 32), -60.0], [Vector2(67, 25), 5.0], [Vector2(62, 21), -75.0]],
+	# Quick cut (daggers): held ready, snapped straight out (frame 1 = the hit), dropped low, back.
+	&"attack_light_quick": [[Vector2(65, 34), 20.0], [Vector2(70, 23), 0.0], [Vector2(66, 34), 30.0], [Vector2(62, 34), 20.0]],
+	# Leaping stab (daggers): coiled, launched, both arms out (frame 2 = the hit), recover.
+	&"attack_heavy_quick": [[Vector2(66, 32), 20.0], [Vector2(69, 28), 0.0], [Vector2(72, 21), 0.0], [Vector2(63, 32), 20.0]],
 }
 
 
@@ -332,11 +363,12 @@ func set_swing_zone(heavy: bool) -> void:
 	var shape := hitbox_shape()
 	var reach := weapon().reach * (heavy_reach_bonus if heavy else 1.0)
 	var length := maxf(reach - WEAPON_START, 1.0)  # reach must be past the body
-	var height := heavy_zone_top if heavy else light_zone_height
+	var height := heavy_zone_top if heavy else weapon().light_zone_height
 	shape.shape.size = Vector2(length, height)
 	shape.position.x = WEAPON_START + length / 2.0
-	# Light: centred on the body (20 px up). Heavy: bottom edge on the ground.
-	shape.position.y = -height / 2.0 if heavy else -20.0
+	# Heavy: bottom edge on the ground. Light: bottom edge 4 px above it (a 32 px zone
+	# is centred on the body, 20 px up; a taller one only grows upwards).
+	shape.position.y = -height / 2.0 if heavy else -4.0 - height / 2.0
 
 
 ## Our light/heavy attack connected: earn some Focus. (Skills don't earn Focus,
@@ -344,6 +376,24 @@ func set_swing_zone(heavy: bool) -> void:
 func _on_hit_landed(target: Hurtbox) -> void:
 	if machine.is_in(&"Attack") and not target.owner is BreakableWall:  # walls give no Focus
 		focus.gain(focus_per_hit)
+	if machine.is_in(&"Attack"):
+		var heavy: bool = machine.current.is_heavy()
+		hit_feel(hit_stop_heavy if heavy else hit_stop_light, heavy)
+	else:
+		hit_feel(hit_stop_skill, true)
+
+
+## A thrown knife landed (skill.gd connects the knife's hitbox to this).
+func on_knife_landed(_target: Hurtbox) -> void:
+	if not health.is_dead():  # no freeze in the middle of your own death
+		hit_feel(hit_stop_skill, true)
+
+
+## Hit-stop (the game freezes for `stop` seconds) and, if `shake`, a short camera shake.
+func hit_feel(stop: float, shake: bool) -> void:
+	if shake and hit_shake > 0.0 and hit_shake_time > 0.0:
+		_shake_left = hit_shake_time
+	HitStop.freeze(get_tree(), stop)
 
 
 # ---------- Movement toolbox (used by states) ----------

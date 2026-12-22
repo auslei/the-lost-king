@@ -9,6 +9,7 @@ var player: Player
 
 
 func before_each() -> void:
+	carry_all_weapons()
 	world = Node2D.new()
 	var floor_body := StaticBody2D.new()
 	var shape := CollisionShape2D.new()

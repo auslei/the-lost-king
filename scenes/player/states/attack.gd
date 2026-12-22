@@ -1,6 +1,7 @@
 extends State
 ## A weapon swing. Speed, damage, reach and colour come from the weapon in hand
-## (p.weapon()); every weapon uses the knight's two attack animations for now.
+## (p.weapon()). Its `type` picks the animations: a lance thrusts (attack_light),
+## a greatsword slashes (attack_light_swing), daggers cut (attack_light_quick)...
 ## Three phases, driven by the animation frames (see STRIKE):
 ##   wind-up  →  strike (hitbox ON)  →  recovery
 ## Light is a quick thrust (attack_light). Heavy is an overhead chop (attack_heavy):
@@ -14,10 +15,14 @@ extends State
 const STRIKE := {
 	&"attack_light": [1, 2],  # frame 1: arm fully out
 	&"attack_heavy": [4, 6],  # frames 4-5: the chop comes down
+	&"attack_light_swing": [2, 3],  # frame 2: both arms swept out in front
+	&"attack_light_quick": [1, 2],  # frame 1: the cut
+	&"attack_heavy_quick": [2, 3],  # frame 2: both daggers thrust out
 }
 
 var _heavy := false
 var _queued := ""  # "", "light" or "heavy"
+var _anim_name := &"attack_light"  # the animation this swing plays
 var _combo := false  # this heavy follows a light swing: extra damage
 
 const COMBO_COLOR := Color(1.0, 0.85, 0.3)
@@ -32,13 +37,25 @@ func enter(msg := {}) -> void:
 	p.sprite.frame_changed.connect(_on_frame_changed)
 	p.sprite.animation_finished.connect(_on_animation_finished)
 	var w := p.weapon()
+	_anim_name = _pick_anim(p)
 	p.set_swing_zone(_heavy)  # the heavy chop covers more ground
 	p.play_anim(_anim(), w.heavy_speed if _heavy else w.light_speed)
 	Sfx.play(p, Sfx.ATTACK, p.heavy_swing_pitch if _heavy else 1.0)
 
 
 func _anim() -> StringName:
-	return &"attack_heavy" if _heavy else &"attack_light"
+	return _anim_name
+
+
+func is_heavy() -> bool:
+	return _heavy
+
+
+## The weapon type's own animation if the knight has one, else the thrust set.
+func _pick_anim(p: Player) -> StringName:
+	var base := "attack_heavy" if _heavy else "attack_light"
+	var typed := StringName("%s_%s" % [base, p.weapon().type])
+	return typed if p.sprite.sprite_frames.has_animation(typed) else StringName(base)
 
 
 func exit() -> void:

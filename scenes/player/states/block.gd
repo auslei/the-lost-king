@@ -62,6 +62,14 @@ func physics_update(delta: float) -> void:
 	p.velocity.x = move_toward(p.velocity.x, direction * p.block_walk_speed, p.acceleration * delta)
 	p.apply_gravity(delta)
 	p.move_and_slide()
+	# Shuffle behind the shield while really walking: a direction held, feet on the
+	# floor, and not pushing against a wall or a mob. Otherwise stand guard.
+	var walking := direction != 0.0 and p.is_on_floor() and not p.is_on_wall()
+	if walking and p.sprite.animation == &"block":
+		p.sprite.play(&"block_walk")
+	elif not walking and p.sprite.animation == &"block_walk":
+		p.sprite.play(&"block")
+		p.sprite.frame = p.sprite.sprite_frames.get_frame_count(&"block") - 1  # straight to full guard
 
 
 ## Called by Player when a hit lands. Return true = "I dealt with it".

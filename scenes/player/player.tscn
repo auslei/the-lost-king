@@ -1,7 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_yj68g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/knight/knight_attack_heavy_quick.png" id="3_8qxvo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/knight/knight_attack_light_quick.png" id="5_5q8fn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/knight/knight_attack_light_swing.png" id="6_wva7c"]
 [ext_resource type="Texture2D" path="res://assets/sprites/knight/knight_attack_heavy.png" id="7_7obkq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/knight/knight_block_walk.png" id="8_7obkq"]
 [ext_resource type="Texture2D" path="res://assets/sprites/knight/knight_attack_light.png" id="8_vo27k"]
 [ext_resource type="Texture2D" path="res://assets/sprites/knight/knight_block.png" id="9_genst"]
 [ext_resource type="Texture2D" path="res://assets/sprites/knight/knight_climb.png" id="10_niom3"]
@@ -31,8 +35,6 @@
 [ext_resource type="Script" path="res://scripts/weapons/weapon.gd" id="36_genst"]
 [ext_resource type="Script" path="res://scenes/player/states/drink.gd" id="36_niom3"]
 [ext_resource type="Resource" path="res://data/weapons/lance.tres" id="37_niom3"]
-[ext_resource type="Resource" path="res://data/weapons/greatsword.tres" id="38_ttakn"]
-[ext_resource type="Resource" path="res://data/weapons/daggers.tres" id="39_rw8a5"]
 [ext_resource type="Script" path="res://scripts/components/focus.gd" id="40_iwuka"]
 [ext_resource type="Script" path="res://scenes/player/states/climb.gd" id="41_climb"]
 
@@ -71,6 +73,22 @@ region = Rect2(600, 0, 100, 80)
 atlas = ExtResource("7_7obkq")
 region = Rect2(700, 0, 100, 80)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_vo27k"]
+atlas = ExtResource("3_8qxvo")
+region = Rect2(0, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_genst"]
+atlas = ExtResource("3_8qxvo")
+region = Rect2(100, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_niom3"]
+atlas = ExtResource("3_8qxvo")
+region = Rect2(200, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ttakn"]
+atlas = ExtResource("3_8qxvo")
+region = Rect2(300, 0, 100, 80)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_w8qe1"]
 atlas = ExtResource("8_vo27k")
 region = Rect2(0, 0, 100, 80)
@@ -83,6 +101,38 @@ region = Rect2(100, 0, 100, 80)
 atlas = ExtResource("8_vo27k")
 region = Rect2(200, 0, 100, 80)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_rw8a5"]
+atlas = ExtResource("5_5q8fn")
+region = Rect2(0, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_iwuka"]
+atlas = ExtResource("5_5q8fn")
+region = Rect2(100, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hyqqp"]
+atlas = ExtResource("5_5q8fn")
+region = Rect2(200, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ds1xl"]
+atlas = ExtResource("5_5q8fn")
+region = Rect2(300, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1u1sw"]
+atlas = ExtResource("6_wva7c")
+region = Rect2(0, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2t3bg"]
+atlas = ExtResource("6_wva7c")
+region = Rect2(100, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vy876"]
+atlas = ExtResource("6_wva7c")
+region = Rect2(200, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0vtlm"]
+atlas = ExtResource("6_wva7c")
+region = Rect2(300, 0, 100, 80)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_hir57"]
 atlas = ExtResource("9_genst")
 region = Rect2(0, 0, 100, 80)
@@ -90,6 +140,22 @@ region = Rect2(0, 0, 100, 80)
 [sub_resource type="AtlasTexture" id="AtlasTexture_7072n"]
 atlas = ExtResource("9_genst")
 region = Rect2(100, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_drv02"]
+atlas = ExtResource("8_7obkq")
+region = Rect2(0, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tmafg"]
+atlas = ExtResource("8_7obkq")
+region = Rect2(100, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2enr6"]
+atlas = ExtResource("8_7obkq")
+region = Rect2(200, 0, 100, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qxlpa"]
+atlas = ExtResource("8_7obkq")
+region = Rect2(300, 0, 100, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gmu8b"]
 atlas = ExtResource("10_niom3")
@@ -284,6 +350,23 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_vo27k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_genst")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_niom3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ttakn")
+}],
+"loop": 0,
+"name": &"attack_heavy_quick",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_w8qe1")
 }, {
 "duration": 1.0,
@@ -298,6 +381,40 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_rw8a5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_iwuka")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hyqqp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ds1xl")
+}],
+"loop": 0,
+"name": &"attack_light_quick",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1u1sw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2t3bg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vy876")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0vtlm")
+}],
+"loop": 0,
+"name": &"attack_light_swing",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_hir57")
 }, {
 "duration": 1.0,
@@ -306,6 +423,23 @@ animations = [{
 "loop": 0,
 "name": &"block",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_drv02")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tmafg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2enr6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qxlpa")
+}],
+"loop": 1,
+"name": &"block_walk",
+"speed": 7.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -575,7 +709,7 @@ script = ExtResource("41_climb")
 
 [node name="Arsenal" type="Node" parent="." unique_id=2099521646]
 script = ExtResource("35_vo27k")
-weapons = Array[ExtResource("36_genst")]([ExtResource("37_niom3"), ExtResource("38_ttakn"), ExtResource("39_rw8a5")])
+weapons = Array[ExtResource("36_genst")]([ExtResource("37_niom3")])
 
 [node name="Focus" type="Node" parent="." unique_id=2032024193]
 script = ExtResource("40_iwuka")
