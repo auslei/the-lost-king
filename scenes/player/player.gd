@@ -49,6 +49,12 @@ signal potion_refused
 ## How far (px) a heavy chop shoves a mob back.
 @export var heavy_knockback := 30.0
 
+@export_group("Combo")
+## A heavy attack started during a light swing, or this soon (s) after one ends, is a combo.
+@export var combo_window := 0.4
+## A combo heavy deals this many times its normal damage.
+@export var combo_multiplier := 2.0
+
 @export_group("Focus")
 ## Focus gained each time a light or heavy attack lands.
 @export var focus_per_hit := 8.0
@@ -64,11 +70,14 @@ signal potion_refused
 ## How long the slam's hit zone stays switched on.
 @export var slam_active_time := 0.1
 @export var slam_recover := 0.35
-## Flurry (daggers): this many quick hits, this far apart in seconds.
-@export var flurry_hits := 4
-@export var flurry_interval := 0.09
-## Small step forward with each stab.
-@export var flurry_step_speed := 40.0
+## Throw (daggers): a knife flies straight ahead at this speed (px/s).
+@export var knife_speed := 320.0
+## The knife vanishes after flying this far (px): about half a screen.
+@export var knife_range := 240.0
+## How high above your feet the knife flies (px). Low enough to hit a hound.
+@export var knife_height := 16.0
+## How long the knight stays in the throwing pose (s).
+@export var throw_recover := 0.25
 
 @export_group("Potions")
 ## How long a drink takes (s). You walk slowly; get hit before the end and it's wasted.
@@ -169,6 +178,8 @@ var heavy_stamina: float:
 
 ## Counts down; while above 0 a fresh block press won't open a parry window.
 var parry_cooldown_left := 0.0
+## Counts down after a light swing ends; a heavy started while above 0 is a combo.
+var combo_time_left := 0.0
 var _coyote_timer := 0.0
 ## Seconds left on each remembered press (see input_buffer_time).
 var _buffered := {}
@@ -221,6 +232,9 @@ func apply_attributes() -> void:
 func _physics_process(delta: float) -> void:
 	parry_cooldown_left = maxf(parry_cooldown_left - delta, 0.0)
 	ladder_cooldown = maxf(ladder_cooldown - delta, 0.0)
+	combo_time_left = maxf(combo_time_left - delta, 0.0)
+	if not (machine.is_in(&"Move") or machine.is_in(&"Attack")):
+		combo_time_left = 0.0  # a roll, block, skill or getting hit breaks the combo
 	_update_drop(delta)
 	for action in BUFFERED_ACTIONS:
 		if Input.is_action_just_pressed(action):

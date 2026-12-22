@@ -33,10 +33,10 @@ extends Resource
 
 @export_group("Skill")
 ## What the skill button (O / F / pad Y) does with this weapon.
-@export_enum("charge", "slam", "flurry") var skill := "charge"
+@export_enum("charge", "slam", "throw") var skill := "charge"
 ## Focus spent per use. The Focus bar holds 100.
 @export var skill_focus_cost := 30.0
-## Damage per skill hit (Flurry hits several times).
+## Damage of one skill hit.
 @export var skill_damage := 25.0
 
 @export_group("Upgrades")

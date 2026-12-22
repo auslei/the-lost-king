@@ -288,7 +288,7 @@ Format: a grid of square cells, 4 cells per row, filled left to right, then the 
 The knight is about 192 px tall in every cell, centred horizontally, feet on the same line near the bottom of the cell.
 ```
 
-Later, when other weapon types get their own sets: `skill_slam` (greatsword), `skill_flurry` (daggers), and attack sets per type.
+Later, when other weapon types get their own sets: `skill_slam` (greatsword), `skill_throw` (daggers), and attack sets per type.
 
 ---
 

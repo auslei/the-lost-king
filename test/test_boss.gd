@@ -250,3 +250,13 @@ func test_fire_cannot_be_blocked_or_parried() -> void:
 	Input.action_release("block")
 	assert_near(player.health.current, player.health.max_health - 8.0, 0.001, "full burn, no block/parry")
 	assert_near(player.focus.current, 0.0, 0.001, "no Focus from fire")
+
+
+func test_sleeping_boss_cannot_be_hurt() -> void:
+	var c := _cat(200)
+	await step(2)
+	c.hurtbox.receive_hit(make_hit(world, 40.0, Vector2(100, -20)))
+	assert_near(c.health.current, c.health.max_health, 0.001, "asleep: no damage")
+	c.wake()
+	c.hurtbox.receive_hit(make_hit(world, 40.0, Vector2(100, -20)))
+	assert_true(c.health.current < c.health.max_health, "awake: it can be hurt")

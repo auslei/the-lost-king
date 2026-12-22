@@ -54,6 +54,7 @@ func physics_update(delta: float) -> void:
 	elif p.buffered("switch_weapon"):
 		p.consume("switch_weapon")
 		p.arsenal.switch_next()  # only while free: no swapping mid-swing
+		p.combo_time_left = 0.0  # a combo belongs to the weapon that started it
 
 
 func _update_animation(p: Player) -> void:

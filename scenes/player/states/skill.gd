@@ -3,7 +3,7 @@ extends State
 ## What happens depends on the weapon in hand (its `skill` field):
 ##   charge — lance: invincible dash forward, hitting everything on the way.
 ##   slam   — greatsword: slow wind-up, then one blow that hits BOTH sides at once.
-##   flurry — daggers: several quick stabs in a row.
+##   throw  — daggers: throws a knife that flies straight until it hits a mob or a wall.
 ## Skills run on timers (not animation frames) because the lance frames are only
 ## stand-ins: we freeze the sprite on a pose that looks right.
 
@@ -13,7 +13,11 @@ const GHOST_EVERY := 0.05     # seconds between charge ghost images
 
 var _skill := ""
 var _time := 0.0
-var _hits := 0  # flurry stabs done / whether the slam has landed (0 or 1)
+var _hits := 0  # whether the slam has landed (0 or 1)
+
+const KNIFE := preload("res://scenes/player/knife.tscn")
+## How far in front of the knight the knife appears (px). Its height is Player.knife_height.
+const KNIFE_AHEAD := 14.0
 var _ghost_timer := 0.0
 
 
@@ -32,8 +36,14 @@ func enter(_msg := {}) -> void:
 			p.hitbox.activate(p.skill_damage)
 		"slam":
 			_pose(p, &"attack_heavy", 3)  # wind-up: arms high
-		"flurry":
-			_stab(p)
+		"throw":
+			_pose(p, &"attack_light", 1)  # arm out: the knife has just left the hand
+			var knife: Node2D = KNIFE.instantiate()
+			knife.color = p.weapon().tint
+			knife.max_range = p.knife_range
+			knife.setup(Vector2.ZERO, Vector2(p.facing() * p.knife_speed, 0.0), p.skill_damage)
+			p.get_parent().add_child(knife)
+			knife.global_position = p.global_position + Vector2(p.facing() * KNIFE_AHEAD, -p.knife_height)
 		_:
 			push_error("Unknown skill '%s' on %s" % [_skill, p.weapon().display_name])
 
@@ -52,7 +62,7 @@ func physics_update(delta: float) -> void:
 	match _skill:
 		"charge": _charge(p)
 		"slam": _slam(p, delta)
-		"flurry": _flurry(p, delta)
+		"throw": _throw(p, delta)
 		_: machine.change_to(&"Move")  # unknown skill name in the weapon file: don't get stuck
 	p.apply_gravity(delta)
 	p.move_and_slide()
@@ -83,21 +93,10 @@ func _slam(p: Player, delta: float) -> void:
 		machine.change_to(&"Move")
 
 
-func _flurry(p: Player, delta: float) -> void:
+func _throw(p: Player, delta: float) -> void:
 	p.apply_friction(delta)
-	if _time >= _hits * p.flurry_interval:
-		if _hits < p.flurry_hits:
-			_stab(p)
-		elif _time >= p.flurry_hits * p.flurry_interval:
-			machine.change_to(&"Move")  # one beat of recovery after the last stab
-
-
-## One flurry stab. Switching the hitbox on again lets it hit the same enemy again.
-func _stab(p: Player) -> void:
-	_hits += 1
-	_pose(p, &"attack_light", 1 + _hits % 2)  # flick between arm out and pulling back
-	p.hitbox.activate(p.skill_damage)
-	p.velocity.x = p.facing() * p.flurry_step_speed  # small step forward each stab
+	if _time >= p.throw_recover:
+		machine.change_to(&"Move")
 
 
 ## Freeze an attack animation on one frame.

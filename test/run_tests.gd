@@ -4,6 +4,7 @@ extends SceneTree
 ##
 ## Run from the project folder:
 ##   /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --fixed-fps 60 -s res://test/run_tests.gd
+## Only some files: put TEST_ONLY=<part of the file name> in front.
 ## (--fixed-fps 60 makes every physics step exactly 1/60 s, so results are repeatable.)
 
 
@@ -47,6 +48,8 @@ func _run() -> void:
 	for file in DirAccess.get_files_at("res://test"):
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
 			continue
+		if OS.get_environment("TEST_ONLY") != "" and not file.contains(OS.get_environment("TEST_ONLY")):
+			continue  # TEST_ONLY=platforms runs just test_platforms.gd
 		var script: GDScript = load("res://test/" + file)
 		for method in script.get_script_method_list():
 			var m: String = method.name
@@ -72,4 +75,6 @@ func _run() -> void:
 				for f in t.failures:
 					print("          - " + f)
 	print("\n%d passed, %d failed" % [passed, failed])
-	quit(1 if failed > 0 else 0)
+	if passed + failed == 0:
+		print("No tests ran: does TEST_ONLY match a test file name?")
+	quit(1 if failed > 0 or passed == 0 else 0)
