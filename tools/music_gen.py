@@ -4,7 +4,8 @@ Usage (from the project folder):  python3 tools/music_gen.py <prompt name> <try 
   e.g.  python3 tools/music_gen.py cemetery 1
 Reads tools/music_prompts/<name>.txt (+ the shared _style.txt) and saves
 assets/audio/music/raw/<name>_<try>.<mp3|wav>. Needs OPENROUTER_API_KEY in .env (never committed).
-Next step: pick the best try, then  ffmpeg -i raw/<name>_<try>.mp3 -c:a libvorbis -q:a 4 <name>.ogg
+Next step: listen, copy the best try to assets/audio/music/<name>.mp3, let Godot import it,
+then set loop=true in <name>.mp3.import.
 """
 import base64, json, os, sys, urllib.request
 
@@ -13,6 +14,10 @@ key = next(l.split("=", 1)[1].strip() for l in open(ROOT + "/.env") if l.startsw
 name, attempt = sys.argv[1], sys.argv[2]
 # _style.txt (instrumental, mood, loop rule) is shared by every prompt.
 prompt = open("%s/tools/music_prompts/%s.txt" % (ROOT, name)).read() + "\n" + open(ROOT + "/tools/music_prompts/_style.txt").read()
+
+out_dir = ROOT + "/assets/audio/music/raw"
+os.makedirs(out_dir, exist_ok=True)  # before paying for a track, be sure there is somewhere to save it
+open(out_dir + "/.gdignore", "a").close()  # tells Godot not to import the tries into the game
 
 # Lyria only answers as a stream: the audio arrives in many small base64 pieces.
 body = {"model": "google/lyria-4", "modalities": ["text", "audio"], "stream": True,

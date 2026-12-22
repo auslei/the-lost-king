@@ -43,21 +43,35 @@ static func play(at: Node2D, sound: AudioStream, pitch := 1.0) -> void:
 	p.play()
 
 
+## The frame a menu button was last pressed (see wire_button).
+static var _select_frame := -1
+
+
 ## A menu sound: not at a place in the world, and it plays even while the game is
 ## paused (the shrine menu pauses it).  Sfx.play_ui(self, Sfx.MENU_MOVE)
-static func play_ui(from: Node, sound: AudioStream) -> void:
-	if not from.is_inside_tree():
-		return
+## The player sits on the tree root, so it still plays if `_from` (a button, a
+## menu) is removed the moment it is pressed.
+static func play_ui(_from: Node, sound: AudioStream) -> void:
 	var p := AudioStreamPlayer.new()
 	p.stream = sound
 	p.bus = &"SFX"
 	p.process_mode = Node.PROCESS_MODE_ALWAYS
+	p.autoplay = true  # starts once it has joined the tree
 	p.finished.connect(p.queue_free)
-	from.get_tree().root.add_child.call_deferred(p)
-	p.ready.connect(p.play)  # starts once it has joined the tree
+	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(p)
 
 
 ## Gives a menu button its sounds: a tick when it becomes the selected one, a click when pressed.
+## Call it AFTER the menu's first grab_focus, so opening a menu is silent.
 static func wire_button(button: BaseButton) -> void:
-	button.focus_entered.connect(func(): Sfx.play_ui(button, Sfx.MENU_MOVE))
-	button.pressed.connect(func(): Sfx.play_ui(button, Sfx.MENU_SELECT))
+	button.focus_entered.connect(func(): Sfx._tick.call_deferred())
+	button.pressed.connect(func():
+		Sfx._select_frame = Engine.get_process_frames()
+		Sfx.play_ui(null, Sfx.MENU_SELECT))
+
+
+## The tick waits until the end of the frame: if a press moved the selection
+## (a new page opened), only the click plays.
+static func _tick() -> void:
+	if Engine.get_process_frames() != _select_frame:
+		play_ui(null, MENU_MOVE)

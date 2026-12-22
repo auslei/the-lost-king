@@ -36,6 +36,8 @@ var bounds: Rect2
 ## The last spot where the player stood on solid ground. If you die in a pit,
 ## your Ashes are left here instead of at the bottom of the pit.
 var _last_safe_position: Vector2
+## True from a boss waking until it dies (the boss track plays).
+var _boss_fight := false
 
 
 func _ready() -> void:
@@ -44,18 +46,22 @@ func _ready() -> void:
 	_add_end_walls()
 	hud.bind(player)
 	add_child(preload("res://scenes/ui/touch_controls.tscn").instantiate())  # on-screen buttons; only shown on touch screens
-	play_level_music()
 	for boss in get_tree().get_nodes_in_group("boss"):
 		if is_ancestor_of(boss):
 			boss.woke.connect(hud.show_boss.bind(boss))
 			if boss_music:
-				boss.woke.connect(func(): Music.play(self, boss_music))
-				boss.died.connect(func(): play_level_music())
+				boss.woke.connect(_set_boss_fight.bind(true))
+				boss.died.connect(_set_boss_fight.bind(false))
 	player.died.connect(_on_player_died)
 	var shrine := _find_shrine(GameState.shrine_id)
 	if shrine:
 		player.global_position = shrine.global_position
 	_last_safe_position = player.global_position
+	# Now the knight is where it starts: is that inside a music zone (resting in the village)?
+	for zone in get_children():
+		if zone is MusicZone:
+			zone.inside = zone.contains(player.global_position)
+	update_music()
 	var pile := GameState.dropped
 	if not pile.is_empty() and pile.scene == scene_file_path:
 		AshPile.spawn(self, Vector2(pile.x, pile.y))
@@ -141,10 +147,22 @@ func _on_player_died() -> void:
 	restart()
 
 
-## Starts this level's own track (or silence if it has none). Also used to come back
-## from boss music and from a MusicZone.
-func play_level_music() -> void:
-	if music:
-		Music.play(self, music)
+func _set_boss_fight(on: bool) -> void:
+	_boss_fight = on
+	update_music()
+
+
+## Plays the track that fits right now. A boss fight wins, then a MusicZone the
+## knight stands in, then the level's own `music` (or silence if it has none).
+## Everything that changes the music calls this, so they can't disagree.
+func update_music() -> void:
+	var track := music
+	for zone in get_children():
+		if zone is MusicZone and zone.inside and zone.track:
+			track = zone.track
+	if _boss_fight and boss_music:
+		track = boss_music
+	if track:
+		Music.play(self, track)
 	else:
 		Music.stop()

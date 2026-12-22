@@ -7,8 +7,7 @@ extends Control
 
 ## The level Continue / Start / New Game opens.
 @export_file("*.tscn") var first_level := "res://scenes/levels/cemetery.tscn"
-## Music while the title is up. Using the first level's track means it plays on
-## into the level without restarting.
+## Music while the title is up (it crossfades into the level's own track).
 @export var music: AudioStream
 
 ## Set when a button sends you into the game (tests check this; the scene only

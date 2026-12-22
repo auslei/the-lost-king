@@ -11,7 +11,8 @@ const ACTIONS := ["block", "dodge", "drink", "move_right", "ui_down", "ui_accept
 var level: Level
 var title: Node
 ## Every positioned sound effect that started in the level during the test.
-var heard: Array[AudioStreamPlayer2D] = []
+## (Noted as {stream, bus} when they start: a short sound may be over and freed before we count.)
+var heard: Array[Dictionary] = []
 
 
 func before_each() -> void:
@@ -36,18 +37,20 @@ func _clear_music() -> void:
 
 func _load(path: String) -> void:
 	GameState.set_flag("intro_seen")
+	if is_instance_valid(level):
+		level.free()  # a second load replaces the first, like a real reload
 	level = load(path).instantiate()
-	level.child_entered_tree.connect(func(n): if n is AudioStreamPlayer2D: heard.append(n))
+	level.child_entered_tree.connect(func(n): if n is AudioStreamPlayer2D: heard.append({"stream": n.stream, "bus": n.bus}))
 	tree.root.add_child(level)
 	await step(3)
 
 
 func _count(sound: AudioStream) -> int:
-	return heard.filter(func(p): return is_instance_valid(p) and p.stream == sound).size()
+	return heard.filter(func(p): return p.stream == sound).size()
 
 
 func _on_sfx_bus(sound: AudioStream) -> bool:
-	return heard.any(func(p): return is_instance_valid(p) and p.stream == sound and p.bus == &"SFX")
+	return heard.any(func(p): return p.stream == sound and p.bus == &"SFX")
 
 
 ## Menu sounds have no place in the world: they are plain players on the tree root.
@@ -179,3 +182,45 @@ func test_menus_click_when_you_move_and_press() -> void:
 	await step(1)
 	assert_true(_ui_count(Sfx.MENU_SELECT) == 1, "pressing a button clicks (%d)" % _ui_count(Sfx.MENU_SELECT))
 	assert_true(Sfx.MENU_MOVE != Sfx.MENU_SELECT, "two different sounds")
+
+
+# ---------- Review fixes ----------
+
+func test_boss_music_beats_the_village_zone() -> void:
+	await _load(CEMETERY)
+	var cat: Boss = level.get_node("Hellcat")
+	var village: AudioStream = level.get_node("VillageMusic").track
+	cat.wake()
+	await step(2)
+	level.player.global_position = Vector2(4300, -4)
+	await step(4)
+	assert_true(_now_playing() == level.boss_music, "in the village with the boss alive: still boss music")
+	level.player.global_position = Vector2(3400, -4)
+	await step(4)
+	assert_true(_now_playing() == level.boss_music, "back out: still boss music")
+	level.player.global_position = Vector2(4300, -4)
+	await step(4)
+	cat.hurtbox.receive_hit(make_hit(level, 100000.0, cat.global_position + Vector2(-20, -20)))
+	await step(3)
+	assert_true(_now_playing() == village, "boss dies while you stand in the village: village music")
+
+
+func test_loading_at_the_village_shrine_starts_with_village_music() -> void:
+	GameState.shrine_id = "hollowmere"
+	await _load(CEMETERY)
+	var music := Music.current(tree.root)
+	assert_true(_now_playing() == level.get_node("VillageMusic").track, "village track from the first moment")
+	await _load(CEMETERY)  # resting: a fresh copy of the level
+	assert_true(Music.current(tree.root) == music and _now_playing() == level.get_node("VillageMusic").track, "still the village track, not restarted")
+	assert_true(tree.root.get_children().filter(func(n): return n.name.begins_with("OldTrackFading")).is_empty(), "no crossfade happened")
+
+
+func test_a_button_that_leaves_the_tree_still_clicks() -> void:
+	var b := Button.new()
+	tree.root.add_child(b)
+	b.pressed.connect(func(): tree.root.remove_child(b))  # like a page being rebuilt
+	Sfx.wire_button(b)
+	b.pressed.emit()
+	await step(1)
+	assert_true(_ui_count(Sfx.MENU_SELECT) == 1, "the click still plays (%d)" % _ui_count(Sfx.MENU_SELECT))
+	b.free()
