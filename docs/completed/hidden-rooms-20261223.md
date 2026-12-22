@@ -33,8 +33,12 @@ Builds on `feature/stage-end` (itself on `feature/vertical-world`; neither merge
 
 ## Status
 
-In progress.
+Done 2026-12-23. Outcome: three `SecretCover`s in the Cemetery; each secret room looks like plain rock until its wall breaks or the knight steps in. 602 tests green. One review round (8 findings, all fixed).
 
 ## Deviations
 
-(none yet)
+- Review round 1: a treasure is drawn by a pickup that sits in front of everything, so the cover now hides the pickups in its box until it lifts (criterion 1 and its test now check the pickup, not the empty Treasure node).
+- Each cover is one tile wider and taller than its room, to hide the far wall's edge line and the grass on the room's floor.
+- The cover lifts when any part of the knight is inside, not only the feet.
+- A cover asks the save whether its wall was broken (not only whether the wall node is gone), warns if it has no wall, and is see-through in the editor without changing a saved value.
+- `BreakableWall.broken` is sent after the wall's flag is saved.

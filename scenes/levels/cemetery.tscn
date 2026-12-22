@@ -1109,18 +1109,20 @@ position = Vector2(5440, 0)
 [node name="Garrick" parent="." unique_id=1372215808 instance=ExtResource("72_yy5yb")]
 position = Vector2(5380, 0)
 
-[node name="CoverGraveAlcove" type="Node2D" parent="." unique_id=1788826821 node_paths=PackedStringArray("wall")]
+[node name="CoverGraveAlcove" type="Node2D" parent="." unique_id=564248743 node_paths=PackedStringArray("wall")]
 position = Vector2(1264, -160)
 script = ExtResource("73_yy5yb")
 wall = NodePath("../WallGraveAlcove")
+size = Vector2(80, 64)
 
-[node name="CoverHillCrypt" type="Node2D" parent="." unique_id=960438863 node_paths=PackedStringArray("wall")]
+[node name="CoverHillCrypt" type="Node2D" parent="." unique_id=127500882 node_paths=PackedStringArray("wall")]
 position = Vector2(2112, -16)
 script = ExtResource("73_yy5yb")
 wall = NodePath("../WallHillCrypt")
-size = Vector2(80, 48)
+size = Vector2(96, 64)
 
-[node name="CoverVillageAttic" type="Node2D" parent="." unique_id=1471177974 node_paths=PackedStringArray("wall")]
+[node name="CoverVillageAttic" type="Node2D" parent="." unique_id=1628079388 node_paths=PackedStringArray("wall")]
 position = Vector2(5488, -192)
 script = ExtResource("73_yy5yb")
 wall = NodePath("../WallVillageAttic")
+size = Vector2(80, 64)

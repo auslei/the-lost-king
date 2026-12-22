@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/hidden-rooms-20261223.md: a secret room looks like solid
+## Acceptance tests for docs/completed/hidden-rooms-20261223.md: a secret room looks like solid
 ## ground (a SecretCover hides it) until its wall is broken or the knight steps inside.
 ## (Only the Orchestrator changes this file, with the plan.)
 
@@ -54,8 +54,13 @@ func test_every_secret_room_is_covered() -> void:
 		for t in room[2]:
 			var treasure: Node2D = level.get_node(t)
 			assert_true(box.grow(-4.0).has_point(treasure.global_position), "%s lies inside %s" % [t, room[0]])
-			var over: bool = cover.z_index > treasure.z_index or (cover.z_index == treasure.z_index and cover.get_index() > treasure.get_index())
-			assert_true(over, "%s is drawn over %s" % [room[0], t])
+		# A treasure shows as a glowing pickup, drawn in front of everything: it must be hidden.
+		var inside := 0
+		for p in _pickups(level):
+			if box.has_point(p.global_position):
+				inside += 1
+				assert_true(not p.visible, "a pickup in %s is hidden" % room[0])
+		assert_true(inside == room[2].size(), "%s holds %d pickups (%d)" % [room[0], room[2].size(), inside])
 		# It starts where the wall ends, so wall and cover make one unbroken face.
 		var wall_box := Rect2(wall.global_position, Vector2(wall.size_tiles * 16))
 		assert_true(box.grow(1.0).intersects(wall_box), "%s touches its wall" % room[0])
@@ -68,9 +73,13 @@ func test_breaking_the_wall_shows_the_room() -> void:
 		assert_true(cover != null, "%s is there" % room[0])
 		if cover == null:
 			continue
+		var box := Rect2(cover.global_position, cover.size)
 		await _break(level.get_node(room[1]))
 		await step(90)
 		assert_true(not is_instance_valid(cover), "%s is gone once the wall is down" % room[0])
+		for p in _pickups(level):
+			if box.has_point(p.global_position):
+				assert_true(p.visible, "and its treasure shows again")
 
 
 func test_an_opened_room_stays_shown_on_a_later_visit() -> void:
@@ -86,6 +95,11 @@ func test_stepping_inside_shows_the_room() -> void:
 	assert_true(cover != null, "the crypt is covered")
 	if cover == null:
 		return
+	# On the ladder below the room: only the knight's head is inside yet.
+	level.player.global_position = Vector2(2160, cover.global_position.y + cover.size.y + 30.0)
+	level.player.velocity = Vector2.ZERO
+	await step(2)
+	assert_true(cover._lifting, "the cover starts to lift as soon as the head is inside")
 	level.player.global_position = level.get_node("TreasureHillCrypt").global_position
 	await step(90)
 	assert_true(not is_instance_valid(cover), "the cover lifts when the knight is inside")

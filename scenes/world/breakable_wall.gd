@@ -91,11 +91,11 @@ func _on_hurt(hit: Hitbox) -> void:
 		var at := Vector2(randf() * size.x, randf() * size.y)
 		Spark.spawn(get_parent(), global_position + at, DUST, 16.0)
 	Sfx.play(self, Sfx.KILL, 0.5)
-	broken.emit()
 	$Shape.set_deferred("disabled", true)
 	if wall_id != "":
 		GameState.set_flag(flag())
 		GameState.save()
+	broken.emit()  # after the flag is set, so listeners can ask the save
 	queue_free()
 
 
