@@ -32,6 +32,9 @@ extends Node2D
 ## highest platform without the camera stopping. A level with a mountain goes higher
 ## by itself: the camera always reaches SKY_ABOVE_TILES above the highest tile.
 @export var camera_limit_top := -1000
+## How far above the knight's feet the middle of the screen sits (px). High, so you see more
+## sky than rock: on the ground strip the view is framed as it was before the map grew downwards.
+@export var camera_lift := 87.0
 ## How far (pixels) below the bottom of the tiles you fall before a pit kills you.
 @export var fall_death_depth := 48.0
 
@@ -141,6 +144,7 @@ func _set_camera_limits() -> void:
 	camera.limit_right = int(bounds.end.x)
 	camera.limit_top = mini(camera_limit_top, int(bounds.position.y) - SKY_ABOVE_TILES)  # a mountain is never cut off
 	camera.limit_bottom = int(bounds.end.y)
+	camera.position.y = -camera_lift
 
 
 ## Two tall invisible walls just outside the left and right tile edges. They reach
