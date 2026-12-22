@@ -34,11 +34,11 @@ combo rewards timing; daggers get a ranged special.
 - Lands-on-hit Focus gain does not apply to the knife (skills never refilled Focus).
 
 ## Sections
-1. **Ledges** — re-pack `cemetery.tscn` (GEN_EDIT_STATE_MAIN): erase the 16 tiles,
+1. ✅ **Ledges** — re-pack `cemetery.tscn` (GEN_EDIT_STATE_MAIN): erase the 16 tiles,
    add `PlatformLedge1..3` (`OneWayPlatform`) at the same top-left spots and widths.
-2. **Combo** — `Player.combo_window`, `combo_multiplier`, a countdown set when a light
+2. ✅ **Combo** — `Player.combo_window`, `combo_multiplier`, a countdown set when a light
    swing ends; `Attack` reads it on a heavy and doubles the damage.
-3. **Knife** — `scenes/player/knife.tscn` + `knife.gd` (extends `Orb`: moves, hits
+3. ✅ **Knife** — `scenes/player/knife.tscn` + `knife.gd` (extends `Orb`: moves, hits
    enemy hurtboxes, dies on wall/enemy; drawn in code). `Weapon.skill` gains `"throw"`,
    `skill.gd` spawns it; daggers.tres → `throw`. Flurry removed.
 
@@ -54,4 +54,14 @@ combo rewards timing; daggers get a ranged special.
 Hand-checked: knife and gold combo arc are visible in a play capture.
 
 ## Deviations
-(none yet)
+- The knife is not a class (`knife.gd` extends `Orb`, no `class_name`); `skill.gd` preloads the scene.
+- Added after code review (2026-12-22): the knife has a range (`Player.knife_range`, 240 px) instead of
+  Orb's 5 s life, flies at y −16 with a 12 px tall hit zone (so it hits hounds), and vanishes when a
+  cutscene starts. A roll, block, skill, hit or weapon switch ends the combo window. A sleeping boss
+  can't be hurt (stops knife chip damage from outside the fog gate). `TEST_ONLY` that matches no file fails.
+- The commit before this work holds level edits found uncommitted in the working copy (Ground tiles
+  removed at the attic, cave and right-end roof; a fire skull moved). They look like editor edits by the
+  Human and were kept as they were; they are outside this plan's "stay solid" assumption.
+
+## Outcome (2026-12-22)
+Shipped on `feature/combat-tweaks`. 390 tests green. Knife and gold combo arc checked in a play capture.

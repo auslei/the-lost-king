@@ -16,8 +16,8 @@ var _time := 0.0
 var _hits := 0  # whether the slam has landed (0 or 1)
 
 const KNIFE := preload("res://scenes/player/knife.tscn")
-## Where the knife leaves the hand: in front of the chest (y = 0 is at the feet).
-const KNIFE_START := Vector2(14, -24)
+## Where the knife leaves the hand (y = 0 is at the feet): low enough to hit a hound too.
+const KNIFE_START := Vector2(14, -16)
 var _ghost_timer := 0.0
 
 
@@ -40,6 +40,7 @@ func enter(_msg := {}) -> void:
 			_pose(p, &"attack_light", 1)  # arm out: the knife has just left the hand
 			var knife: Node2D = KNIFE.instantiate()
 			knife.color = p.weapon().tint
+			knife.max_range = p.knife_range
 			knife.setup(p.global_position + Vector2(p.facing() * KNIFE_START.x, KNIFE_START.y),
 				Vector2(p.facing() * p.knife_speed, 0.0), p.skill_damage)
 			p.get_parent().add_child(knife)

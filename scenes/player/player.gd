@@ -72,6 +72,8 @@ signal potion_refused
 @export var slam_recover := 0.35
 ## Throw (daggers): a knife flies straight ahead at this speed (px/s).
 @export var knife_speed := 320.0
+## The knife drops out of the air after flying this far (px): about half a screen.
+@export var knife_range := 240.0
 ## How long the knight stays in the throwing pose (s).
 @export var throw_recover := 0.25
 
@@ -229,6 +231,8 @@ func _physics_process(delta: float) -> void:
 	parry_cooldown_left = maxf(parry_cooldown_left - delta, 0.0)
 	ladder_cooldown = maxf(ladder_cooldown - delta, 0.0)
 	combo_time_left = maxf(combo_time_left - delta, 0.0)
+	if not (machine.is_in(&"Move") or machine.is_in(&"Attack")):
+		combo_time_left = 0.0  # a roll, block, skill or getting hit breaks the combo
 	_update_drop(delta)
 	for action in BUFFERED_ACTIONS:
 		if Input.is_action_just_pressed(action):

@@ -75,4 +75,6 @@ func _run() -> void:
 				for f in t.failures:
 					print("          - " + f)
 	print("\n%d passed, %d failed" % [passed, failed])
-	quit(1 if failed > 0 else 0)
+	if passed + failed == 0:
+		print("No tests ran: does TEST_ONLY match a test file name?")
+	quit(1 if failed > 0 or passed == 0 else 0)

@@ -315,6 +315,27 @@ func test_knife_vanishes_on_a_wall() -> void:
 	assert_near(_damage_taken(beyond), 0.0, 0.001, "nothing behind the wall was hit")
 
 
+func test_knife_hits_a_low_hound() -> void:
+	var hound: Enemy = load("res://scenes/enemies/hell_hound.tscn").instantiate()
+	hound.position = Vector2(-100, 0)
+	world.add_child(hound)
+	_equip("throw")
+	player.focus.gain(100.0)
+	await _press("weapon_skill")
+	await step(30)
+	assert_true(hound.health.current < hound.health.max_health, "the knife flies low enough to hit a hound")
+
+
+func test_knife_vanishes_at_the_end_of_its_range() -> void:
+	var far := _dummy_at(-200 + player.knife_range + 60.0)
+	_equip("throw")
+	player.focus.gain(100.0)
+	await _press("weapon_skill")
+	await step(90)
+	assert_true(_knives().is_empty(), "the knife is gone")
+	assert_near(_damage_taken(far), 0.0, 0.001, "a mob beyond the range is not hit")
+
+
 func test_knife_hits_only_the_first_mob() -> void:
 	var first := _dummy_at(-120)
 	var second := _dummy_at(-60)

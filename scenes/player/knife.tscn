@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="2_hitbox"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_knife"]
-size = Vector2(12, 4)
+size = Vector2(12, 12)
 
 [node name="Knife" type="Node2D"]
 script = ExtResource("1_knife")

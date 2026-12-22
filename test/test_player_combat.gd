@@ -2,7 +2,7 @@ extends TestCase
 ## Player attacks against a training dummy, and the player getting hit.
 ## Floor top is y = 0. Player stands at x = -200 facing right.
 
-const ACTIONS := ["move_left", "move_right", "jump", "attack_light", "attack_heavy"]
+const ACTIONS := ["move_left", "move_right", "jump", "attack_light", "attack_heavy", "switch_weapon"]
 
 var world: Node2D
 var player: Player
@@ -402,3 +402,15 @@ func test_two_heavies_after_a_light_only_double_the_first() -> void:
 	await _press("attack_heavy")  # queue a second heavy
 	await step(200)
 	assert_near(dummy.health.max_health - dummy.health.current, light + 3.0 * heavy, 0.001, "light + 2× heavy + 1× heavy")
+
+
+func test_rolling_or_switching_weapon_breaks_the_combo() -> void:
+	await _add_dummy(-170)
+	player.combo_time_left = player.combo_window  # as if a light swing just ended
+	await _press("switch_weapon")
+	await step(1)
+	assert_near(player.combo_time_left, 0.0, 0.001, "switching weapon ends the combo window")
+	player.combo_time_left = player.combo_window
+	player.machine.change_to(&"Roll")
+	await step(2)
+	assert_near(player.combo_time_left, 0.0, 0.001, "a roll ends the combo window")

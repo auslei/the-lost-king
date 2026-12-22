@@ -95,7 +95,7 @@ Nothing in the game draws these yet, or it fakes them. Our own art should cover 
 
 | Character | Action | Why / when |
 |---|---|---|
-| Hero | weapon skills: charge, slam, flurry | faked today |
+| Hero | weapon skills: charge, slam, throw (knife drawn in code) | faked today |
 | Hero | one attack set per weapon *type* (thrust, swing, quick stabs) | weapons change hitbox and look; see `docs/research/weapon-sprites-20261216.md` |
 | Skeleton | attack (wind-up telegraph), hurt, stagger | reuses walk |
 | Ghost | cast (orb) | reuses float |
