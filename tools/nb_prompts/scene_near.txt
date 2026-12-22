@@ -1,0 +1,4 @@
+Paint the NEAR BACKGROUND layer of a side-scrolling game (it sits just behind the playfield), as a cut-out on a flat pure magenta (#FF00FF) background.
+The top 55% of the picture is nothing but flat magenta. Along the bottom, edge to edge, seen from the side: a grassy rise with tall wind-blown golden-green grass, old leaning gravestones and stone crosses, pieces of a low broken stone wall, a fallen pillar, two or three small wind-bent trees with sparse golden-green leaves, and one broken stone arch. The grass fills the entire bottom edge of the picture.
+It is in soft shade and a little hazy so it stays behind the action: muted, medium-dark teal-greens and grey stone with only thin golden rim light on top edges. Lower contrast than a foreground.
+The ground line meets the left edge and the right edge at the same height. Never use magenta, pink or purple in the scenery.

@@ -18,8 +18,8 @@ const TILE := 16
 	set(value):
 		width_tiles = maxi(value, 1)
 		_update()
-## The picture to repeat. Default: the cemetery tileset.
-@export var texture: Texture2D = preload("res://assets/sprites/gothicvania-cemetery/environment/tileset.png"):
+## The picture to repeat. Default: the highland tile sheet (its pixels are orders for the ground shader).
+@export var texture: Texture2D = preload("res://assets/sprites/highland/tileset.png"):
 	set(value):
 		texture = value
 		queue_redraw()

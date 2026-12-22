@@ -5,32 +5,47 @@ extends SceneTree
 ##   Godot --headless --path . -s res://tools/enemy_sheets.gd -- cut    (3) raw/<job>_<pick>.jpg -> <job>.png strips
 ## Jobs (source files, frame count and size, grid columns, which try to use) are in tools/enemy_jobs.json.
 ## A strip is the frames side by side, each exactly as big as the old frame, so scenes only swap the picture.
+##
+## The same three steps redraw the highland props, buildings and villagers: jobs in
+## tools/scenery_jobs.json, pictures in assets/sprites/highland/. A scenery job may list
+## several different things ("split": their names): each is saved as its own file, at its old size.
 
-const JOBS := "res://tools/enemy_jobs.json"
-const RAW := "res://assets/sprites/enemies/raw/"
-const OUT := "res://assets/sprites/enemies/"
+## Each set of jobs: the list, where the AI's tries are kept, where the finished pictures go.
+const SETS := [
+	{"jobs": "res://tools/enemy_jobs.json", "raw": "res://assets/sprites/enemies/raw/", "out": "res://assets/sprites/enemies/"},
+	{"jobs": "res://tools/scenery_jobs.json", "raw": "res://assets/sprites/highland/raw/", "out": "res://assets/sprites/highland/"},
+]
+## Folders of the set being worked on.
+var RAW := ""
+var OUT := ""
 ## The picture we send. 16:9, like the one that comes back.
 const CANVAS := Vector2i(1344, 756)
 const MAGENTA := Color(1, 0, 1)
 
 
 func _initialize() -> void:
-	var jobs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(JOBS))
 	var args := OS.get_cmdline_user_args()
 	var mode: String = args[0] if args.size() > 0 else ""
-	for wanted in args.slice(1):
-		if not jobs.has(wanted):
-			print("!! no job called '%s' (jobs: %s)" % [wanted, ", ".join(jobs.keys())])
-	for job_name in jobs:
-		if args.size() > 1 and not job_name in args.slice(1):
-			continue  # only the jobs named after the mode
-		var job: Dictionary = jobs[job_name]
-		if mode == "grid":
-			_make_grid(job_name, job)
-		elif mode == "cut":
-			_cut(job_name, job)
 	if mode != "grid" and mode != "cut":
 		print("say what to do:  -- grid   or   -- cut   (then job names, or none for all)")
+		quit()
+		return
+	var known: Array = []
+	for job_set in SETS:
+		var jobs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(job_set.jobs))
+		known.append_array(jobs.keys())
+		RAW = job_set.raw
+		OUT = job_set.out
+		for job_name in jobs:
+			if args.size() > 1 and not job_name in args.slice(1):
+				continue  # only the jobs named after the mode
+			if mode == "grid":
+				_make_grid(job_name, jobs[job_name])
+			else:
+				_cut(job_name, jobs[job_name])
+	for wanted in args.slice(1):
+		if not wanted in known:
+			print("!! no job called '%s' (jobs: %s)" % [wanted, ", ".join(known)])
 	quit()
 
 
@@ -39,7 +54,14 @@ func _old_frames(job: Dictionary) -> Array[Image]:
 	var frames: Array[Image] = []
 	if job.src is Array:
 		for path in job.src:
-			frames.append(_load(path))
+			var img := _load(path)
+			if img.get_size() != Vector2i(int(job.w), int(job.h)):
+				# A smaller thing in a shared cell: stand it bottom-middle.
+				var cell := Image.create(int(job.w), int(job.h), false, Image.FORMAT_RGBA8)
+				cell.fill(Color(0, 0, 0, 0))
+				cell.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i((int(job.w) - img.get_width()) / 2, int(job.h) - img.get_height()))
+				img = cell
+			frames.append(img)
 	else:
 		var strip := _load(job.src)
 		for i in int(job.frames):
@@ -129,10 +151,17 @@ func _cut(job_name: String, job: Dictionary) -> void:
 	var fix: float = ratios[ratios.size() / 2] if not ratios.is_empty() else 1.0
 	if absf(fix - 1.0) < 0.08:
 		fix = 1.0  # close enough: leave it as drawn
-	var shrink := fix / float(lay.zoom)
+	var split: Array = job.get("split", [])
 	var worst := 0
 	for i in old.size():
 		var art := cells[i]
+		if not split.is_empty():  # different things, not frames of one animation: each gets its own size fix
+			var was_size := old[i].get_used_rect().size * int(lay.zoom)
+			var now_size := art.get_used_rect().size
+			fix = 1.0
+			if now_size.x > 0 and now_size.y > 0:
+				fix = minf(was_size.x / float(now_size.x), was_size.y / float(now_size.y))  # fit inside the old outline
+		var shrink := fix / float(lay.zoom)
 		art.fix_alpha_edges()  # give see-through pixels their neighbour's colour, so shrinking leaves no dark rim
 		art.resize(maxi(roundi(art.get_width() * shrink), 1), maxi(roundi(art.get_height() * shrink), 1), Image.INTERPOLATE_LANCZOS)
 		for y in art.get_height():
@@ -156,8 +185,16 @@ func _cut(job_name: String, job: Dictionary) -> void:
 		frame.fill(Color(0, 0, 0, 0))
 		frame.blit_rect(art, Rect2i(Vector2i.ZERO, art.get_size()), at)  # clipped to the old frame size
 		strip.blit_rect(frame, Rect2i(0, 0, w, h), Vector2i(i * w, 0))
-	strip.save_png(OUT + job_name + ".png")
-	print("%s.png: %d frames of %d x %d, size fix x%.2f, biggest nudge %d px" % [job_name, old.size(), w, h, fix, worst])
+	if split.is_empty():
+		strip.save_png(OUT + job_name + ".png")
+		print("%s.png: %d frames of %d x %d, size fix x%.2f, biggest nudge %d px" % [job_name, old.size(), w, h, fix, worst])
+		return
+	# Separate things: cut each back out at the size of its old picture (it stood bottom-middle in its cell).
+	for i in split.size():
+		var size := _load(job.src[i]).get_size()
+		var piece := strip.get_region(Rect2i(i * w + (w - size.x) / 2, h - size.y, size.x, size.y))
+		piece.save_png(OUT + str(split[i]) + ".png")
+		print("%s.png: %d x %d (from %s)" % [split[i], size.x, size.y, job_name])
 
 
 ## Magenta, or a pink blend of it with the art (JPEG fringe). Enemies are drawn without pink or purple.

@@ -66,19 +66,29 @@ Still placeholder: death puff, fireball, orb.
 
 ## Backgrounds, tiles and props
 
-Folder = `assets/sprites/gothicvania-cemetery/environment/`.
+**Redrawn 2026-12-22** (highland scenery feature). Folder = `assets/sprites/highland/`. The old
+Gothicvania pictures stay in the repo as the source the props are redrawn from.
 
 | Thing | File | Size | Used in | Status |
 |---|---|---|---|---|
-| Ground tiles (16 × 16) | `tileset.png` via `scenes/levels/cemetery_tileset.tres` | 448 × 160 | Cemetery, Arena | placeholder |
-| Sky (back parallax layer) | `background.png` | 384 × 224, repeats | Cemetery, Arena, title | placeholder |
-| Mountains (middle layer) | `mountains.png` | 192 × 179, repeats | Cemetery, Arena, title | placeholder |
-| Graveyard (front layer) | `graveyard.png` | 384 × 123, repeats | Cemetery, Arena, title | placeholder |
-| Trees, bushes, stones | `sliced-objects/tree-*`, `bush-*`, `stone-*` | various | Cemetery | placeholder |
-| Shrine | `sliced-objects/statue.png` | 63 × 75 | `scenes/world/shrine.tscn` | placeholder |
-| Fog gate, pickups (Ashes, shards, sapphires), HUD potion icons, enemy orb, Dark Ghost blast ring | — | — | world / HUD | code-drawn |
+| Sky (fixed to the screen, drifts slowly) | `sky.png` | 960 × 360, repeats | Cemetery, Arena, title | ours |
+| Ruined keep (the landmark, one copy) | `keep.png` | 208 × 139 | Cemetery, Arena | ours |
+| Far hills | `hills.png` | 960 × 147, repeats | Cemetery, Arena, title | ours |
+| Near layer (graves, walls, arch) | `near.png` | 960 × 289, repeats (lower 160 rows = dark earth for pits) | Cemetery, Arena, title | ours |
+| Ground tiles (16 × 16) | `tileset.png` via `scenes/levels/cemetery_tileset.tres`: holds orders, not art; `scenes/fx/ground.gdshader` fills them from `rock.png` (256 × 256) and `grass.png` (256 × 32) by level position | 448 × 160 | Cemetery, Arena | ours |
+| Jump-through platform, breakable wall | same sheet and shader (`platform.gd`, `breakable_wall.gd`; wall adds a code-drawn crack); attic floors use the timber plank at (320, 80) | 16 px tiles | anywhere | ours |
+| Secret-room back walls | `scenes/fx/cave.gdshader` on the `Gloom*` rectangles (dark `rock.png`) | — | Cemetery | ours |
+| Trees, bushes, stones | `tree_1..3`, `bush_small`, `bush_large`, `stone_1..4` | as the old ones | Cemetery | ours |
+| Shrine | `statue.png` | 63 × 75 | `scenes/world/shrine.tscn` | ours |
+| Houses, chapel, village props | `house_a..c`, `church`, `well`, `wagon`, `barrel`, `crate`, `crate_stack`, `sign`, `street_lamp` | as the old ones | Cemetery village | ours |
+| Villagers (idle) | `villager_bram.png` 5 × (40 × 47), `villager_elder.png` 8 × (34 × 42), `villager_mara.png` 7 × (37 × 46) | strips | `scenes/npcs/villager_*.tscn` | ours |
+| Fog gate (golden veil), pickups (Ashes, shards, sapphires), HUD potion icons, enemy orb, Dark Ghost blast ring | — | — | world / HUD | code-drawn |
 | Ladder | — (rails + rungs drawn in `scenes/world/ladder.gd`) | 16 px wide | anywhere | code-drawn |
-| Jump-through platform, breakable wall | cemetery `tileset.png` regions, repeated (`platform.gd`, `breakable_wall.gd`; wall adds a code-drawn crack) | 16 px tiles | anywhere | placeholder |
+
+Recipe. New pictures: `python3 tools/nb_scene.py <sky|hills|keep|near|rock|grass> <try>`, set the try in
+`PICK` in `tools/scenery.gd`, then `Godot --headless --path . -s res://tools/scenery.gd`. Redrawn props:
+`Godot --headless --path . -s res://tools/enemy_sheets.gd -- grid <job>`, `python3 tools/nb_restyle.py <job> <try>`,
+`... enemy_sheets.gd -- cut <job>` (jobs in `tools/scenery_jobs.json`, designs in `tools/nb_prompts/scenery_*.txt`).
 
 ## Downloaded, not in the game yet (for the village + new mobs plan)
 

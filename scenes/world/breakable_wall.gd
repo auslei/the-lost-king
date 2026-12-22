@@ -18,7 +18,7 @@ const DUST := Color(0.55, 0.48, 0.42)
 		size_tiles = Vector2i(maxi(value.x, 1), maxi(value.y, 1))
 		_update()
 ## The picture to repeat (one 16 px tile). Default: the cemetery's earth-and-skulls fill.
-@export var texture: Texture2D = preload("res://assets/sprites/gothicvania-cemetery/environment/tileset.png"):
+@export var texture: Texture2D = preload("res://assets/sprites/highland/tileset.png"):
 	set(value):
 		texture = value
 		queue_redraw()

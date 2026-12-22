@@ -1,0 +1,214 @@
+{
+ "trees": {
+  "creature": "tree",
+  "template": "_scenery",
+  "src": [
+   "res://assets/sprites/gothicvania-cemetery/environment/sliced-objects/tree-1.png",
+   "res://assets/sprites/gothicvania-cemetery/environment/sliced-objects/tree-2.png"
+  ],
+  "split": [
+   "tree_1",
+   "tree_2"
+  ],
+  "frames": 2,
+  "w": 166,
+  "h": 117,
+  "cols": 2,
+  "what": "two old trees",
+  "pick": 1
+ },
+ "tree_tall": {
+  "creature": "tree",
+  "template": "_scenery",
+  "src": [
+   "res://assets/sprites/gothicvania-cemetery/environment/sliced-objects/tree-3.png"
+  ],
+  "split": [
+   "tree_3"
+  ],
+  "frames": 1,
+  "w": 176,
+  "h": 171,
+  "cols": 1,
+  "what": "one big old tree",
+  "pick": 1
+ },
+ "stones": {
+  "creature": "stones",
+  "template": "_scenery",
+  "src": [
+   "res://assets/sprites/gothicvania-cemetery/environment/sliced-objects/stone-1.png",
+   "res://assets/sprites/gothicvania-cemetery/environment/sliced-objects/stone-2.png",
+   "res://assets/sprites/gothicvania-cemetery/environment/sliced-objects/stone-3.png",
+   "res://assets/sprites/gothicvania-cemetery/environment/sliced-objects/stone-4.png",
+   "res://assets/sprites/gothicvania-cemetery/environment/sliced-objects/bush-small.png"
+  ],
+  "split": [
+   "stone_1",
+   "stone_2",
+   "stone_3",
+   "stone_4",
+   "bush_small"
+  ],
+  "frames": 5,
+  "w": 34,
+  "h": 40,
+  "cols": 3,
+  "what": "four gravestones and one small bush (the fifth cell)",
+  "pick": 1
+ },
+ "shrine": {
+  "creature": "shrine",
+  "template": "_scenery",
+  "src": [
+   "res://assets/sprites/gothicvania-cemetery/environment/sliced-objects/bush-large.png",
+   "res://assets/sprites/gothicvania-cemetery/environment/sliced-objects/statue.png"
+  ],
+  "split": [
+   "bush_large",
+   "statue"
+  ],
+  "frames": 2,
+  "w": 76,
+  "h": 75,
+  "cols": 2,
+  "what": "a large bush (first cell) and a stone statue (second cell)",
+  "pick": 1
+ },
+ "house_a": {
+  "creature": "house",
+  "template": "_scenery",
+  "src": [
+   "res://assets/sprites/gothicvania-town/environment/props/house-a.png"
+  ],
+  "split": [
+   "house_a"
+  ],
+  "frames": 1,
+  "w": 168,
+  "h": 183,
+  "cols": 1,
+  "what": "a two-storey village house",
+  "pick": 1
+ },
+ "house_b": {
+  "creature": "house",
+  "template": "_scenery",
+  "src": [
+   "res://assets/sprites/gothicvania-town/environment/props/house-b.png"
+  ],
+  "split": [
+   "house_b"
+  ],
+  "frames": 1,
+  "w": 210,
+  "h": 244,
+  "cols": 1,
+  "what": "a tall three-storey village house",
+  "pick": 1
+ },
+ "house_c": {
+  "creature": "house",
+  "template": "_scenery",
+  "src": [
+   "res://assets/sprites/gothicvania-town/environment/props/house-c.png"
+  ],
+  "split": [
+   "house_c"
+  ],
+  "frames": 1,
+  "w": 221,
+  "h": 183,
+  "cols": 1,
+  "what": "a wide two-storey village house",
+  "pick": 1
+ },
+ "church": {
+  "creature": "church",
+  "template": "_scenery",
+  "src": [
+   "res://assets/sprites/gothicvania-town/environment/props/chuch.png"
+  ],
+  "split": [
+   "church"
+  ],
+  "frames": 1,
+  "w": 367,
+  "h": 263,
+  "cols": 1,
+  "what": "a village church",
+  "pick": 1
+ },
+ "props": {
+  "creature": "props",
+  "template": "_scenery",
+  "src": [
+   "res://assets/sprites/gothicvania-town/environment/props/crate.png",
+   "res://assets/sprites/gothicvania-town/environment/props/sign.png",
+   "res://assets/sprites/gothicvania-town/environment/props/well.png",
+   "res://assets/sprites/gothicvania-town/environment/props/barrel.png",
+   "res://assets/sprites/gothicvania-town/environment/props/crate-stack.png",
+   "res://assets/sprites/gothicvania-town/environment/props/wagon.png"
+  ],
+  "split": [
+   "crate",
+   "sign",
+   "well",
+   "barrel",
+   "crate_stack",
+   "wagon"
+  ],
+  "frames": 6,
+  "w": 93,
+  "h": 75,
+  "cols": 3,
+  "what": "six village objects: a crate, a signpost, a well, a barrel, a stack of crates, a covered wagon",
+  "pick": 1
+ },
+ "lamp": {
+  "creature": "lamp",
+  "template": "_scenery",
+  "src": [
+   "res://assets/sprites/gothicvania-town/environment/props/street-lamp.png"
+  ],
+  "split": [
+   "street_lamp"
+  ],
+  "frames": 1,
+  "w": 35,
+  "h": 108,
+  "cols": 1,
+  "what": "a tall street lamp post",
+  "pick": 1
+ },
+ "villager_bram": {
+  "creature": "villager_bram",
+  "src": "res://assets/sprites/gothicvania-town/villagers/bearded-idle.png",
+  "frames": 5,
+  "w": 40,
+  "h": 47,
+  "cols": 5,
+  "what": "a big bearded man standing idle, breathing",
+  "pick": 1
+ },
+ "villager_elder": {
+  "creature": "villager_elder",
+  "src": "res://assets/sprites/gothicvania-town/villagers/oldman-idle.png",
+  "frames": 8,
+  "w": 34,
+  "h": 42,
+  "cols": 4,
+  "what": "a bent old man standing idle with a walking stick",
+  "pick": 1
+ },
+ "villager_mara": {
+  "creature": "villager_mara",
+  "src": "res://assets/sprites/gothicvania-town/villagers/woman-idle.png",
+  "frames": 7,
+  "w": 37,
+  "h": 46,
+  "cols": 4,
+  "what": "a woman standing idle",
+  "pick": 1
+ }
+}

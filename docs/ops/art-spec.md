@@ -3,8 +3,9 @@
 Living reference. Give this to anyone (or any AI tool) making sprites.
 
 ## Style
-- Gothic, detailed retro pixel art. Mood: castles, ruins, candlelight, moonlit forests.
-- Reference feel: 16-bit/32-bit era gothic action-platformers. Our own designs — no copied characters.
+- Detailed dark-fantasy pixel art in the knight's style: muted natural colours, strong shading, fine detail.
+- First stage mood ("golden highland"): open windswept highland, late afternoon, low golden light, teal shade, pale weathered ruins. Later, darker stages may use the cold "Ash" filter.
+- Our own designs — no copied characters, landmarks or buildings from other games.
 - Crisp pixels: **no blur, no anti-aliasing, no soft gradients**. Limited palette per character (about 16–32 colours).
 - Transparent background (PNG).
 

@@ -8,6 +8,10 @@ extends Node2D
 @export var boss: Boss
 ## How far past the gate you appear when walking through.
 @export var step_through := 32.0
+## The look of the veil of mist.
+@export var veil_color := Color(1.0, 0.92, 0.7, 0.9)
+@export var veil_width := 28.0
+@export var veil_height := 192.0
 
 @onready var zone: Area2D = $Zone
 @onready var prompt: Label = $Prompt
@@ -47,13 +51,17 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## Drifting see-through fog bands.
+## A veil of slowly rising golden mist: thick in the middle, fading out to the sides
+## and towards the top. Drawn as small see-through squares that brighten and dim in waves.
 func _draw() -> void:
-	for i in 6:
-		var y := -i * 32.0 - 32.0
-		var drift := sin(_time * 1.5 + i) * 3.0
-		draw_rect(Rect2(-8 + drift, y, 16, 32), Color(0.85, 0.85, 0.95, 0.35))
-		draw_rect(Rect2(-4 - drift, y + 6, 8, 20), Color(1, 1, 1, 0.25))
+	var half := veil_width / 2.0
+	for x in range(-int(half), int(half), 2):
+		var from_middle := 1.0 - absf(x + 1.0) / half  # 1 in the middle, 0 at the edge
+		for y in range(0, int(veil_height), 4):
+			var wave := sin(y * 0.09 - _time * 2.0 + x * 0.6) * 0.5 + 0.5
+			var up := 1.0 - y / veil_height  # fades out towards the top
+			var alpha := from_middle * (0.4 + 0.45 * wave) * (0.35 + 0.65 * up)
+			draw_rect(Rect2(x + sin(_time * 1.5 + y * 0.05) * 2.0, -y - 4, 2, 4), Color(veil_color, alpha * veil_color.a))
 
 
 func _on_body_entered(body: Node) -> void:

@@ -1,0 +1,3 @@
+Paint the SKY layer of a side-scrolling game background. Only sky, edge to edge: no ground, no hills, no trees, no buildings, no sun disc.
+Upper part: deep teal-blue sky with big broken storm clouds, their undersides lit warm gold and amber. Wide soft rays of golden light break through the clouds in the middle. The lowest quarter of the picture is a calm pale golden haze with almost no detail (hills will be placed in front of it).
+The left and right edges of the picture should look alike (similar plain cloud and sky), with the brightest light in the middle.

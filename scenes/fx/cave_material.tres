@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://scenes/fx/cave.gdshader" id="1_ipajx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/highland/rock.png" id="2_wi5yi"]
+
+[resource]
+shader = ExtResource("1_ipajx")
+shader_parameter/rock = ExtResource("2_wi5yi")
+shader_parameter/brightness = 0.3

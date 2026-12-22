@@ -4,12 +4,12 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2gx8m"]
 shader = ExtResource("1_kowba")
-shader_parameter/desaturate = null
-shader_parameter/shadow_tint = null
-shader_parameter/light_tint = null
-shader_parameter/gain = null
-shader_parameter/contrast = null
-shader_parameter/vignette = null
+shader_parameter/desaturate = 0.62
+shader_parameter/shadow_tint = Color(0.75, 0.88, 1, 1)
+shader_parameter/light_tint = Color(1, 0.97, 0.86, 1)
+shader_parameter/gain = 1.25
+shader_parameter/contrast = 1.1
+shader_parameter/vignette = 0.25
 
 [node name="Atmosphere" type="CanvasLayer" unique_id=654122444]
 layer = 0

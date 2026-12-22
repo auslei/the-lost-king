@@ -1,0 +1,4 @@
+
+Art style (strict): detailed dark-fantasy pixel art for a 2D side-scrolling action game. The attached picture is the game's hero (a dark armoured knight): match its level of detail, its muted natural colours and its strong shading. Crisp hard-edged chunky pixels, no anti-aliasing, no blur, no photo look, limited palette.
+Never draw: characters, creatures, text, letters, logos, user interface, borders or frames.
+World and light: an open, windswept highland in the late afternoon. Low warm golden sunlight, long soft shadows, cool teal-blue in the shade and in the distance. Ancient, weathered, half-ruined, quiet and a little sad, but beautiful.
