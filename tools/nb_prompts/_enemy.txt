@@ -1,0 +1,12 @@
+Redraw the FIRST attached picture as a new, more detailed pixel-art sprite sheet. The first picture is a sprite sheet on flat magenta: {frames} frames in a {cols} x {rows} grid (read left to right, top to bottom), showing {what}.
+
+KEEP EXACTLY: the same {cols} x {rows} grid, the same {frames} poses in the same order, the same position and size of the figure inside each cell, facing the same way, the lowest point of the figure on the same line. One figure per cell. Do not add or remove frames.
+
+CHANGE THE LOOK to match the art style of the SECOND attached picture (a dark armoured knight from the same game): gritty dark-fantasy pixel art, muted colours, strong shading with a clear light from the upper left, fine detail. Slightly brighter than the knight overall, so the creature stands out against a dark background.
+{extra}
+Design of the creature: {design}
+
+Sheet rules (strict):
+- Background: one flat solid pure magenta colour (#FF00FF) everywhere, also between the frames. No grid lines, no borders, no floor, no shadows on the ground, no text, no labels.
+- Never use magenta, pink or purple in the creature itself.
+- Crisp hard-edged pixel art, chunky pixels, no anti-aliasing, no blur, no soft gradients, no glow halo around the figure, limited palette.

@@ -1,15 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/enemy.gd" id="1_hjlfh"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-patreon/dark-ghost/ghost-appears.png" id="2_x5ada"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/dark_ghost_appear.png" id="2_hjlfh"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-1.png" id="3_pm8ar"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-2.png" id="4_28b1o"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-3.png" id="5_ne03o"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-4.png" id="6_evy1h"]
 [ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-5.png" id="7_r5loy"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-patreon/dark-ghost/ghost-idle.png" id="8_57hn8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-patreon/dark-ghost/ghost-shriek.png" id="9_t3wll"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-patreon/dark-ghost/ghost-vanish.png" id="10_ne0wg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/dark_ghost_idle.png" id="8_x5ada"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/dark_ghost_shriek.png" id="9_pm8ar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/dark_ghost_vanish.png" id="10_28b1o"]
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="11_0mdda"]
 [ext_resource type="Script" path="res://scripts/components/health.gd" id="12_lahsl"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="13_l3wj3"]
@@ -21,111 +21,111 @@
 [ext_resource type="Script" path="res://scenes/enemies/states/dead.gd" id="19_kw4ll"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_uw48p"]
-atlas = ExtResource("2_x5ada")
+atlas = ExtResource("2_hjlfh")
 region = Rect2(0, 0, 64, 48)
 margin = Rect2(0, 15, 0, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1kkfj"]
-atlas = ExtResource("2_x5ada")
+atlas = ExtResource("2_hjlfh")
 region = Rect2(64, 0, 64, 48)
 margin = Rect2(0, 15, 0, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mwljt"]
-atlas = ExtResource("2_x5ada")
+atlas = ExtResource("2_hjlfh")
 region = Rect2(128, 0, 64, 48)
 margin = Rect2(0, 15, 0, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_j03iw"]
-atlas = ExtResource("2_x5ada")
+atlas = ExtResource("2_hjlfh")
 region = Rect2(192, 0, 64, 48)
 margin = Rect2(0, 15, 0, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_d07cn"]
-atlas = ExtResource("2_x5ada")
+atlas = ExtResource("2_hjlfh")
 region = Rect2(256, 0, 64, 48)
 margin = Rect2(0, 15, 0, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rujm1"]
-atlas = ExtResource("2_x5ada")
+atlas = ExtResource("2_hjlfh")
 region = Rect2(320, 0, 64, 48)
 margin = Rect2(0, 15, 0, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vcyp3"]
-atlas = ExtResource("8_57hn8")
+atlas = ExtResource("8_x5ada")
 region = Rect2(0, 0, 64, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_273k0"]
-atlas = ExtResource("8_57hn8")
+atlas = ExtResource("8_x5ada")
 region = Rect2(64, 0, 64, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dhx27"]
-atlas = ExtResource("8_57hn8")
+atlas = ExtResource("8_x5ada")
 region = Rect2(128, 0, 64, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bkmyq"]
-atlas = ExtResource("8_57hn8")
+atlas = ExtResource("8_x5ada")
 region = Rect2(192, 0, 64, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4t824"]
-atlas = ExtResource("8_57hn8")
+atlas = ExtResource("8_x5ada")
 region = Rect2(256, 0, 64, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_b6tmr"]
-atlas = ExtResource("8_57hn8")
+atlas = ExtResource("8_x5ada")
 region = Rect2(320, 0, 64, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_28ppl"]
-atlas = ExtResource("8_57hn8")
+atlas = ExtResource("8_x5ada")
 region = Rect2(384, 0, 64, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_r634u"]
-atlas = ExtResource("9_t3wll")
+atlas = ExtResource("9_pm8ar")
 region = Rect2(0, 0, 64, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lmwp8"]
-atlas = ExtResource("9_t3wll")
+atlas = ExtResource("9_pm8ar")
 region = Rect2(64, 0, 64, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wybi6"]
-atlas = ExtResource("9_t3wll")
+atlas = ExtResource("9_pm8ar")
 region = Rect2(128, 0, 64, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_nsjsg"]
-atlas = ExtResource("9_t3wll")
+atlas = ExtResource("9_pm8ar")
 region = Rect2(192, 0, 64, 80)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0quqo"]
-atlas = ExtResource("10_ne0wg")
+atlas = ExtResource("10_28b1o")
 region = Rect2(0, 0, 64, 64)
 margin = Rect2(0, 0, 0, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tro7u"]
-atlas = ExtResource("10_ne0wg")
+atlas = ExtResource("10_28b1o")
 region = Rect2(64, 0, 64, 64)
 margin = Rect2(0, 0, 0, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8wtqi"]
-atlas = ExtResource("10_ne0wg")
+atlas = ExtResource("10_28b1o")
 region = Rect2(128, 0, 64, 64)
 margin = Rect2(0, 0, 0, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ugpgi"]
-atlas = ExtResource("10_ne0wg")
+atlas = ExtResource("10_28b1o")
 region = Rect2(192, 0, 64, 64)
 margin = Rect2(0, 0, 0, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xhrfa"]
-atlas = ExtResource("10_ne0wg")
+atlas = ExtResource("10_28b1o")
 region = Rect2(256, 0, 64, 64)
 margin = Rect2(0, 0, 0, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8up0q"]
-atlas = ExtResource("10_ne0wg")
+atlas = ExtResource("10_28b1o")
 region = Rect2(320, 0, 64, 64)
 margin = Rect2(0, 0, 0, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wwqid"]
-atlas = ExtResource("10_ne0wg")
+atlas = ExtResource("10_28b1o")
 region = Rect2(384, 0, 64, 64)
 margin = Rect2(0, 0, 0, 16)
 

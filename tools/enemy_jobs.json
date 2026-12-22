@@ -1,0 +1,198 @@
+{
+ "skeleton_walk": {
+  "creature": "skeleton",
+  "src": [
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-1.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-2.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-3.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-4.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-5.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-6.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-7.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton/skeleton-8.png"
+  ],
+  "frames": 8,
+  "w": 44,
+  "h": 52,
+  "cols": 4,
+  "what": "a skeleton walking (a walk cycle)",
+  "pick": 1
+ },
+ "skeleton_rise": {
+  "creature": "skeleton",
+  "src": [
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton-rise/skeleton-rise-1.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton-rise/skeleton-rise-2.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton-rise/skeleton-rise-3.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton-rise/skeleton-rise-4.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton-rise/skeleton-rise-5.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/skeleton-rise/skeleton-rise-6.png"
+  ],
+  "frames": 6,
+  "w": 44,
+  "h": 52,
+  "cols": 3,
+  "what": "a skeleton climbing up out of the ground (first frames: only a hand or the skull shows above the soil)",
+  "pick": 1
+ },
+ "ghost_float": {
+  "creature": "ghost",
+  "src": [
+   "res://assets/sprites/gothicvania-cemetery/characters/ghost/ghost-1.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/ghost/ghost-2.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/ghost/ghost-3.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/ghost/ghost-4.png"
+  ],
+  "frames": 4,
+  "w": 37,
+  "h": 65,
+  "cols": 4,
+  "what": "a floating ghost bobbing in the air",
+  "pick": 1
+ },
+ "hellcat_run": {
+  "creature": "hellcat",
+  "src": [
+   "res://assets/sprites/gothicvania-cemetery/characters/hell-gato/hell-gato-1.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/hell-gato/hell-gato-2.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/hell-gato/hell-gato-3.png",
+   "res://assets/sprites/gothicvania-cemetery/characters/hell-gato/hell-gato-4.png"
+  ],
+  "frames": 4,
+  "w": 96,
+  "h": 53,
+  "cols": 2,
+  "what": "a huge beast running on four legs (a run cycle)",
+  "pick": 1
+ },
+ "dark_ghost_idle": {
+  "creature": "dark_ghost",
+  "src": "res://assets/sprites/gothicvania-patreon/dark-ghost/ghost-idle.png",
+  "frames": 7,
+  "w": 64,
+  "h": 80,
+  "cols": 4,
+  "what": "a tall hooded wraith hovering",
+  "pick": 1
+ },
+ "dark_ghost_vanish": {
+  "creature": "dark_ghost",
+  "src": "res://assets/sprites/gothicvania-patreon/dark-ghost/ghost-vanish.png",
+  "frames": 7,
+  "w": 64,
+  "h": 64,
+  "cols": 4,
+  "what": "the wraith fading away into wisps until almost nothing is left",
+  "pick": 1
+ },
+ "dark_ghost_appear": {
+  "creature": "dark_ghost",
+  "src": "res://assets/sprites/gothicvania-patreon/dark-ghost/ghost-appears.png",
+  "frames": 6,
+  "w": 64,
+  "h": 48,
+  "cols": 3,
+  "what": "the wraith forming out of wisps (the reverse of vanishing)",
+  "pick": 1
+ },
+ "dark_ghost_shriek": {
+  "creature": "dark_ghost",
+  "src": "res://assets/sprites/gothicvania-patreon/dark-ghost/ghost-shriek.png",
+  "frames": 4,
+  "w": 64,
+  "h": 80,
+  "cols": 4,
+  "what": "the wraith screaming with its mouth wide open",
+  "pick": 1
+ },
+ "fire_skull_burn": {
+  "creature": "fire_skull",
+  "src": "res://assets/sprites/gothicvania-patreon/fire-skull/fire-skull.png",
+  "frames": 8,
+  "w": 96,
+  "h": 112,
+  "cols": 4,
+  "what": "a large floating skull wrapped in flickering fire",
+  "pick": 1
+ },
+ "fire_skull_stunned": {
+  "creature": "fire_skull",
+  "src": "res://assets/sprites/gothicvania-patreon/fire-skull/fire-skull-no-fire.png",
+  "frames": 4,
+  "w": 54,
+  "h": 70,
+  "cols": 4,
+  "what": "the same skull with its fire gone out (no flames at all, just the bare skull, a little smoke)",
+  "pick": 1
+ },
+ "hell_beast_idle": {
+  "creature": "hell_beast",
+  "src": "res://assets/sprites/gothicvania-patreon/hell-beast/hell-beast-idle.png",
+  "frames": 6,
+  "w": 55,
+  "h": 67,
+  "cols": 3,
+  "what": "a hulking demon standing and breathing",
+  "pick": 1
+ },
+ "hell_beast_breath": {
+  "creature": "hell_beast",
+  "src": "res://assets/sprites/gothicvania-patreon/hell-beast/hell-beast-breath.png",
+  "frames": 4,
+  "w": 64,
+  "h": 64,
+  "cols": 4,
+  "what": "the demon rearing back and spitting fire from its mouth",
+  "pick": 1
+ },
+ "hell_beast_death": {
+  "creature": "hell_beast",
+  "src": "res://assets/sprites/gothicvania-patreon/hell-beast/hell-beast-burn.png",
+  "frames": 6,
+  "w": 74,
+  "h": 160,
+  "cols": 6,
+  "what": "the demon dying, swallowed by a tall column of fire",
+  "pick": 1
+ },
+ "hell_hound_idle": {
+  "creature": "hell_hound",
+  "src": "res://assets/sprites/gothicvania-patreon/hell-hound/hell-hound-idle.png",
+  "frames": 6,
+  "w": 64,
+  "h": 32,
+  "cols": 3,
+  "what": "a hound standing, breathing",
+  "pick": 1
+ },
+ "hell_hound_walk": {
+  "creature": "hell_hound",
+  "src": "res://assets/sprites/gothicvania-patreon/hell-hound/hell-hound-walk.png",
+  "frames": 12,
+  "w": 64,
+  "h": 32,
+  "cols": 4,
+  "what": "a hound walking (a walk cycle)",
+  "pick": 1
+ },
+ "hell_hound_run": {
+  "creature": "hell_hound",
+  "src": "res://assets/sprites/gothicvania-patreon/hell-hound/hell-hound-run.png",
+  "frames": 5,
+  "w": 67,
+  "h": 32,
+  "cols": 3,
+  "what": "a hound running flat out (a run cycle)",
+  "pick": 1
+ },
+ "hell_hound_jump": {
+  "creature": "hell_hound",
+  "src": "res://assets/sprites/gothicvania-patreon/hell-hound/hell-hound-jump.png",
+  "frames": 6,
+  "w": 65,
+  "h": 48,
+  "cols": 3,
+  "what": "a hound crouching, leaping and landing",
+  "pick": 1
+ }
+}
