@@ -138,6 +138,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if delta <= 0.0:
+		return  # time is frozen (hit-stop): nothing moves, and _push must not divide by 0
 	if CutsceneDirector.is_playing(get_tree()):
 		return  # everyone holds still while a scene plays
 	if _push_left > 0.0:

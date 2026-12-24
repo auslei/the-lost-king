@@ -187,6 +187,24 @@ func test_heavy_mob_shrugs_off_light_hits() -> void:
 	assert_near(moved, player.heavy_knockback - e.knockback_resistance, 2.0, "heavy hit nudges it a little")
 
 
+## Hit-stop sets the time step to 0. Dividing by it once made a pushed mob's position "not a
+## number": it vanished, and the game slowed to about 1 picture a second.
+func test_push_survives_frozen_time() -> void:
+	for path in ["res://scenes/enemies/skeleton.tscn", "res://scenes/enemies/fire_skull.tscn"]:
+		var e := _mob(path, 100)
+		await step(2)
+		e.knock_back(1.0, player.light_knockback)
+		assert_true(e.is_flinching(), "being pushed: " + path)
+		var before := e.global_position
+		e._physics_process(0.0)
+		assert_true(e.global_position.is_finite() and e.velocity.is_finite(), "still at a real place: " + path)
+		assert_true(e.global_position == before, "stands still while time is frozen: " + path)
+		assert_true(e.is_flinching(), "the push is not lost: " + path)
+		await step(20)
+		assert_true(not e.is_flinching() and e.global_position.is_finite(), "the push finishes afterwards: " + path)
+		e.free()
+
+
 func test_boss_never_moves() -> void:
 	var e := _mob("res://scenes/bosses/hellcat.tscn", 100)
 	await step(2)
