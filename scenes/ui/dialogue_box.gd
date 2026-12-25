@@ -10,7 +10,8 @@ signal advanced
 @export var chars_per_second := 45.0
 
 const SPEAKER_COLORS := {StoryText.KNIGHT: Color(1.0, 0.85, 0.5), StoryText.WANDERER: Color(0.7, 0.85, 1.0),
-		StoryText.ELDER: Color(0.85, 0.8, 0.7), StoryText.MARA: Color(1.0, 0.7, 0.75), StoryText.BRAM: Color(0.75, 0.9, 0.7), StoryText.GARRICK: Color(0.8, 0.75, 0.95)}
+		StoryText.ELDER: Color(0.85, 0.8, 0.7), StoryText.MARA: Color(1.0, 0.7, 0.75), StoryText.BRAM: Color(0.75, 0.9, 0.7), StoryText.GARRICK: Color(0.8, 0.75, 0.95),
+		StoryText.CORIN: Color(0.8, 0.85, 0.6), StoryText.ELSBETH: Color(0.6, 0.85, 0.85)}
 
 var _speaker: Label
 var _text: Label
