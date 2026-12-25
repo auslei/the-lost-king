@@ -34,3 +34,12 @@ Next, as their own plans: the simpler phone buttons, then a loading picture for 
 - No new art files: existing poses, the rest drawn in code.
 
 ## Deviations
+- `GuardGateChapel` stands at x 2840: the flat only starts at x 2800.
+- A soldier holds his guard for 0.5 s after a block; without it he attacks at once and a parry would hardly ever happen.
+- Soldiers and skeletons also leap low walls, or the barricades would trap them.
+- A guard who falls far below his gate counts as beaten.
+
+## Result
+Built 2026-12-25. Full suite 795 passed, 0 failed. Two review rounds: 2 findings, fixed; then none.
+A scripted player with the starting Lance opened every gate in 3 of 3 runs, with his health refilled when low. Damage taken: chapel 16 to 36, hill 20 to 26, catacombs 98 to 116 (of 100 health).
+To check by a person: how hard the fights feel, the catacombs gate above all.
