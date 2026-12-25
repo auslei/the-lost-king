@@ -56,6 +56,8 @@ var flags := {}
 ## The quest you chose to follow. Read it through Quests.followed(), which also checks
 ## that it is still open.
 var followed_quest := ""
+## Places you have been, for the map: level file path -> {cell: true} (cells: Level.cell_of).
+var explored := {}
 ## Set when resting: after the reload the level opens the shrine menu.
 ## Not saved: it only lives for one reload.
 var resting := false
@@ -83,6 +85,7 @@ func reset() -> void:
 	found_weapons = []
 	flags = {}
 	followed_quest = ""
+	explored = {}
 	for k in POTIONS:
 		potion_max[k] = balance.potion_start_count
 		potions[k] = balance.potion_start_count
@@ -230,6 +233,10 @@ func find_weapon(path: String) -> void:
 # ---------- Save / load ----------
 
 func save() -> void:
+	# Explored cells are written as one short text per level, "3,-2 4,-2 ...", to keep the file small.
+	var seen := {}
+	for scene in explored:
+		seen[scene] = " ".join(explored[scene].keys().map(func(c): return "%d,%d" % [c.x, c.y]))
 	var data := {
 		"version": SAVE_VERSION,
 		"ashes": ashes, "level": level, "attributes": attributes,
@@ -237,7 +244,7 @@ func save() -> void:
 		"weapon_levels": weapon_levels, "held_weapon": held_weapon,
 		"shrine_id": shrine_id, "dropped": dropped,
 		"defeated_bosses": defeated_bosses, "found_weapons": found_weapons,
-		"flags": flags, "followed_quest": followed_quest,
+		"flags": flags, "followed_quest": followed_quest, "explored": seen,
 		"potion_max": potion_max, "potions": potions, "sapphires": sapphires,
 		"selected_potion": selected_potion,
 	}
@@ -293,6 +300,11 @@ func load_game() -> bool:
 				flags[str(f)] = true
 	var chosen = data.get("followed_quest")
 	followed_quest = chosen if chosen is String else ""
+	explored = {}
+	var seen = data.get("explored")
+	if seen is Dictionary:
+		for scene in seen:
+			explored[scene] = _cells(seen[scene])
 	# Potions (a save from before potions existed gets the starting ones).
 	var maxes = data.get("potion_max")
 	var left = data.get("potions")
@@ -306,6 +318,17 @@ func load_game() -> bool:
 	selected_potion = sel if sel in POTIONS else "health"
 	changed.emit()
 	return true
+
+
+## Explored cells from the save file: "3,-2 4,-2" (anything that isn't two whole numbers is skipped).
+func _cells(value) -> Dictionary:
+	var out := {}
+	if value is String:
+		for word in value.split(" ", false):
+			var xy: PackedStringArray = word.split(",")
+			if xy.size() == 2 and xy[0].is_valid_int() and xy[1].is_valid_int():
+				out[Vector2i(xy[0].to_int(), xy[1].to_int())] = true
+	return out
 
 
 ## A list of words from the save file (anything else in it is skipped).

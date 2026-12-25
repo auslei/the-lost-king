@@ -47,6 +47,11 @@ const ASH_LOOK := {
 	"contrast": 1.1,
 	"vignette": 0.25,
 }
+## The map remembers where you have been in squares of this many pixels (3 x 3 tiles).
+const EXPLORE_CELL := 48
+## What counts as "been there", measured from the knight's feet (px): about what the screen
+## shows, but only the floor itself below him, so walking over a cave doesn't give it away.
+const EXPLORE_REACH := Rect2(-240, -192, 480, 224)
 ## Pixels of sky the camera can show above the highest ground tile.
 const SKY_ABOVE_TILES := 400
 
@@ -64,6 +69,8 @@ var _boss_fight: bool:
 	get: return _bosses_awake > 0
 ## How many bosses are awake and alive (one today; counted so a second boss can't end the music early).
 var _bosses_awake := 0
+## The cells marked as seen last (see _explore).
+var _explored_area: Rect2i
 ## The colour filter on screen. This level's own copy: fades write into it, never
 ## into a `grade` (those are shared between levels and reloads).
 var _shade: ShaderMaterial
@@ -125,10 +132,38 @@ func _physics_process(_delta: float) -> void:
 			e.die()
 	if player.machine.is_in(&"Dead"):
 		return
+	_explore()
 	if player.is_on_floor():
 		_last_safe_position = player.global_position
 	elif player.global_position.y > pit_y:
 		player.die()
+
+
+## The map button. (Not heard while the game is paused: Godot skips paused nodes.)
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("open_map") and MapScreen.can_open(self):
+		MapScreen.open(self)
+		get_viewport().set_input_as_handled()
+
+
+## Which explore cell a world position lies in.
+static func cell_of(world_position: Vector2) -> Vector2i:
+	return Vector2i((world_position / EXPLORE_CELL).floor())
+
+
+## Marks the cells around the knight as seen, for the map. Only when he reaches new ones,
+## and only in memory: the usual saves write them to the file.
+func _explore() -> void:
+	var first := cell_of(player.global_position + EXPLORE_REACH.position)
+	var last := cell_of(player.global_position + EXPLORE_REACH.end)
+	var area := Rect2i(first, last - first + Vector2i.ONE)
+	if area == _explored_area:
+		return
+	_explored_area = area
+	var seen: Dictionary = GameState.explored.get_or_add(scene_file_path, {})
+	for x in range(area.position.x, area.end.x):
+		for y in range(area.position.y, area.end.y):
+			seen[Vector2i(x, y)] = true
 
 
 ## The rectangle covered by Ground tiles, in pixels.
