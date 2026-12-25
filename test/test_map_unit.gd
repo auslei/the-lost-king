@@ -161,7 +161,7 @@ func test_the_ground_picture_matches_the_level() -> void:
 	assert_true(_drawn_at(map, Vector2(150, 100)) == MapScreen.ROCK, "hollow ground is rock too")
 	assert_true(_drawn_at(map, Vector2(2688, 300)) == Color.BLACK, "a hall below")
 	assert_true(_drawn_at(map, Vector2(1000, -110)) != Color.BLACK, "a ledge")
-	var slopes := level.ground.get_used_cells_by_id(-1, Vector2i(15, 4))  # a "\" slope: top right is air
+	var slopes := level.ground.get_used_cells_by_id(-1, Vector2i(25, 4))  # a low "\" ramp: top right is air
 	var corner := Vector2(slopes[0] * 16)
 	assert_true(_drawn_at(map, corner + Vector2(12, 4)) == Color.BLACK, "above a slope")
 	assert_true(_drawn_at(map, corner + Vector2(4, 12)) == MapScreen.ROCK, "below a slope")

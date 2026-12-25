@@ -21,7 +21,7 @@ Approved by the Human on 2026-12-25: layout C (big flat steps, a ladder on every
 ## The shape (contract)
 - Flats that keep their height: foot 0, first terrace -320 (`MountainShrine`, first cave), -576 (cliff ladder), -896 (second cave), -1216 (`SummitShrine`), summit -1376. New flats go between them. Caves, `CliffLadder` and `CaveLadder` stay.
 - Every step up is a cliff (solid, vertical) with a ladder whose top is a one-way platform, or a low ramp. A cliff over 64 px always has a ladder.
-- New tiles, 1 px up for every 4 along: sheet columns 20 to 23 `/` (low to high) and 24 to 27 `\` (high to low); row 4 the slope, row 3 the blades above, row 5 the roots below, like the old ones. Drawn by `tools/scenery.gd`. The old slope tiles stay in the sheet.
+- New tiles, 1 px up for every 4 along: sheet columns 24 to 27, `\` (high to low); row 4 the slope, row 3 the blades above, row 5 the roots below, like the old ones. Drawn by `tools/scenery.gd`. The old slope tiles stay in the sheet.
 - `Markers/SlopeFoot` and `SlopeTop` sit on a low ramp that climbs more than 60 px. `Markers/SummitPath` is on the summit's level, just east of the rockfall.
 - `HillRoute` (Node2D, child of the level) holds Marker2Ds in walking order, from the foothill to just before the summit's fog gate. Two neighbours are either a walk apart, or straight above each other on a ladder.
 
@@ -36,3 +36,4 @@ One section: tiles, ground, pieces, monsters, decor, unit tests.
 - Big steps with ladders only (plainer); floating ledges only (a missed jump costs too much height).
 
 ## Deviations
+- Only the `\` ramp tiles are made. The hill climbs west only, so `/` ones would be unused, and one of their cells, (20,5), already holds the village's timber plank.

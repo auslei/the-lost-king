@@ -71,7 +71,7 @@ Every enemy has its numbers in the Inspector (health, damage, speeds, Ashes rewa
 
 ### Rules that matter
 - **Who lives where:** deserters and crows above ground, rams and hurlers on the mountain (x < 0), the older six underground. `test/test_vertical_monsters.gd` checks it.
-- **Slopes** are tiles in row 4 of the sheet (45°: columns 14–15; gentle: 16–19). Put the matching row-3 cell above and row-5 cell below each one, or the grass shows a step. Changing the ground means new numbers in `test_highland_scenery.gd` (`GROUND_CELLS`, `GROUND_HASH`).
+- **Slopes** are tiles in row 4 of the sheet (45°: columns 14–15; gentle: 16–19; low: 24–27, going down to the right only). **On the hill use only the low ones** (`test/test_hill.gd` checks), with a ladder on every cliff. Put the matching row-3 cell above and row-5 cell below each one, or the grass shows a step. Changing the ground means new numbers in `test_highland_scenery.gd` (`GROUND_CELLS`, `GROUND_HASH`).
 - **Keep monsters about 160 px away from shrines**, so nobody is attacked the moment they wake there.
 - **Enemies go directly under the level** (in the Scene panel they sit under the level's root, not inside another node). Otherwise falling into a pit won't kill them.
 - **Ids must be unique**: every `wall_id`, `once_id` and `shrine_id`. Two the same and the game mixes them up.

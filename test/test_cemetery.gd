@@ -131,7 +131,7 @@ func test_every_ladder_top_meets_a_platform() -> void:
 		assert_true(met, "%s's top is on a platform" % l.name)
 		var foot := level.ground.local_to_map(Vector2(l.global_position.x, l.bottom() + 8))
 		assert_true(level.ground.get_cell_source_id(foot) != -1, "%s's foot is on the ground" % l.name)
-	assert_true(ladders == 7, "seven ladders: grave field, Weaver house, crypt, well, deep hall, cliff, mountain cave (%d)" % ladders)
+	assert_true(ladders == 14, "fourteen ladders: grave field, Weaver house, crypt, well, deep hall, cliff, mountain cave, seven on the hill (%d)" % ladders)
 
 
 # ---------- Secrets: each treasure sits behind its wall ----------

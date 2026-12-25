@@ -251,7 +251,8 @@ func _tileset() -> void:
 	# Slopes, row 4. Each entry: [column, how far below the top of the cell the surface is
 	# at the left edge (px), the same at the right edge]. 16 = the bottom of the cell.
 	for slope in [[14, 16, 0], [15, 0, 16],                     # 45 degrees: / and \
-			[16, 16, 8], [17, 8, 0], [18, 0, 8], [19, 8, 16]]:  # gentle: / low, / high, \ high, \ low
+			[16, 16, 8], [17, 8, 0], [18, 0, 8], [19, 8, 16],  # gentle: / low, / high, \ high, \ low
+			[24, 0, 4], [25, 4, 8], [26, 8, 12], [27, 12, 16]]:  # low ramp (1 down per 4 along): \, high to low
 		_slope(sheet, slope[0], slope[1], slope[2])
 	# Plain rock, twice: (8,5) is the inside of thick ground (no collision, see the TileSet),
 	# (9,5) is for ceilings and cave walls (solid, a little darker), and (10,5) is a cave

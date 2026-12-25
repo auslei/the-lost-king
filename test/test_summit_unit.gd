@@ -168,7 +168,7 @@ func test_no_line_and_no_rock_once_the_way_is_open() -> void:
 
 func test_the_map_shows_the_rock_while_it_stands() -> void:
 	await _load()
-	var at := Vector2(-3050, -1380)  # inside the heap, above the slope
+	var at := Vector2(-3050, -1380)  # inside the heap
 	assert_true(await _is_rock_on_the_map(at), "rock")
 	Quests.give("stolen_wife")
 	await step(2)
