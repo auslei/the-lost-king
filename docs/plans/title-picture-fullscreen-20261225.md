@@ -1,0 +1,21 @@
+# Our own loading picture and icon, and full screen on the web
+
+From: docs/backlog/phone-fullscreen-pwa-20261216.md and requests on 2026-12-25.
+
+- **Motivation:** the web page still loads with the Godot logo, and browser bars take space on a phone.
+- **Goal:** no Godot logo anywhere a player looks; the game can fill the screen wherever the browser allows it.
+- **Usability:** computer and Android: a "Full screen" button in the title menu. iPhone browsers don't let a page do that, so there the title screen says to use Share > Add to Home Screen, which opens the game without bars.
+
+Go-ahead given by the Human on 2026-12-25. Publishing and tagging need their own yes.
+
+## Acceptance criteria
+1. The loading picture is the game's own (knight, castle, title), and so is the icon in the browser tab, on the home screen and on the game window.
+2. The title menu has a "Full screen" button where the device can do it. It reads "Leave full screen" while on, also after leaving with Esc.
+3. Where it can't (iPhone in the browser), there is a one-line tip instead. Opened from the home screen, there is neither.
+4. The web build can be installed: full screen, sideways, with our icons. No threads and no page reload trick.
+5. An installed or cached copy updates itself on the title screen when a newer version is there; saves are kept.
+6. By hand: checked in a real browser on a computer; on a phone still to be tried by a person.
+
+## Decisions
+- Pictures are made from the game's own art (`assets/ui/`), no new image costs.
+- The tip and button are chosen by one plain function (`TitleScreen.full_screen_offer`), so it can be tested without a browser.
