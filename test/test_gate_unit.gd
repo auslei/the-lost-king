@@ -87,6 +87,23 @@ func test_he_waits_for_a_roll_to_end() -> void:
 	await _finish_scene()
 
 
+func test_rolling_past_him_does_not_get_you_out_of_it() -> void:
+	var p := level.player
+	for start: float in [5300.0, 5320.0, 5340.0, 5360.0]:
+		GameState.flags.erase("quest:find_the_king")
+		await _stand_at(5200.0)
+		level.player.global_position.x = start
+		p.update_facing(1.0)
+		p.machine.change_to(&"Roll")
+		for i in 60:
+			await step(1)
+			if CutsceneDirector.is_playing(tree):
+				break
+		assert_true(CutsceneDirector.is_playing(tree), "a roll from x %d still ends in his talk" % start)
+		await _finish_scene()
+		await step(3)
+
+
 func test_he_waits_for_a_jump_to_land() -> void:
 	level.player.global_position = Vector2(stop.global_position.x, -45)
 	level.player.velocity = Vector2.ZERO
@@ -115,6 +132,7 @@ func test_a_gate_without_a_keeper_always_works() -> void:
 
 
 func test_the_locked_gate_makes_him_speak_from_the_gate() -> void:
+	stop.speaker = null  # only the gate itself is tested here
 	await _stand_at(portal.global_position.x)
 	Input.action_press("interact")
 	await step(3)

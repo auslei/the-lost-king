@@ -88,6 +88,9 @@ shader_parameter/gain = 1.05
 shader_parameter/contrast = 1.05
 shader_parameter/vignette = 0.2
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_garrickstop"]
+size = Vector2(144, 80)
+
 [node name="Cemetery" type="Node2D" unique_id=86197342]
 script = ExtResource("1_ln42f")
 intro_cutscene = ExtResource("2_qr7t0")
@@ -1177,6 +1180,10 @@ position = Vector2(5344, 0)
 speaker = NodePath("../Garrick")
 settle_time = 0.05
 
+[node name="Shape" parent="GarrickStop" index="0"]
+position = Vector2(56, -40)
+shape = SubResource("RectangleShape2D_garrickstop")
+
 [node name="CoverGraveAlcove" type="Node2D" parent="." unique_id=564248743 node_paths=PackedStringArray("wall")]
 position = Vector2(1264, -160)
 script = ExtResource("73_yy5yb")
@@ -1194,3 +1201,5 @@ position = Vector2(5488, -192)
 script = ExtResource("73_yy5yb")
 wall = NodePath("../WallVillageAttic")
 size = Vector2(80, 64)
+
+[editable path="GarrickStop"]
