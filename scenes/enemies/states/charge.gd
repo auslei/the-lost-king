@@ -67,7 +67,7 @@ func physics_update(delta: float) -> void:
 			e.move_and_slide()
 			if _time >= e.recover_time:
 				# Still close: paw and charge again. Lost you: back to pacing.
-				var again := e.player_alive() and e.distance_to_player() <= e.lose_range \
+				var again := e.player_alive() and not e.spares(e.player()) and e.distance_to_player() <= e.lose_range \
 						and absf(e.player().global_position.y - e.global_position.y) <= e.detect_height  # not on another level of the mountain
 				machine.change_to(&"Chase" if again else &"Patrol")
 

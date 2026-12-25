@@ -211,6 +211,66 @@ func test_a_knight_on_a_ladder_can_dodge_the_hurlers() -> void:
 		level.free()
 
 
+## On a ladder he can't attack, roll or block, so a ram must not wait for him at the top.
+func test_rams_leave_a_knight_on_a_ladder_alone() -> void:
+	for trip in [["Ram1", "FoothillLadder", 0.0], ["Ram2", "CliffLadder", 0.0], ["Ram3", "BluffLadder", -80.0], ["Ram3", "BluffLadder", 80.0], ["Ram3", "CaveLadder", 80.0]]:
+		var who := "%s from %d, %s" % [trip[0], trip[2], trip[1]]
+		await _load([trip[0]])
+		var p := level.player
+		var ram: Enemy = level.get_node(trip[0])
+		var ladder: Ladder = level.get_node(trip[1])
+		ram.global_position.x += trip[2]
+		await _stand(Vector2(ladder.global_position.x, ladder.bottom()))
+		p.health.restore_full()
+		Input.action_press("move_up")
+		for i in 900:
+			await step(1)
+			if i > 5 and p.machine.is_in(&"Move") and p.is_on_floor():
+				break
+		Input.action_release("move_up")
+		assert_near(p.global_position.y, ladder.global_position.y, 2.0, "%s: he gets to the top" % who)
+		assert_near(p.health.current, p.health.max_health, 0.01, "%s: unhurt" % who)
+		level.free()
+
+
+func test_a_charging_ram_stops_short_of_a_ladder_top() -> void:
+	await _load(["Ram1"])
+	var ram: Enemy = level.get_node("Ram1")
+	var ladder: Ladder = level.get_node("FoothillLadder")
+	await _stand(ladder.global_position)
+	level.player.hurtbox.invincible = true
+	var charged := false
+	var furthest := -INF
+	for i in 240:
+		await step(1)
+		charged = charged or ram.hitbox.is_active()
+		furthest = maxf(furthest, ram.global_position.x)
+	assert_true(charged, "it does charge at a knight standing at the top")
+	assert_true(furthest < ladder.global_position.x - 16.0, "but stops on the ground before it (x %d)" % furthest)
+
+
+# ---------- Old saves ----------
+
+func test_ashes_lost_on_the_old_slopes_are_not_buried() -> void:
+	for spot: Vector2 in [Vector2(-2300, -930), Vector2(-1500, -640)]:  # both inside rock now
+		GameState.dropped = {"amount": 50, "scene": CEMETERY, "x": spot.x, "y": spot.y}
+		await _load()
+		var pile: AshPile = level.get_children().filter(func(c): return c is AshPile)[0]
+		assert_true(pile.global_position.y < spot.y - 60.0, "lifted out of the rock (y %d)" % pile.global_position.y)
+		await _stand(pile.global_position)
+		assert_true(GameState.dropped.is_empty(), "and he can pick it up")
+		level.free()
+
+
+func test_ashes_on_open_ground_stay_where_they_fell() -> void:
+	for spot: Vector2 in [Vector2(600, 0), Vector2(-290, -32), Vector2(-1300, -320)]:  # street, ramp, cave
+		GameState.dropped = {"amount": 50, "scene": CEMETERY, "x": spot.x, "y": spot.y}
+		await _load()
+		var pile: AshPile = level.get_children().filter(func(c): return c is AshPile)[0]
+		assert_true(pile.global_position == spot, "still at %s (%s)" % [spot, pile.global_position])
+		level.free()
+
+
 func _rocks() -> Array:
 	return level.get_children().filter(func(c): return c is Rock)
 

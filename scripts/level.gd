@@ -113,7 +113,7 @@ func _ready() -> void:
 	update_look(true)  # no fade: the level opens already looking right
 	var pile := GameState.dropped
 	if not pile.is_empty() and pile.scene == scene_file_path:
-		AshPile.spawn(self, Vector2(pile.x, pile.y))
+		AshPile.spawn(self, _out_of_the_rock(Vector2(pile.x, pile.y)))
 	if intro_cutscene:
 		var intro: Cutscene = intro_cutscene.new()
 		if GameState.has_flag(intro.once_flag):
@@ -330,3 +330,23 @@ func _is_scenery(node: Node) -> bool:
 			or node is OneWayPlatform or node is Ladder or node is Shrine or node is Treasure \
 			or node is HiddenDoor or node is FogGate or node is Chest or node is Portal or node is SecretCover \
 			or node is Rockfall
+
+
+## An older save can hold a spot that is inside rock now, because the ground was changed since.
+## Returns the top of the ground above such a spot; any other spot comes back unchanged.
+func _out_of_the_rock(spot: Vector2) -> Vector2:
+	var cell := ground.local_to_map(ground.to_local(spot))
+	if not (_is_rock(cell) and _is_rock(cell + Vector2i.UP)):
+		return spot  # in the open, or no deeper than the ground's top tile: he can reach it
+	while _is_rock(cell + Vector2i.UP):
+		cell += Vector2i.UP
+	return Vector2(spot.x, ground.to_global(ground.map_to_local(cell)).y - 8.0)
+
+
+## Solid or hollow rock. A slope's own tile (row 4 of the sheet) doesn't count: its surface is open.
+func _is_rock(cell: Vector2i) -> bool:
+	var tile := ground.get_cell_tile_data(cell)
+	var kind := ground.get_cell_atlas_coords(cell)
+	if tile == null or (kind.y == 4 and kind.x >= 14):
+		return false
+	return tile.get_collision_polygons_count(0) > 0 or kind == MapScreen.HOLLOW_ROCK

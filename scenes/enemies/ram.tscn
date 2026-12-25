@@ -199,6 +199,7 @@ size = Vector2(38, 26)
 collision_layer = 4
 script = ExtResource("1_otegy")
 detect_range = 300.0
+spares_climbers = true
 lose_range = 380.0
 detect_height = 90.0
 patrol_speed = 35.0
