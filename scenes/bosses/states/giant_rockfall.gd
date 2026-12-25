@@ -3,6 +3,10 @@ extends "res://scenes/bosses/states/giant_slam.gd"
 ## the first right where the knight stands, the others spread out to both sides of him.
 
 
+## The size of a rock at scale 1 (px, from the middle to the edge): see boulder.tscn.
+const ROCK_RADIUS := 5.0
+
+
 func enter(msg := {}) -> void:
 	super(msg)
 	var e: HornedGiant = actor
@@ -36,5 +40,11 @@ func _floor_at(e: HornedGiant, x: float) -> Vector2:
 	var above := Vector2(x, from.y)
 	if not space.intersect_ray(PhysicsRayQueryParameters2D.create(from, above, 1)).is_empty():
 		return Vector2.INF  # a wall
+	# Close beside a wall, move off it by the rock's width: a rock that touches the wall breaks high up.
+	var room := ROCK_RADIUS * e.rock_scale + 2.0
+	for side: float in [-1.0, 1.0]:
+		var wall := space.intersect_ray(PhysicsRayQueryParameters2D.create(above, above + Vector2(side * room, 0), 1))
+		if not wall.is_empty():
+			above.x = wall.position.x - side * room
 	var down := space.intersect_ray(PhysicsRayQueryParameters2D.create(above, above + Vector2(0, 40), 1))
 	return down.get("position", Vector2.INF)

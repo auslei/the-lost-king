@@ -350,3 +350,20 @@ func test_the_death_puff_is_his_size_and_he_is_removed() -> void:
 	assert_true(g.sprite.animation == &"death" and g.sprite.scale.x > 1.0, "a giant puff")
 	await step(60)
 	assert_true(not is_instance_valid(g), "removed")
+
+
+func test_a_knight_pressed_against_a_tall_wall_is_still_hit_by_the_rockfall() -> void:
+	for side: float in [-1.0, 1.0]:  # taller than the rocks start, like the fog gate
+		_box(Rect2(300.0 if side > 0.0 else -332.0, -400, 32, 400))
+	for side: float in [-1.0, 1.0]:
+		player.health.heal(1000.0)
+		player.global_position = Vector2(side * 293.0, 0)  # the knight is 14 wide: touching the wall
+		var g := await _doing(0, &"Rockfall", 2)
+		await step(60)
+		assert_true(world.get_children().any(func(c): return c is RockWarning), "the marks are out")
+		g.process_mode = Node.PROCESS_MODE_DISABLED  # only the rocks may hurt from here on
+		var full := player.health.current
+		await step(150)
+		assert_true(player.health.current < full, "a rock reaches him at the %s wall" % ("right" if side > 0.0 else "left"))
+		g.queue_free()
+		await step(60)
