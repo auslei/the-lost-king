@@ -1,7 +1,10 @@
 # Phone full screen: turn the web build into an installable web app (PWA)
 
 **Why (Human, 2026-12-16):** the game opens on a phone, but browser bars stay; they want full screen.
-**Proposed release:** v0.1.1. Waiting for the Human's go-ahead.
+**Go-ahead:** given 2026-12-25 ("also enable full screen"). Build after `docs/plans/enemies-gates-20261225.md` and the simpler phone buttons.
+**Built together with:** a loading picture (made from the game's own art) in place of the Godot logo, asked for the same day.
+**Also in scope now:** a "Full screen" button on the title screen, for computers and Android (below it was optional). Hidden where the browser can't do it.
+Publishing to GitHub Pages and tagging a release still need their own yes.
 
 ## Plan
 1. `export_presets.cfg` (Web preset): `progressive_web_app/enabled=true`, `display=0` (fullscreen),
