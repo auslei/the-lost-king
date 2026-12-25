@@ -122,6 +122,7 @@ Fixed names (the anchors use them):
 - New places are saved within 10 seconds, when the map closes, and when the game is closed or left. Nothing is saved this way during the opening scene, or it would never play again.
 - The Horned Giant is drawn in three sheets; his states are `Stalk`, `Charge`, `Slam`, `Throw`, `Rockfall`, `Stagger`, `Roar`.
 - Elsbeth stays at the summit until Corin has been told; then she is home.
+- Art spent so far: US$0.26 of the US$3 cap (six pictures; the giant's charge was drawn twice).
 
 ## Checked by hand at the end
 

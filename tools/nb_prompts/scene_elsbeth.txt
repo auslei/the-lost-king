@@ -1,0 +1,5 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: ELSBETH, a highland shepherd's wife, 3 frames in a 3 x 1 row.
+Design: an ordinary grown woman in her forties, sturdy, long brown hair in one thick braid going grey, a rust-red wool shawl over a long plain grey-blue dress, a leather belt, sturdy boots. Muted earth colours.
+Frame 1: standing, hands folded, calm. Frame 2: the same pose, breathing, shoulders very slightly raised. Frame 3: sitting on the ground, knees drawn up, shawl pulled tight around her, looking up, waiting for help.

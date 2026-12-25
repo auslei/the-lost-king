@@ -35,6 +35,14 @@ const CREATURES := {
 		"warden_walk": ["warden_walk_1.jpg", 4, 1, 0.364],
 		"warden_swing": ["warden_swing_1.jpg", 4, 1, 0.333, {3: 0.783}],
 		"warden_slam": ["warden_slam_1.jpg", 4, 1, 0.307]}},
+	"giant": {"body": 98, "sheets": {
+		"giant_walk": ["giant_walk_1.jpg", 4, 1, 0.370],
+		"giant_charge": ["giant_charge_2.jpg", 4, 1, 0.352],
+		"giant_slam": ["giant_slam_1.jpg", 5, 1, 0.331]}},
+	"corin": {"body": 42, "sheets": {
+		"corin": ["corin_1.jpg", 2, 1, 0.467]}},
+	"elsbeth": {"body": 40, "sheets": {
+		"elsbeth": ["elsbeth_1.jpg", 3, 1, 0.443]}},
 }
 
 
