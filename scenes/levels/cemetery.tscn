@@ -69,6 +69,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/ram.tscn" id="67_wal4j"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hurler.tscn" id="68_xgud5"]
 [ext_resource type="PackedScene" path="res://scenes/bosses/bell_warden.tscn" id="69_yy5yb"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/horned_giant.tscn" id="90_giant"]
 [ext_resource type="Script" path="res://scenes/world/boss_seal.gd" id="70_5qf1w"]
 [ext_resource type="PackedScene" path="res://scenes/world/portal.tscn" id="71_xgud5"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/villager_garrick.tscn" id="72_yy5yb"]
@@ -1147,10 +1148,8 @@ from_right = true
 wall_height = 160.0
 veil_height = 160.0
 
-[node name="HornedGiant" parent="." unique_id=270371032 instance=ExtResource("69_yy5yb")]
+[node name="HornedGiant" parent="." unique_id=270371032 instance=ExtResource("90_giant")]
 position = Vector2(-3480, -1376)
-boss_id = "horned_giant"
-display_name = "The Horned Giant"
 
 [node name="SummitFogGate" parent="." unique_id=849923935 node_paths=PackedStringArray("boss") instance=ExtResource("25_gr4ll")]
 position = Vector2(-3120, -1376)
