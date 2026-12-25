@@ -304,11 +304,33 @@ func test_the_stick_goes_on_after_a_scene_if_the_thumb_stayed_down() -> void:
 			_touch(Vector2(90, 210), false)
 		scene.free()
 		await step(3)
-		assert_true(Input.is_action_pressed("move_right") != lifts, "after it he walks on only if the thumb is still there (lifted: %s)" % lifts)
+		_nothing_held("after it, until the thumb moves")  # it may have moved unseen, on the map for one
+		_drag(Vector2(89, 210))
+		await step(2)
+		assert_true(Input.is_action_pressed("move_right") != lifts, "then he walks on, if the thumb never left (lifted: %s)" % lifts)
 		if not lifts:
 			_touch(Vector2(90, 210), false)
 			await step(2)
 		_nothing_held("in the end")
+
+
+func test_a_thumb_that_moved_on_the_map_does_not_walk_the_old_way() -> void:
+	_touch(Vector2(60, 210), true, 1)
+	_drag(Vector2(90, 210), 1)
+	await step(2)
+	MapScreen.open(level)
+	await step(3)
+	var map: MapScreen = tree.root.find_children("*", "MapScreen", true, false)[0]
+	_drag(Vector2(60, 210), 1)  # back to the middle; the map takes this one
+	await step(2)
+	map.close()
+	await step(10)
+	assert_true(not tree.paused, "the map is closed")
+	_nothing_held("after the map")
+	_drag(Vector2(30, 210), 1)
+	await step(2)
+	assert_true(Input.is_action_pressed("move_left"), "and the stick works on")
+	_touch(Vector2(30, 210), false, 1)
 
 
 func test_a_stick_still_pushed_up_after_a_talk_does_not_start_it_again() -> void:
