@@ -15,7 +15,7 @@ Status: approved 2026-12-25 (including the test updates listed under Assumptions
 
 | # | Feature | Owns | Needs | Status |
 |---|---------|------|-------|--------|
-| 1 | `quests` | Quest data and progress, `!` over quest givers, "new quest" / "quest done" banner, quest log page, the quests for "Where am I?", the Bell Warden and the Hellcat | - | in progress |
+| 1 | `quests` | Quest data and progress, `!` over quest givers, "new quest" / "quest done" banner, quest log page, the quests for "Where am I?", the Bell Warden and the Hellcat | - | done |
 | 2 | `map` | Map page, explored areas, quest goal marker, the new controls, touch button | 1 | todo |
 | 3 | `summit` | Ram-horned giant, summit arena, the block on the path, the husband and wife, their quest | 1, 2 | todo |
 | 4 | `gate` | Garrick stops you, the "Find the Lost King" quest, the gate's warning | 1, 2, 3 | todo |
@@ -87,7 +87,7 @@ Fixed names (the anchors use them):
 
 | Test file | Fixes | Needs | Status |
 |-----------|-------|-------|--------|
-| `test/test_epic_quests.gd` | New game to Bell Warden quest line; old save loads; boss beaten early | 1 | pending |
+| `test/test_epic_quests.gd` | New game to Bell Warden quest line; old save loads; boss beaten early | 1 | passing |
 | `test/test_epic_map.gd` | Open, close, explored areas saved, goal marker follows the quest | 1, 2 | pending |
 | `test/test_epic_summit.gd` | Blocked, quest, open, beaten, told Corin, paid once | 1, 2, 3 | pending |
 | `test/test_epic_gate.gd` | Gate refuses, Garrick's talk, gate opens with warning | 1, 2, 3, 4 | pending |
@@ -113,6 +113,10 @@ Fixed names (the anchors use them):
 
 - Test runner: the suite can run in parallel parts, each with its own save file (`tools/test_parallel.sh`), which takes about 15 s instead of 38 s.
 - The quest log is built as its own page (`scenes/ui/quest_log.gd`) in feature 1; the button that opens it arrives with the map in feature 2.
+- `Npc.quest` names the quest a person offers. It is set on the Cemetery's people only, so the Arena's Wanderer offers nothing.
+- Banners that come together (a weapon found and a quest done) stack on two lines, so neither is lost.
+- Extra markers: `Wanderer`, `WardenYard`, `HellcatHall`; features 3 and 4 add `Corin` and `PilgrimGate`. The flag `told_corin` finishes the last step of The Stolen Wife.
+- Switching between map and log is its own input action, `map_page` (Q / pad LB), and the page names at the top can be tapped on phones.
 
 ## Checked by hand at the end
 
