@@ -18,7 +18,7 @@ Status: approved 2026-12-25 (including the test updates listed under Assumptions
 | 1 | `quests` | Quest data and progress, `!` over quest givers, "new quest" / "quest done" banner, quest log page, the quests for "Where am I?", the Bell Warden and the Hellcat | - | done |
 | 2 | `map` | Map page, explored areas, quest goal marker, the new controls, touch button | 1 | done |
 | 3 | `summit` | Ram-horned giant, summit arena, the block on the path, the husband and wife, their quest | 1, 2 | done |
-| 4 | `gate` | Garrick stops you, the "Find the Lost King" quest, the gate's warning | 1, 2, 3 | in progress |
+| 4 | `gate` | Garrick stops you, the "Find the Lost King" quest, the gate's warning | 1, 2, 3 | done |
 
 `summit` has sections: (a) arena, path block and shrine; (b) boss; (c) villagers and quest.
 
@@ -90,7 +90,7 @@ Fixed names (the anchors use them):
 | `test/test_epic_quests.gd` | New game to Bell Warden quest line; old save loads; boss beaten early | 1 | passing |
 | `test/test_epic_map.gd` | Open, close, explored areas saved, goal marker follows the quest | 1, 2 | passing |
 | `test/test_epic_summit.gd` | Blocked, quest, open, beaten, told Corin, paid once | 1, 2, 3 | passing |
-| `test/test_epic_gate.gd` | Gate refuses, Garrick's talk, gate opens with warning | 1, 2, 3, 4 | pending |
+| `test/test_epic_gate.gd` | Gate refuses, Garrick's talk, gate opens with warning | 1, 2, 3, 4 | passing |
 
 ## Decisions
 
@@ -130,5 +130,7 @@ Fixed names (the anchors use them):
 - Garrick wears a `!` like any quest giver. Trying the gate before his talk makes him speak.
 
 ## Checked by hand at the end
+
+Still to be checked by a person (stills looked right at 480x270):
 
 - Map readability on desktop and phone sizes; the look of the giant, the villagers and the `!`; how hard the boss fight feels.
