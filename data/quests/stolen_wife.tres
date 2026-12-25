@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Quest" format=3]
+
+[ext_resource type="Script" path="res://scripts/quest.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quest_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+text = "Beat the Horned Giant on the summit and free Elsbeth."
+marker = "SummitArena"
+boss = "horned_giant"
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+text = "Tell Corin that his wife is free."
+marker = "Corin"
+flag = "told_corin"
+
+[resource]
+script = ExtResource("1_quest")
+id = "stolen_wife"
+title = "The Stolen Wife"
+giver = "Corin"
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2")])

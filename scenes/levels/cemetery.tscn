@@ -675,6 +675,7 @@ shrine_id = "chapel"
 [node name="OldWanderer" parent="." unique_id=1257539104 instance=ExtResource("20_0r6ol")]
 position = Vector2(40, 0)
 conversation = ExtResource("21_u62jd")
+quest = "silence_the_bell"
 
 [node name="FogWarning" parent="." unique_id=623446698 instance=ExtResource("22_0mmxh")]
 position = Vector2(3110, 0)
@@ -782,6 +783,7 @@ size = Vector2(1900, 800)
 
 [node name="ElderTobin" parent="." unique_id=2040669474 instance=ExtResource("46_wal4j")]
 position = Vector2(4150, 0)
+quest = "beast_below"
 
 [node name="Mara" parent="." unique_id=522755601 instance=ExtResource("47_xgud5")]
 position = Vector2(4500, 0)
@@ -963,6 +965,15 @@ position = Vector2(4544, 0)
 
 [node name="WellBottom" type="Marker2D" parent="Markers" unique_id=805854103]
 position = Vector2(4544, 352)
+
+[node name="Wanderer" type="Marker2D" parent="Markers" unique_id=1320457711]
+position = Vector2(40, 0)
+
+[node name="WardenYard" type="Marker2D" parent="Markers" unique_id=1320457712]
+position = Vector2(3470, 0)
+
+[node name="HellcatHall" type="Marker2D" parent="Markers" unique_id=1320457713]
+position = Vector2(2760, 736)
 
 [node name="CatacombSkeleton1" parent="." unique_id=920970191 instance=ExtResource("17_10ca5")]
 position = Vector2(1520, 352)
