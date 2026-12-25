@@ -5,6 +5,7 @@ Godot 4.7.2, GDScript, 2D soulslike side-scroller. Shipped plans: `docs/complete
 ## Commands
 - Godot binary: `/Applications/Godot.app/Contents/MacOS/Godot`
 - Tests (must stay green): `Godot --headless --path . --fixed-fps 60 -s res://test/run_tests.gd` (wrap in `timeout 300`)
+- Faster, same tests: `tools/test_parallel.sh` (4 parts at once, each with its own save file). One file: `TEST_ONLY=<part of its name>`.
 - After adding a new `class_name`, run `Godot --headless --path . --import` once, or scripts fail with "Could not find type".
 - See it running (no window needed): `Godot --path . --write-movie <dir>/f.png --fixed-fps 60 -s <script>` — a SceneTree script that instances `scenes/levels/arena.tscn` and drives `Input.action_press`; read the PNGs.
 

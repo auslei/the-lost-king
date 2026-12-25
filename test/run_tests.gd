@@ -5,10 +5,13 @@ extends SceneTree
 ## Run from the project folder:
 ##   /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --fixed-fps 60 -s res://test/run_tests.gd
 ## Only some files: put TEST_ONLY=<part of the file name> in front.
+## In parallel parts: TEST_PART=1/4 runs every 4th file (starting at the 1st). Each part has
+## its own save file, so parts can run at the same time (tools/test_parallel.sh does that).
 ## (--fixed-fps 60 makes every physics step exactly 1/60 s, so results are repeatable.)
 
 
-const TEST_SAVE := "user://test_save.json"
+## The save file tests use. Each parallel part gets its own (see TEST_PART).
+var test_save := "user://test_save.json"
 
 
 ## Catches script errors (e.g. reading a missing key). Without it, a test that
@@ -45,11 +48,22 @@ func _initialize() -> void:
 func _run() -> void:
 	var passed := 0
 	var failed := 0
+	var part := 0
+	var parts := 1
+	var asked := OS.get_environment("TEST_PART").split("/", false)
+	if asked.size() == 2:
+		part = int(asked[0]) - 1
+		parts = maxi(int(asked[1]), 1)
+		test_save = "user://test_save_%d.json" % (part + 1)
+	var index := -1
 	for file in DirAccess.get_files_at("res://test"):
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
 			continue
 		if OS.get_environment("TEST_ONLY") != "" and not file.contains(OS.get_environment("TEST_ONLY")):
 			continue  # TEST_ONLY=platforms runs just test_platforms.gd
+		index += 1
+		if index % parts != part:
+			continue  # another part runs this file
 		var script: GDScript = load("res://test/" + file)
 		for method in script.get_script_method_list():
 			var m: String = method.name
@@ -57,7 +71,7 @@ func _run() -> void:
 				continue
 			# Every test starts from a fresh game and saves to its own file, never your real save.
 			var game_state := root.get_node("GameState")
-			game_state.save_path = TEST_SAVE
+			game_state.save_path = test_save
 			game_state.delete_save()
 			Engine.time_scale = 1.0  # a hit-stop from the last test must not leak into this one
 			catcher.take()  # forget anything from before this test
