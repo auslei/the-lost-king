@@ -11,6 +11,7 @@ var level: Level
 func before_each() -> void:
 	GameState.set_flag("intro_seen")
 	GameState.defeated_bosses.append("bell_warden")
+	GameState.set_flag("quest:find_the_king")  # Garrick has already stopped you: the gate may be used (see test_gate.gd)
 	level = load(CEMETERY).instantiate()
 	tree.root.add_child(level)
 	await step(3)
