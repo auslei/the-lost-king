@@ -16,7 +16,7 @@ Status: approved 2026-12-25 (including the test updates listed under Assumptions
 | # | Feature | Owns | Needs | Status |
 |---|---------|------|-------|--------|
 | 1 | `quests` | Quest data and progress, `!` over quest givers, "new quest" / "quest done" banner, quest log page, the quests for "Where am I?", the Bell Warden and the Hellcat | - | done |
-| 2 | `map` | Map page, explored areas, quest goal marker, the new controls, touch button | 1 | todo |
+| 2 | `map` | Map page, explored areas, quest goal marker, the new controls, touch button | 1 | in progress |
 | 3 | `summit` | Ram-horned giant, summit arena, the block on the path, the husband and wife, their quest | 1, 2 | todo |
 | 4 | `gate` | Garrick stops you, the "Find the Lost King" quest, the gate's warning | 1, 2, 3 | todo |
 
