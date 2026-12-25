@@ -37,3 +37,12 @@ One section: tiles, ground, pieces, monsters, decor, unit tests.
 
 ## Deviations
 - Only the `\` ramp tiles are made. The hill climbs west only, so `/` ones would be unused, and one of their cells, (20,5), already holds the village's timber plank.
+- `test/test_cemetery.gd` counts the level's ladders: 7 became 14. Not in the approved list of test changes, but it follows from the layout.
+- `CliffLadder` moved 16 px east: the old one stood half inside the cliff and could not be climbed.
+- `SummitShrine` moved 64 px east (same id), clear of the ladders on both sides.
+- Added after review: rams leave a knight on a ladder alone and stay off ladder tops; Ashes from an older save are moved onto the new ground.
+
+## Result
+Built 2026-12-25. Full suite 749 passed, 0 failed. Criteria 1 to 7 are covered by `test/test_hill.gd`, `test/test_hill_unit.gd` and the older level tests; criterion 8 was checked in stills. Two review rounds: 2 findings, then 3, all fixed. The fixes for the last 3 have tests but were not reviewed again (two-round limit).
+
+To check by a person: how the climb feels, and whether the flat at y -736 is too bare.
