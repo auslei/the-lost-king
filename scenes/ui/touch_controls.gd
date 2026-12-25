@@ -58,6 +58,7 @@ const BUTTONS := [
 	["switch_weapon", "WPN", 15.0, Vector2(-90, 18)],
 	["swap_potion", "SWP", 15.0, Vector2(-56, 18)],
 	["drink", "DRK", 15.0, Vector2(-22, 18)],
+	["open_map", "MAP", 15.0, Vector2(-22, 52)],
 ]
 ## Where the joystick rests when no thumb is on it (from the bottom-left corner).
 const STICK_HOME := Vector2(60, -60)

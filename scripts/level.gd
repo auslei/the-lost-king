@@ -47,8 +47,15 @@ const ASH_LOOK := {
 	"contrast": 1.1,
 	"vignette": 0.25,
 }
+## The map remembers where you have been in squares of this many pixels (3 x 3 tiles).
+const EXPLORE_CELL := 48
+## What counts as "been there", measured from the knight's feet (px): about what the screen
+## shows, but only the floor itself below him, so walking over a cave doesn't give it away.
+const EXPLORE_REACH := Rect2(-240, -192, 480, 224)
 ## Pixels of sky the camera can show above the highest ground tile.
 const SKY_ABOVE_TILES := 400
+## A newly explored place is written to the save file at most this many seconds later.
+const EXPLORE_SAVE_TIME := 10.0
 
 @onready var player: Player = $Player
 @onready var hud: Hud = $Hud
@@ -64,6 +71,10 @@ var _boss_fight: bool:
 	get: return _bosses_awake > 0
 ## How many bosses are awake and alive (one today; counted so a second boss can't end the music early).
 var _bosses_awake := 0
+## The cells marked as seen last (see _explore).
+var _explored_area: Rect2i
+## Seconds since you reached a new place that isn't in the save file yet (-1 = nothing to save).
+var _unsaved_time := -1.0
 ## The colour filter on screen. This level's own copy: fades write into it, never
 ## into a `grade` (those are shared between levels and reloads).
 var _shade: ShaderMaterial
@@ -118,17 +129,69 @@ func _ready() -> void:
 		ShrineMenu.open(self, player)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var pit_y := bounds.end.y + fall_death_depth
 	for e in get_children():  # enemies knocked into a pit die too (a boss would otherwise fall forever)
 		if e is Enemy and e.global_position.y > pit_y:
 			e.die()
 	if player.machine.is_in(&"Dead"):
 		return
+	_explore()
+	if _unsaved_time >= 0.0:
+		_unsaved_time += delta
+		if _unsaved_time >= EXPLORE_SAVE_TIME:
+			_save_explored()
 	if player.is_on_floor():
 		_last_safe_position = player.global_position
 	elif player.global_position.y > pit_y:
 		player.die()
+
+
+## The map button. (Not heard while the game is paused: Godot skips paused nodes.)
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("open_map") and MapScreen.can_open(self):
+		MapScreen.open(self)
+		get_viewport().set_input_as_handled()
+
+
+## Closing the window or switching away saves, so places explored since the last save stay
+## on the map. (Browsers don't tell us about either: there, _save_explored's timer does it.)
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] \
+			and is_inside_tree():
+		_save_explored()
+
+
+## Not during the intro: it sets your shrine before it ends, and a save with a shrine but no
+## finished intro counts as "past the start", so the intro would never play again.
+func _save_explored() -> void:
+	var scene := get_tree().get_first_node_in_group("cutscene") as CutsceneDirector
+	if scene and intro_cutscene and scene.cutscene.get_script() == intro_cutscene:
+		return
+	_unsaved_time = -1.0
+	GameState.save()
+
+
+## Which explore cell a world position lies in.
+static func cell_of(world_position: Vector2) -> Vector2i:
+	return Vector2i((world_position / EXPLORE_CELL).floor())
+
+
+## Marks the cells around the knight as seen, for the map. Only when he reaches new ones,
+## and only in memory: the next save writes them to the file (after EXPLORE_SAVE_TIME at the latest).
+func _explore() -> void:
+	var first := cell_of(player.global_position + EXPLORE_REACH.position)
+	var last := cell_of(player.global_position + EXPLORE_REACH.end)
+	var area := Rect2i(first, last - first + Vector2i.ONE)
+	if area == _explored_area:
+		return
+	_explored_area = area
+	var seen: Dictionary = GameState.explored.get_or_add(scene_file_path, {})
+	for x in range(area.position.x, area.end.x):
+		for y in range(area.position.y, area.end.y):
+			if not seen.has(Vector2i(x, y)):
+				seen[Vector2i(x, y)] = true
+				_unsaved_time = maxf(_unsaved_time, 0.0)
 
 
 ## The rectangle covered by Ground tiles, in pixels.
