@@ -163,10 +163,9 @@ func test_a_first_talk_flows_into_the_quest_and_someone_met_only_asks() -> void:
 	assert_true(Quests.state("silence_the_bell") == "active", "given")
 
 
-func test_the_mark_clears_the_prompt_and_garrick_has_none() -> void:
+func test_the_mark_clears_the_prompt() -> void:
 	await _load()
-	assert_true(level.get_node_or_null("Garrick/QuestMark") == null, "Garrick offers nothing yet")
-	for who in ["OldWanderer", "ElderTobin"]:
+	for who in ["OldWanderer", "ElderTobin", "Garrick"]:
 		var npc: Npc = level.get_node(who)
 		assert_true(npc.get_node("QuestMark").position.y < npc.prompt.position.y, "%s: the ! is above the prompt" % who)
 
