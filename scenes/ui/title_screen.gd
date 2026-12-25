@@ -16,6 +16,10 @@ var started := false
 
 @onready var continue_button: Button = %ContinueButton
 @onready var new_game_button: Button = %NewGameButton
+## Tests set this to "button", "tip" or "none"; "" = find out from the device.
+static var force_offer := ""
+
+@onready var full_screen_button: Button = %FullScreenButton
 @onready var quit_button: Button = %QuitButton
 @onready var menu: Control = %Menu
 @onready var confirm: Control = %Confirm
@@ -42,8 +46,10 @@ func _ready() -> void:
 		hint.add_theme_constant_override("line_spacing", 0)
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		$Controls.add_child(hint)
+	_offer_full_screen()
+	_update_web_app()
 	(continue_button if has_save else new_game_button).grab_focus()
-	for b in [continue_button, new_game_button, quit_button, yes_button, no_button]:
+	for b in [continue_button, new_game_button, full_screen_button, quit_button, yes_button, no_button]:
 		Sfx.wire_button(b)  # after the first grab_focus, so opening the menu is silent
 	if music:
 		Music.play(self, music)
@@ -63,6 +69,82 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel") and confirm.visible:
 		_close_confirm()
 		get_viewport().set_input_as_handled()
+
+
+# ---------- Full screen ----------
+
+## What this device gets: a "button", a "tip" (add to home screen) or "none".
+## `web` = in a browser, `can` = that browser allows full screen, `installed` = opened from
+## the home screen, where there are no browser bars to get rid of.
+static func full_screen_offer(web: bool, can: bool, installed: bool, touch: bool) -> String:
+	if not web:
+		return "button"
+	if installed:
+		return "none"
+	if can:
+		return "button"
+	return "tip" if touch else "none"
+
+
+func _offer_full_screen() -> void:
+	var offer := force_offer
+	if offer == "":
+		var web := OS.has_feature("web")
+		offer = full_screen_offer(web,
+				web and bool(JavaScriptBridge.eval("!!(document.fullscreenEnabled || document.webkitFullscreenEnabled)")),
+				web and bool(JavaScriptBridge.eval("!!navigator.standalone || (!document.fullscreenElement && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)")),
+				TouchControls.touch_screen())
+	full_screen_button.visible = offer == "button"
+	full_screen_button.pressed.connect(_toggle_full_screen)
+	# Entering, leaving and Esc all change the window's size.
+	get_viewport().size_changed.connect(_refresh_full_screen)
+	_refresh_full_screen()
+	if offer == "tip":
+		var tip := Label.new()
+		tip.name = "InstallTip"
+		tip.text = "Full screen: tap Share, then Add to Home Screen."
+		tip.add_theme_font_size_override("font_size", 10)
+		tip.add_theme_constant_override("outline_size", 3)
+		tip.add_theme_color_override("font_outline_color", Color.BLACK)
+		tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		add_child(tip)
+		tip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		tip.position.y = 4
+
+
+func _is_full_screen() -> bool:
+	return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+
+
+## Browsers only allow this right after a key press or tap, so it must stay in the button's own signal.
+func _toggle_full_screen() -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if _is_full_screen() else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+func _refresh_full_screen() -> void:
+	show_full_screen_state(_is_full_screen())
+
+
+func show_full_screen_state(on: bool) -> void:
+	full_screen_button.text = "Leave full screen" if on else "Full screen"
+
+
+## The browser keeps a copy of the game. When a newer one has arrived, switch to it here,
+## where nothing is being played. It reloads the page; saves are stored apart from it.
+func _update_web_app() -> void:
+	if not OS.has_feature("web"):
+		return
+	if JavaScriptBridge.pwa_needs_update():
+		JavaScriptBridge.pwa_update()
+	else:
+		# A method, not a "func():" here: it is dropped with this screen, so it can never
+		# reload the page in the middle of play.
+		JavaScriptBridge.pwa_update_available.connect(_switch_to_newest)
+
+
+func _switch_to_newest() -> void:
+	if not started:
+		JavaScriptBridge.pwa_update()
 
 
 func _continue() -> void:

@@ -13,7 +13,9 @@ config_version=5
 config/name="The Lost King"
 run/main_scene="res://scenes/ui/title_screen.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.09, 0.13, 0.17, 1)
+boot_splash/image="res://assets/ui/splash.png"
+config/icon="res://assets/ui/icon_512.png"
 
 [autoload]
 
