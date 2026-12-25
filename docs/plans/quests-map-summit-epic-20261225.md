@@ -15,7 +15,7 @@ Status: approved 2026-12-25 (including the test updates listed under Assumptions
 
 | # | Feature | Owns | Needs | Status |
 |---|---------|------|-------|--------|
-| 1 | `quests` | Quest data and progress, `!` over quest givers, "new quest" / "quest done" banner, quest log page, the quests for "Where am I?", the Bell Warden and the Hellcat | - | todo |
+| 1 | `quests` | Quest data and progress, `!` over quest givers, "new quest" / "quest done" banner, quest log page, the quests for "Where am I?", the Bell Warden and the Hellcat | - | in progress |
 | 2 | `map` | Map page, explored areas, quest goal marker, the new controls, touch button | 1 | todo |
 | 3 | `summit` | Ram-horned giant, summit arena, the block on the path, the husband and wife, their quest | 1, 2 | todo |
 | 4 | `gate` | Garrick stops you, the "Find the Lost King" quest, the gate's warning | 1, 2, 3 | todo |
@@ -73,6 +73,16 @@ Status: approved 2026-12-25 (including the test updates listed under Assumptions
 - Goals are `Marker2D`s under the level's `Markers`.
 - New boss id: `horned_giant`.
 
+Fixed names (the anchors use them):
+
+- Quest ids: `where_am_i`, `silence_the_bell`, `beast_below`, `stolen_wife`, `find_the_king`.
+- `scripts/quests.gd` (`class_name Quests`, static): `state(id)` returns `"unknown"`, `"active"` or `"done"`; `give(id)`, `follow(id)`, `followed()`, `active()`, `finished()`, `step_text(id)`, `goal_marker(id)`.
+- Every quest giver `Npc` has a child `QuestMark`, visible while a quest waits.
+- `GameState.followed_quest` (String) and `GameState.explored` (Dictionary), both saved.
+- Input action `open_map`. The screen (`scenes/ui/map_screen.gd`) is in group `map_screen`, with `is_seen(world_position)`, `goal_position()` (`Vector2.INF` = none), `showing_log()`, `close()`.
+- Cemetery nodes: `Corin`, `SummitSeal`, `SummitFogGate`, `HornedGiant`, `ElsbethSummit`, `Elsbeth` (in town), `GarrickStop`, `SummitShrine`; markers `SummitPath` (just below the rockfall) and `SummitArena`.
+- `Portal.enter()` returns null while the gate may not be used.
+
 ## Anchors
 
 | Test file | Fixes | Needs | Status |
@@ -101,7 +111,8 @@ Status: approved 2026-12-25 (including the test updates listed under Assumptions
 
 ## Decision log
 
-(filled in during the run)
+- Test runner: the suite can run in parallel parts, each with its own save file (`tools/test_parallel.sh`), which takes about 15 s instead of 38 s.
+- The quest log is built as its own page (`scenes/ui/quest_log.gd`) in feature 1; the button that opens it arrives with the map in feature 2.
 
 ## Checked by hand at the end
 
