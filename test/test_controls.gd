@@ -62,7 +62,11 @@ func test_menus_a_selects_b_goes_back() -> void:
 func test_every_gameplay_action_has_a_touch_control() -> void:
 	var buttons := TouchControls.BUTTONS.map(func(b): return b[0])
 	var on_stick := ["move_left", "move_right", "move_up", "move_down", "interact"]
+	var on_attack := ["attack_light", "attack_heavy"] if "attack" in buttons else []  # tap or hold
+	var tapped: Array = TouchControls.HUD_TAPS.values()
+	if GameState.POTIONS.all(func(k): return k in TouchControls.HUD_TAPS):
+		tapped.append("swap_potion")  # each potion has its own tap area, so there is nothing to swap
 	for a in GAMEPLAY:
 		if a == "pause":
 			continue  # unused for now
-		assert_true(a in buttons or a in on_stick, "%s can be done on a phone" % a)
+		assert_true(a in buttons or a in on_stick or a in on_attack or a in tapped, "%s can be done on a phone" % a)

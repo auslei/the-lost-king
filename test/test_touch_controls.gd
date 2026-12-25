@@ -60,18 +60,20 @@ func _pad() -> Node2D:
 
 ## Where a button's centre is on screen.
 func _centre(action: String) -> Vector2:
-	var b: TouchScreenButton = _pad().get_node(action)
-	return b.position + b.texture_normal.get_size() / 2
+	return controls.button_centre(action)
 
 
 func test_every_button_presses_a_real_action_once() -> void:
 	var seen := {}
 	for b in TouchControls.BUTTONS:
-		assert_true(InputMap.has_action(b[0]), "%s is an Input action" % b[0])
+		if b[0] != "attack":  # attack_light or attack_heavy, see test_phone_buttons.gd
+			assert_true(InputMap.has_action(b[0]), "%s is an Input action" % b[0])
 		assert_true(not seen.has(b[0]), "%s has only one button" % b[0])
 		seen[b[0]] = true
-	for a in ["jump", "attack_light", "dodge", "block", "attack_heavy", "weapon_skill", "switch_weapon", "swap_potion", "drink"]:
+	for a in ["jump", "attack", "dodge", "block", "weapon_skill", "open_map"]:
 		assert_true(seen.has(a), "there is a button for %s" % a)
+	for a in ["switch_weapon", "drink"]:
+		assert_true(InputMap.has_action(a) and a in TouchControls.HUD_TAPS.values(), "%s is a tap on the HUD" % a)
 
 
 func test_hidden_without_a_touch_screen_unless_forced() -> void:
@@ -89,10 +91,10 @@ func test_buttons_fit_on_screen_without_overlapping() -> void:
 	var b := TouchControls.BUTTONS
 	for i in b.size():
 		var c := _centre(b[i][0])
-		var r: float = b[i][2]
+		var r: float = b[i][1]
 		assert_true(Rect2(Vector2(r, r), screen - Vector2(r, r) * 2).has_point(c), "%s is fully on screen" % b[i][0])
 		for j in range(i + 1, b.size()):
-			assert_true(c.distance_to(_centre(b[j][0])) >= r + b[j][2], "%s and %s don't overlap" % [b[i][0], b[j][0]])
+			assert_true(c.distance_to(_centre(b[j][0])) >= r + b[j][1], "%s and %s don't overlap" % [b[i][0], b[j][0]])
 
 
 func test_tapping_a_button_presses_its_action() -> void:
@@ -295,11 +297,11 @@ func test_tapping_advances_dialogue() -> void:
 	box.queue_free()
 
 
-func test_prompts_say_stick_up_on_phones() -> void:
+func test_prompts_are_one_word_on_phones() -> void:
 	assert_true(TouchControls.prompt("Up/Y  Rest") == "Up/Y  Rest", "PC: keyboard words")
 	TouchControls.force_touch = true
-	assert_true(TouchControls.prompt("Up/Y  Rest") == "Stick up  Rest", "phone: touch words")
+	assert_true(TouchControls.prompt("Up/Y  Rest") == "Rest", "phone: just what a tap does")
 	var shrine: Node = load("res://scenes/world/shrine.tscn").instantiate()
 	tree.root.add_child(shrine)
-	assert_true(shrine.prompt.text.begins_with("Stick up"), "the shrine uses it")
+	assert_true(shrine.prompt.text == "Rest", "the shrine uses it")
 	shrine.free()

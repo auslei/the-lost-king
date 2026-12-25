@@ -166,7 +166,7 @@ func test_tapping_a_potion_drinks_that_kind() -> void:
 		assert_true(p.machine.is_in(&"Drink"), "he drinks")
 		assert_true(GameState.potions[kind] == had - 1, "a %s potion" % kind)
 		await step(60)
-	assert_true(p.health.current > 30.0 and p.focus.current > 0.0, "and both worked")
+		assert_true(p.focus.current > 0.0 if kind == "mana" else p.health.current > 30.0, "the %s potion worked" % kind)
 
 
 func test_tapping_the_weapon_switches_it() -> void:

@@ -26,3 +26,6 @@ Approved by the Human on 2026-12-25, with changing the tests that pin today's ph
 - If a light attack feels late on a real phone, the fallback is a small separate heavy button.
 
 ## Deviations
+- Buttons and stick hide during cutscenes and dialogue, or the tap that closes the last line would also attack or jump.
+- Prompts are one word on phones ("Rest"), on a small backing.
+- One check outside the listed test files changed: `test/test_chest.gd` pinned the old phone wording.

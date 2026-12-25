@@ -26,7 +26,7 @@ var _time := 0.0
 
 
 func _ready() -> void:
-	prompt.text = TouchControls.prompt(prompt.text)  # "Stick up" on phones
+	TouchControls.tappable(prompt)  # phones: tap it
 	if boss == null or not is_instance_valid(boss) or boss.boss_id in GameState.defeated_bosses:
 		queue_free()  # boss already beaten: no fog
 		return

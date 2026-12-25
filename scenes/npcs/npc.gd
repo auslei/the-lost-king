@@ -19,7 +19,7 @@ var _player: Player
 
 
 func _ready() -> void:
-	prompt.text = TouchControls.prompt(prompt.text)  # "Stick up" on phones
+	TouchControls.tappable(prompt)  # phones: tap it
 	prompt.visible = false
 	if quest != "":
 		var mark := QuestMark.new()

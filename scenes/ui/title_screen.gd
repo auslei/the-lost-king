@@ -33,11 +33,13 @@ func _ready() -> void:
 	yes_button.pressed.connect(_new_game)
 	no_button.pressed.connect(_close_confirm)
 	confirm.visible = false
-	if TouchControls.touch_screen():  # phone: the keyboard list is no use, the buttons label themselves
+	if TouchControls.touch_screen():  # phone: the keyboard list is no use, tell about thumbs instead
 		$Controls/List.visible = false
 		var hint := Label.new()
 		hint.name = "TouchHint"
-		hint.text = "Left thumb: drag to move, push up to talk / rest / enter.\nRight thumb: the buttons.   Tap to read on."
+		hint.text = "Left thumb: drag to move. Push up to talk, rest, open or climb.\nSword button: tap for a light attack, hold for a heavy one.\nTap a potion to drink it. Tap your weapon to switch.\nTap a sign like Talk or Rest to use it."
+		hint.add_theme_font_size_override("font_size", 10)  # small enough to stay clear of the menu
+		hint.add_theme_constant_override("line_spacing", 0)
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		$Controls.add_child(hint)
 	(continue_button if has_save else new_game_button).grab_focus()

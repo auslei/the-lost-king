@@ -189,4 +189,5 @@ func test_prompt_uses_touch_words_on_phones() -> void:
 	TouchControls.force_touch = true
 	var chest := _chest({"once_id": "test_chest"})
 	TouchControls.force_touch = false
-	assert_true(chest.get_node("Prompt").text == "Stick up  Open", "phone wording (%s)" % chest.get_node("Prompt").text)
+	assert_true(chest.get_node("Prompt").text == "Open", "phone wording (%s)" % chest.get_node("Prompt").text)
+	assert_true(chest.get_node("Prompt").is_in_group(TouchControls.PROMPTS), "and it can be tapped")

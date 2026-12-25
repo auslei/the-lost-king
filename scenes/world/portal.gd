@@ -38,7 +38,7 @@ func _ready() -> void:
 	_seen = VisibleOnScreenNotifier2D.new()
 	_seen.rect = Rect2(-opening.x, -opening.y - 24.0, opening.x * 2.0, opening.y + 24.0)
 	add_child(_seen)
-	prompt.text = TouchControls.prompt(prompt.text)  # "Stick up" on phones
+	TouchControls.tappable(prompt)  # phones: tap it
 	prompt.visible = false
 	body_entered.connect(func(b): if b is Player: _player = b)
 	body_exited.connect(func(b): if b == _player: _player = null)

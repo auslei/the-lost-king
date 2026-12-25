@@ -258,8 +258,8 @@ func test_without_a_touch_screen_there_is_no_close_button() -> void:
 func test_the_touch_map_button_opens_the_map() -> void:
 	TouchControls.force_touch = true
 	await _load()
-	var row: Array = TouchControls.BUTTONS.filter(func(b): return b[0] == "open_map")[0]
-	var at: Vector2 = Vector2(tree.root.get_visible_rect().size.x + row[3].x, row[3].y)
+	var controls: TouchControls = tree.root.find_children("*", "TouchControls", true, false)[0]
+	var at := controls.button_centre("open_map")
 	for down in [true, false]:
 		var e := InputEventScreenTouch.new()
 		e.position = at
