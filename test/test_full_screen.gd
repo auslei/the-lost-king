@@ -83,6 +83,17 @@ func test_the_button_says_what_it_will_do() -> void:
 	assert_true(title.full_screen_button.text == "Leave full screen", "on")
 
 
+func test_a_refused_full_screen_says_what_works() -> void:
+	await _open("button")
+	title.full_screen_button.pressed.emit()  # without a window it never happens, like a pad press in a browser
+	await step(45)
+	assert_true(title.full_screen_button.text == "Use Enter or click", "the way that works (%s)" % title.full_screen_button.text)
+	title.set_process(false)
+	title.show_full_screen_state(true)
+	title.show_full_screen_state(false)
+	assert_true(title.full_screen_button.text == "Full screen", "forgotten once it worked")
+
+
 func test_everything_on_the_title_fits_together() -> void:
 	GameState.save()  # Continue is there too: the longest menu
 	for touch in [false, true]:

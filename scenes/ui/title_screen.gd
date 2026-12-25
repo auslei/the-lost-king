@@ -13,6 +13,8 @@ extends Control
 ## Set when a button sends you into the game (tests check this; the scene only
 ## really changes when the title is the running scene).
 var started := false
+## The browser just said no to full screen.
+var _refused := false
 
 @onready var continue_button: Button = %ContinueButton
 @onready var new_game_button: Button = %NewGameButton
@@ -47,7 +49,6 @@ func _ready() -> void:
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		$Controls.add_child(hint)
 	_offer_full_screen()
-	_update_web_app()
 	# Four rows must fit above the controls: no empty space around the words. On a phone
 	# there is more room, and a thumb needs it.
 	menu.add_theme_constant_override("separation", 8 if TouchControls.touch_screen() else 3)
@@ -97,15 +98,16 @@ func _offer_full_screen() -> void:
 	if offer == "":
 		var web := OS.has_feature("web")
 		offer = full_screen_offer(web,
-				web and bool(JavaScriptBridge.eval("!!(document.fullscreenEnabled || document.webkitFullscreenEnabled)")),
-				web and bool(JavaScriptBridge.eval("!!navigator.standalone || (!document.fullscreenElement && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)")),
+				web and bool(JavaScriptBridge.eval("!!document.fullscreenEnabled")),
+				web and bool(JavaScriptBridge.eval("!!navigator.standalone || (!document.fullscreenElement && matchMedia('(pointer: coarse) and (display-mode: fullscreen), (pointer: coarse) and (display-mode: standalone)').matches)")),
 				TouchControls.touch_screen())
 	full_screen_button.visible = offer == "button"
 	full_screen_button.pressed.connect(_toggle_full_screen)
 	if offer == "tip":
 		var tip := Label.new()
 		tip.name = "InstallTip"
-		tip.text = "Full screen: tap Share, then Add to Home Screen."
+		# (iPhones keep the home screen's saves apart from the browser's.)
+		tip.text = "Full screen: tap Share, then Add to Home Screen. It has its own save."
 		tip.add_theme_font_size_override("font_size", 10)
 		tip.add_theme_constant_override("outline_size", 3)
 		tip.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -121,7 +123,15 @@ func _is_full_screen() -> bool:
 
 ## Browsers only allow this right after a key press or tap, so it must stay in the button's own signal.
 func _toggle_full_screen() -> void:
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if _is_full_screen() else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	var want := not _is_full_screen()
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if want else DisplayServer.WINDOW_MODE_WINDOWED)
+	if want:
+		get_tree().create_timer(0.5).timeout.connect(_check_full_screen)
+
+
+## Browsers don't count a controller button as a press, and refuse. Say what does work.
+func _check_full_screen() -> void:
+	_refused = not _is_full_screen()
 
 
 ## Looked up all the time: Esc leaves full screen without telling us.
@@ -130,25 +140,9 @@ func _process(_delta: float) -> void:
 
 
 func show_full_screen_state(on: bool) -> void:
-	full_screen_button.text = "Leave full screen" if on else "Full screen"
-
-
-## The browser keeps a copy of the game. When a newer one has arrived, switch to it here,
-## where nothing is being played. It reloads the page; saves are stored apart from it.
-func _update_web_app() -> void:
-	if not OS.has_feature("web"):
-		return
-	if JavaScriptBridge.pwa_needs_update():
-		JavaScriptBridge.pwa_update()
-	else:
-		# A method, not a "func():" here: it is dropped with this screen, so it can never
-		# reload the page in the middle of play.
-		JavaScriptBridge.pwa_update_available.connect(_switch_to_newest)
-
-
-func _switch_to_newest() -> void:
-	if not started:
-		JavaScriptBridge.pwa_update()
+	if on:
+		_refused = false
+	full_screen_button.text = "Leave full screen" if on else "Use Enter or click" if _refused else "Full screen"
 
 
 func _continue() -> void:

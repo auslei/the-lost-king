@@ -7,12 +7,11 @@
 # What it does:
 #   1. stops if you have changes that aren't committed (so the site matches a commit)
 #   2. runs the test suite (stops if anything fails)
-#   3. exports the "Web" preset into builds/web/
+#   3. makes the web version in builds/web/ (tools/build_web.sh)
 #   4. pushes those files to the gh-pages branch, which GitHub serves as the site
 # The site updates about a minute later. Hard-refresh the page (Cmd+Shift+R) to see it.
 set -euo pipefail
 
-GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 cd "$(dirname "$0")/.."
 REPO="$(pwd)"
 
@@ -26,9 +25,9 @@ if [ "$BRANCH" != "main" ]; then
 fi
 
 if [ "${1:-}" != "--no-tests" ]; then
-	echo "Running tests (2-3 minutes)..."
+	echo "Running tests (about half a minute)..."
 	STATUS=0
-	OUT="$(timeout 300 "$GODOT" --headless --path . --fixed-fps 60 -s res://test/run_tests.gd 2>&1)" || STATUS=$?
+	OUT="$(tools/test_parallel.sh 2>&1)" || STATUS=$?
 	echo "$OUT" | grep -E "FAIL|passed" || true
 	if [ "$STATUS" -ne 0 ]; then
 		echo "Tests failed: not publishing."; exit 1
@@ -36,12 +35,7 @@ if [ "${1:-}" != "--no-tests" ]; then
 fi
 
 echo "Exporting the Web build..."
-rm -rf builds/web && mkdir -p builds/web
-"$GODOT" --headless --path . --export-release "Web" builds/web/index.html >/dev/null 2>&1 || true
-if [ ! -f builds/web/index.wasm ] || [ ! -f builds/web/index.pck ]; then
-	echo "Export failed (no index.wasm / index.pck in builds/web)."; exit 1
-fi
-touch builds/web/.nojekyll  # tells GitHub to serve the files as they are
+tools/build_web.sh
 
 echo "Publishing to gh-pages..."
 SHA="$(git rev-parse --short HEAD)"
