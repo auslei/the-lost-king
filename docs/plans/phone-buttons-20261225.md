@@ -31,6 +31,8 @@ Approved by the Human on 2026-12-25, with changing the tests that pin today's ph
 - One check outside the listed test files changed: `test/test_chest.gd` pinned the old phone wording.
 
 ## Result
-Criteria 1-7 are covered by `test/test_phone_buttons.gd` and `test/test_phone_buttons_unit.gd`. Full suite: 835 passed, 0 failed. Criterion 8 (comfort and speed on a real phone) is still to be tried by a person.
+Criteria 1-7 are covered by `test/test_phone_buttons.gd` and `test/test_phone_buttons_unit.gd`. Full suite: 836 passed, 0 failed. Criterion 8 (comfort and speed on a real phone) is still to be tried by a person.
 
 The first review found four problems, each shown by a failing test and then fixed: a hold was cut short by the freeze of a landed hit; a prompt couldn't be tapped while the stick was pushed up; a touch cancelled by the phone still attacked; a thumb left on the stick stopped steering after a conversation.
+
+The second review (of those fixes only) found one more: a thumb that moved while the map was open made the knight walk the old way afterwards. The stick now waits for the thumb's next movement. That last fix was tested but not reviewed again (two-round limit).
