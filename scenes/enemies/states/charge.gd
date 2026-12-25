@@ -53,6 +53,9 @@ func physics_update(delta: float) -> void:
 	_time += delta
 	match _phase:
 		Phase.WINDUP:
+			if e.spares(e.player()):  # he grabbed a ladder: let it go
+				machine.change_to(&"Patrol")
+				return
 			e.face_player()  # it keeps its eyes on you until it goes
 			if _time >= e.telegraph_time:
 				_start_charge(e)
@@ -84,6 +87,8 @@ func _start_charge(e: Enemy) -> void:
 
 
 func _charge(e: Enemy, delta: float) -> void:
+	if e.spares(e.player()):
+		e.hitbox.deactivate()  # too late to stop, but the horns no longer hurt him
 	e.velocity.x = move_toward(e.velocity.x, _direction * e.chase_speed, acceleration * delta)
 	var at_ledge := e.keep_off_ledges()
 	e.apply_gravity(delta)

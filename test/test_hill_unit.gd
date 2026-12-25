@@ -249,6 +249,36 @@ func test_a_charging_ram_stops_short_of_a_ladder_top() -> void:
 	assert_true(furthest < ladder.global_position.x - 16.0, "but stops on the ground before it (x %d)" % furthest)
 
 
+func test_grabbing_a_ladder_saves_him_from_a_ram_that_is_already_coming() -> void:
+	# [ram, ladder, the knight starts at its top?, wait for the charge itself (or only its wind-up)]
+	for case in [["Ram1", "FoothillLadder", true, true], ["Ram1", "FoothillLadder", true, false], ["Ram4", "ShrineLadder", false, false], ["Ram4", "ShrineLadder", false, true]]:
+		var who := "%s, %s, %s" % [case[0], case[1], "charging" if case[3] else "winding up"]
+		await _load([case[0]])
+		var p := level.player
+		var ram: Enemy = level.get_node(case[0])
+		var ladder: Ladder = level.get_node(case[1])
+		p.global_position = Vector2(ladder.global_position.x, ladder.global_position.y if case[2] else ladder.bottom())
+		p.velocity = Vector2.ZERO
+		var coming := false
+		for i in 300:
+			await step(1)
+			if ram.hitbox.is_active() if case[3] else ram.machine.is_in(&"Chase"):
+				coming = true
+				break
+		assert_true(coming, "%s: it comes for him" % who)
+		p.health.restore_full()
+		var key := "move_down" if case[2] else "move_up"
+		Input.action_press(key)
+		await step(12)
+		Input.action_release(key)  # and there he hangs, low or high on the ladder
+		assert_true(p.machine.is_in(&"Climb"), "%s: he is on the ladder" % who)
+		await step(150)
+		assert_near(p.health.current, p.health.max_health, 0.01, "%s: unhurt" % who)
+		assert_true(p.machine.is_in(&"Climb"), "%s: still on the ladder" % who)
+		level.free()
+		Input.action_release(key)
+
+
 # ---------- Old saves ----------
 
 func test_ashes_lost_on_the_old_slopes_are_not_buried() -> void:
@@ -262,11 +292,22 @@ func test_ashes_lost_on_the_old_slopes_are_not_buried() -> void:
 		level.free()
 
 
+func test_ashes_lost_above_the_new_ground_come_down_to_it() -> void:
+	for pair in [[Vector2(-1720, -855), -736.0], [Vector2(-730, -300), -256.0]]:  # over a flat; over a ledge
+		GameState.dropped = {"amount": 50, "scene": CEMETERY, "x": pair[0].x, "y": pair[0].y}
+		await _load()
+		var pile: AshPile = level.get_children().filter(func(c): return c is AshPile)[0]
+		await step(5)
+		assert_near(pile.global_position.y, pair[1], 1.0, "it lies on the floor below %s" % pair[0])
+		level.free()
+
+
 func test_ashes_on_open_ground_stay_where_they_fell() -> void:
 	for spot: Vector2 in [Vector2(600, 0), Vector2(-290, -32), Vector2(-1300, -320)]:  # street, ramp, cave
 		GameState.dropped = {"amount": 50, "scene": CEMETERY, "x": spot.x, "y": spot.y}
 		await _load()
 		var pile: AshPile = level.get_children().filter(func(c): return c is AshPile)[0]
+		await step(5)
 		assert_true(pile.global_position == spot, "still at %s (%s)" % [spot, pile.global_position])
 		level.free()
 

@@ -4,9 +4,12 @@ extends Area2D
 ## Made in code (no scene file): AshPile.spawn(level, position)
 
 const RADIUS := 10.0
+## The physics frame on which it looks for the floor: a new level's tiles are not solid at once.
+const SETTLE_FRAME := 3
 const GLOW := Color(1.0, 0.55, 0.2)
 
 var _time := 0.0
+var _frames := 0
 
 
 static func spawn(level: Node, pos: Vector2) -> AshPile:
@@ -26,6 +29,19 @@ static func spawn(level: Node, pos: Vector2) -> AshPile:
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
+
+
+## Once, at the start: a pile that hangs in the air comes down to the floor below. (The
+## ground may have been lower or higher in the save it comes from.) Over a pit it stays.
+func _physics_process(_delta: float) -> void:
+	_frames += 1
+	if _frames != SETTLE_FRAME:
+		return
+	var from := global_position - Vector2(0, 4)
+	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 2000), 1 | 32)  # world + platforms
+	var floor_below := get_world_2d().direct_space_state.intersect_ray(ray)
+	if not floor_below.is_empty() and floor_below.position.y - global_position.y > 8.0:
+		global_position.y = floor_below.position.y
 
 
 func _process(delta: float) -> void:
