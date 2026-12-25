@@ -1,0 +1,4 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: the same HORNED GIANT boss (huge curled ram's horns, stone-grey skin, dark mane, fleece kilt and cape), 5 frames in a 5 x 1 row.
+Frame 1: both fists raised high above his head, about to strike. Frame 2: SLAM, both fists driven into the ground in front of his feet, bent double. Frame 3: holding a big grey boulder overhead with both hands, leaning back. Frame 4: having just thrown it, arms stretched forward, empty hands. Frame 5: ROAR, standing wide, arms spread, head thrown back, mouth open.

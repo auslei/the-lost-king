@@ -36,27 +36,37 @@ func _physics_process(_delta: float) -> void:
 		return
 	# Look at the player while they're near.
 	sprite.scale.x = -1.0 if _player.global_position.x < global_position.x else 1.0
-	prompt.visible = _player.machine.is_in(&"Move")
-	if _player.machine.is_in(&"Move") and Input.is_action_just_pressed("interact"):
+	prompt.visible = _player.machine.is_in(&"Move") and can_talk()
+	if prompt.visible and Input.is_action_just_pressed("interact"):
 		talk()
 
 
 func talk() -> void:
 	var level := _find_level()
-	if level == null:
+	if level == null or not can_talk():
 		return
-	var first: Cutscene = conversation.new() if conversation else null
-	var scene: Cutscene = null
-	var is_new := first != null and not GameState.has_flag(first.once_flag)
-	if Quests.is_waiting(quest) or Quests.is_owed_thanks(quest):
-		scene = QuestTalk.new(quest, first if is_new else null)
-	elif is_new:
-		scene = first
-	elif first and not first.repeat.is_empty():
-		scene = Cutscene.OneLine.new(first.repeat[0], first.repeat[1])
+	var scene := pick_scene()
 	if scene:
 		scene.partner = self
 		CutsceneDirector.run(level, scene)
+
+
+## Some people can't be talked to all the time: their script overrides this.
+func can_talk() -> bool:
+	return true
+
+
+## What this person says now (null = nothing). Override it for someone with more to say.
+func pick_scene() -> Cutscene:
+	var first: Cutscene = conversation.new() if conversation else null
+	var is_new := first != null and not GameState.has_flag(first.once_flag)
+	if Quests.is_waiting(quest) or Quests.is_owed_thanks(quest):
+		return QuestTalk.new(quest, first if is_new else null)
+	if is_new:
+		return first
+	if first and not first.repeat.is_empty():
+		return Cutscene.OneLine.new(first.repeat[0], first.repeat[1])
+	return null
 
 
 func _find_level() -> Level:

@@ -1,0 +1,5 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: CORIN, a poor highland shepherd, 2 frames in a 2 x 1 row.
+Design: an ordinary man in his forties, lean, worn out with worry, short sandy-grey hair and stubble, a patched moss-green wool cloak over a brown tunic, wrapped leggings, worn boots, a plain wooden shepherd's crook in one hand. Muted earth colours.
+Frame 1: standing, leaning on the crook. Frame 2: the same pose, breathing, shoulders very slightly raised.

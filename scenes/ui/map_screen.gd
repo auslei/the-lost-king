@@ -205,6 +205,8 @@ func _bake_ground() -> Image:
 			_fill(picture, Rect2(piece.global_position, piece.size), ROCK)
 		elif piece is BreakableWall:
 			_fill(picture, Rect2(piece.global_position, piece.size_tiles * 16), ROCK)
+		elif piece is Rockfall and not piece.is_queued_for_deletion():
+			_fill(picture, Rect2(piece.global_position, piece.size_tiles * Rockfall.TILE), ROCK)
 	return picture
 
 

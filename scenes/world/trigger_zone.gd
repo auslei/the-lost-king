@@ -9,8 +9,12 @@ extends Area2D
 @export var cutscene: Script
 ## Optional: a boss id (e.g. "hellcat"). The zone stays quiet until that boss is beaten.
 @export var after_boss := ""
+## Seconds the knight must stay on the ground inside the zone first (0 = plays at once).
+## A jump starts the wait again: he isn't interrupted while he tries to get past something.
+@export var settle_time := 0.0
 
 var _player: Player
+var _settled := 0.0
 
 
 func _ready() -> void:
@@ -18,10 +22,11 @@ func _ready() -> void:
 	body_exited.connect(func(b): if b == _player: _player = null)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_settled = _settled + delta if _player and _player.is_on_floor() else 0.0
 	if _player == null or cutscene == null or not _player.machine.is_in(&"Move"):
 		return
-	if CutsceneDirector.is_playing(get_tree()):
+	if _settled < settle_time or CutsceneDirector.is_playing(get_tree()):
 		return
 	if after_boss != "" and not after_boss in GameState.defeated_bosses:
 		return

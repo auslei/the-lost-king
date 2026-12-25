@@ -1,0 +1,4 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: the same HORNED GIANT boss (huge curled ram's horns, stone-grey skin, dark mane, fleece kilt and cape), 4 frames in a 4 x 1 row: a HORN CHARGE, like a charging bull. In frames 1 to 3 his BACK IS HORIZONTAL and his HEAD IS LOWERED to the height of his waist, chin tucked to his chest, face pointing at the ground, so that the top of the skull and both horns point to the RIGHT and are the front-most part of him.
+Frame 1: WARNING, crouched low in that pose, knuckles on the ground, one foot scraping back. Frame 2: CHARGING in that pose, a long stride: the near leg stretched far forward, the far leg far back, arms swept back. Frame 3: CHARGING in that pose, legs gathered together under the body, knees bent, clearly different legs from frame 2. Frame 4: STUNNED after hitting a wall: down on one knee, one hand on the ground, the other holding his head, dazed.

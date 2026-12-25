@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/rock.tscn" id="1_rock"]
+[ext_resource type="Script" path="res://scenes/bosses/boulder.gd" id="2_boulder"]
+
+[node name="Boulder" instance=ExtResource("1_rock")]
+script = ExtResource("2_boulder")

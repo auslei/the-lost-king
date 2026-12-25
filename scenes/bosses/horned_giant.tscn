@@ -1,0 +1,325 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/bosses/horned_giant.gd" id="1_g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-1.png" id="2_g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-2.png" id="3_g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-3.png" id="4_g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-4.png" id="5_g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gothicvania-cemetery/characters/enemy-death/enemy-death-5.png" id="6_g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/giant_walk.png" id="7_g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/giant_charge.png" id="8_g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/giant_slam.png" id="9_g"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="10_g"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="11_g"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="12_g"]
+[ext_resource type="Script" path="res://scripts/state_machine/state_machine.gd" id="13_g"]
+[ext_resource type="Script" path="res://scenes/bosses/states/giant_asleep.gd" id="14_g"]
+[ext_resource type="Script" path="res://scenes/bosses/states/giant_stalk.gd" id="15_g"]
+[ext_resource type="Script" path="res://scenes/bosses/states/giant_charge.gd" id="16_g"]
+[ext_resource type="Script" path="res://scenes/bosses/states/giant_slam.gd" id="17_g"]
+[ext_resource type="Script" path="res://scenes/bosses/states/giant_throw.gd" id="18_g"]
+[ext_resource type="Script" path="res://scenes/bosses/states/giant_rockfall.gd" id="19_g"]
+[ext_resource type="Script" path="res://scenes/enemies/states/stunned.gd" id="20_g"]
+[ext_resource type="Script" path="res://scenes/bosses/states/giant_roar.gd" id="21_g"]
+[ext_resource type="Script" path="res://scenes/bosses/states/giant_dead.gd" id="22_g"]
+
+[sub_resource type="AtlasTexture" id="puff1"]
+atlas = ExtResource("2_g")
+region = Rect2(0, 0, 44, 52)
+margin = Rect2(16, 70, 38, 71)
+
+[sub_resource type="AtlasTexture" id="puff2"]
+atlas = ExtResource("3_g")
+region = Rect2(0, 0, 44, 52)
+margin = Rect2(16, 70, 38, 71)
+
+[sub_resource type="AtlasTexture" id="puff3"]
+atlas = ExtResource("4_g")
+region = Rect2(0, 0, 44, 52)
+margin = Rect2(16, 70, 38, 71)
+
+[sub_resource type="AtlasTexture" id="puff4"]
+atlas = ExtResource("5_g")
+region = Rect2(0, 0, 44, 52)
+margin = Rect2(16, 70, 38, 71)
+
+[sub_resource type="AtlasTexture" id="puff5"]
+atlas = ExtResource("6_g")
+region = Rect2(0, 0, 44, 52)
+margin = Rect2(16, 70, 38, 71)
+
+[sub_resource type="AtlasTexture" id="walk0"]
+atlas = ExtResource("7_g")
+region = Rect2(0, 0, 82, 123)
+
+[sub_resource type="AtlasTexture" id="walk1"]
+atlas = ExtResource("7_g")
+region = Rect2(82, 0, 82, 123)
+
+[sub_resource type="AtlasTexture" id="walk2"]
+atlas = ExtResource("7_g")
+region = Rect2(164, 0, 82, 123)
+
+[sub_resource type="AtlasTexture" id="walk3"]
+atlas = ExtResource("7_g")
+region = Rect2(246, 0, 82, 123)
+
+[sub_resource type="AtlasTexture" id="charge0"]
+atlas = ExtResource("8_g")
+region = Rect2(0, 0, 82, 123)
+
+[sub_resource type="AtlasTexture" id="charge1"]
+atlas = ExtResource("8_g")
+region = Rect2(82, 0, 82, 123)
+
+[sub_resource type="AtlasTexture" id="charge2"]
+atlas = ExtResource("8_g")
+region = Rect2(164, 0, 82, 123)
+
+[sub_resource type="AtlasTexture" id="charge3"]
+atlas = ExtResource("8_g")
+region = Rect2(246, 0, 82, 123)
+
+[sub_resource type="AtlasTexture" id="slam0"]
+atlas = ExtResource("9_g")
+region = Rect2(0, 0, 82, 123)
+
+[sub_resource type="AtlasTexture" id="slam1"]
+atlas = ExtResource("9_g")
+region = Rect2(82, 0, 82, 123)
+
+[sub_resource type="AtlasTexture" id="slam2"]
+atlas = ExtResource("9_g")
+region = Rect2(164, 0, 82, 123)
+
+[sub_resource type="AtlasTexture" id="slam3"]
+atlas = ExtResource("9_g")
+region = Rect2(246, 0, 82, 123)
+
+[sub_resource type="AtlasTexture" id="slam4"]
+atlas = ExtResource("9_g")
+region = Rect2(328, 0, 82, 123)
+
+[sub_resource type="SpriteFrames" id="Frames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("puff1")
+}, {
+"duration": 1.0,
+"texture": SubResource("puff2")
+}, {
+"duration": 1.0,
+"texture": SubResource("puff3")
+}, {
+"duration": 1.0,
+"texture": SubResource("puff4")
+}, {
+"duration": 1.0,
+"texture": SubResource("puff5")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("slam1")
+}],
+"loop": 0,
+"name": &"fists_down",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("slam0")
+}],
+"loop": 0,
+"name": &"fists_up",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("slam2")
+}],
+"loop": 0,
+"name": &"lift",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("slam4")
+}],
+"loop": 0,
+"name": &"roar",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("charge1")
+}, {
+"duration": 1.0,
+"texture": SubResource("charge2")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk1")
+}],
+"loop": 1,
+"name": &"stand",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("charge3")
+}],
+"loop": 0,
+"name": &"stunned",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("slam3")
+}],
+"loop": 0,
+"name": &"thrown",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("walk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk0")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk3")
+}, {
+"duration": 1.0,
+"texture": SubResource("walk0")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("charge0")
+}],
+"loop": 0,
+"name": &"windup",
+"speed": 6.0
+}]
+
+[sub_resource type="RectangleShape2D" id="HornsShape"]
+size = Vector2(44, 66)
+
+[sub_resource type="RectangleShape2D" id="SlamShape"]
+size = Vector2(38, 44)
+
+[sub_resource type="RectangleShape2D" id="BodyShape"]
+size = Vector2(40, 88)
+
+[sub_resource type="RectangleShape2D" id="HurtShape"]
+size = Vector2(46, 90)
+
+[node name="HornedGiant" type="CharacterBody2D" unique_id=795425564]
+collision_layer = 4
+script = ExtResource("1_g")
+boss_id = "horned_giant"
+display_name = "The Horned Giant"
+rare_shard_reward = 3
+engage_state = &"Stalk"
+chase_speed = 48.0
+ledge_look_ahead = 26.0
+max_step_down = 12.0
+attack_damage = 36.0
+telegraph_time = 0.8
+recover_time = 1.0
+hurt_sound_pitch = 0.75
+stagger_time = 1.8
+critical_multiplier = 1.5
+knockback_resistance = 100.0
+ashes_reward = 600
+solid = false
+
+[node name="Body" type="Node2D" parent="." unique_id=423946139]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Body" unique_id=947876999]
+sprite_frames = SubResource("Frames")
+animation = &"stand"
+centered = false
+offset = Vector2(-38, -122)
+
+[node name="Hitbox" type="Area2D" parent="Body" unique_id=1497871144]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("10_g")
+
+[node name="Shape" type="CollisionShape2D" parent="Body/Hitbox" unique_id=203694312]
+position = Vector2(14, -40)
+shape = SubResource("HornsShape")
+
+[node name="SlamHitbox" type="Area2D" parent="Body" unique_id=255555737]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("10_g")
+
+[node name="Shape" type="CollisionShape2D" parent="Body/SlamHitbox" unique_id=1863673106]
+position = Vector2(25, -22)
+shape = SubResource("SlamShape")
+
+[node name="Health" type="Node" parent="." unique_id=1250797845]
+script = ExtResource("11_g")
+max_health = 600.0
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=302142728]
+position = Vector2(0, -44)
+shape = SubResource("BodyShape")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=885310972]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("12_g")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox" unique_id=1351527726]
+position = Vector2(0, -46)
+shape = SubResource("HurtShape")
+
+[node name="StateMachine" type="Node" parent="." unique_id=224551738 node_paths=PackedStringArray("initial_state")]
+script = ExtResource("13_g")
+initial_state = NodePath("Asleep")
+
+[node name="Asleep" type="Node" parent="StateMachine" unique_id=1189709946]
+script = ExtResource("14_g")
+
+[node name="Stalk" type="Node" parent="StateMachine" unique_id=561060838]
+script = ExtResource("15_g")
+
+[node name="Charge" type="Node" parent="StateMachine" unique_id=180521324]
+script = ExtResource("16_g")
+
+[node name="Slam" type="Node" parent="StateMachine" unique_id=284570285]
+script = ExtResource("17_g")
+
+[node name="Throw" type="Node" parent="StateMachine" unique_id=1031247021]
+script = ExtResource("18_g")
+
+[node name="Rockfall" type="Node" parent="StateMachine" unique_id=998017869]
+script = ExtResource("19_g")
+
+[node name="Stagger" type="Node" parent="StateMachine" unique_id=250013383]
+script = ExtResource("20_g")
+
+[node name="Roar" type="Node" parent="StateMachine" unique_id=616819858]
+script = ExtResource("21_g")
+
+[node name="Dead" type="Node" parent="StateMachine" unique_id=294804716]
+script = ExtResource("22_g")

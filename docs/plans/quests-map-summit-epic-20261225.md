@@ -17,7 +17,7 @@ Status: approved 2026-12-25 (including the test updates listed under Assumptions
 |---|---------|------|-------|--------|
 | 1 | `quests` | Quest data and progress, `!` over quest givers, "new quest" / "quest done" banner, quest log page, the quests for "Where am I?", the Bell Warden and the Hellcat | - | done |
 | 2 | `map` | Map page, explored areas, quest goal marker, the new controls, touch button | 1 | done |
-| 3 | `summit` | Ram-horned giant, summit arena, the block on the path, the husband and wife, their quest | 1, 2 | in progress |
+| 3 | `summit` | Ram-horned giant, summit arena, the block on the path, the husband and wife, their quest | 1, 2 | done |
 | 4 | `gate` | Garrick stops you, the "Find the Lost King" quest, the gate's warning | 1, 2, 3 | todo |
 
 `summit` has sections: (a) arena, path block and shrine; (b) boss; (c) villagers and quest.
@@ -89,7 +89,7 @@ Fixed names (the anchors use them):
 |-----------|-------|-------|--------|
 | `test/test_epic_quests.gd` | New game to Bell Warden quest line; old save loads; boss beaten early | 1 | passing |
 | `test/test_epic_map.gd` | Open, close, explored areas saved, goal marker follows the quest | 1, 2 | passing |
-| `test/test_epic_summit.gd` | Blocked, quest, open, beaten, told Corin, paid once | 1, 2, 3 | pending |
+| `test/test_epic_summit.gd` | Blocked, quest, open, beaten, told Corin, paid once | 1, 2, 3 | passing |
 | `test/test_epic_gate.gd` | Gate refuses, Garrick's talk, gate opens with warning | 1, 2, 3, 4 | pending |
 
 ## Decisions
@@ -122,6 +122,12 @@ Fixed names (the anchors use them):
 - New places are saved within 10 seconds, when the map closes, and when the game is closed or left. Nothing is saved this way during the opening scene, or it would never play again.
 - The Horned Giant is drawn in three sheets; his states are `Stalk`, `Charge`, `Slam`, `Throw`, `Rockfall`, `Stagger`, `Roar`.
 - Elsbeth stays at the summit until Corin has been told; then she is home.
+- Art spent so far: US$0.26 of the US$3 cap (six pictures; the giant's charge was drawn twice).
+- The summit's flat floor is 672 px wide; the map grew 20 tiles to the west. `test_highland_scenery.gd` pins the number of ground tiles, so its numbers were updated for this change (its other checks are unchanged).
+- Corin's brothers clear the rocks once you take the quest, which explains why the way opens.
+- A stunned giant takes 1.5 times damage instead of the usual 3, because he can be stunned just by dodging him into a wall.
+- After Corin is told, the screen fades and Elsbeth is beside him.
+- Garrick wears a `!` like any quest giver. Trying the gate before his talk makes him speak.
 
 ## Checked by hand at the end
 
