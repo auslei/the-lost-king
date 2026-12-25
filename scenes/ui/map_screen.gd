@@ -132,6 +132,7 @@ func _seen_shrines() -> Array:
 func close() -> void:
 	_closing = true
 	visible = false
+	GameState.save()  # keeps the places explored so far
 
 
 func show_log(on: bool) -> void:

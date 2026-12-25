@@ -267,3 +267,45 @@ func test_the_touch_map_button_opens_the_map() -> void:
 		tree.root.push_input(e, true)
 		await step(3)
 	assert_true(_map() != null and tree.paused, "tapping MAP opens it")
+
+
+## The save file on disk, read back into a fresh GameState: does it know this place?
+func _saved_place(at: Vector2) -> bool:
+	GameState.reset()
+	GameState.load_game()
+	return GameState.explored.get(CEMETERY, {}).has(Level.cell_of(at))
+
+
+func test_closing_the_map_saves_the_places_you_explored() -> void:
+	await _load()
+	var at := Vector2(2688, 352)
+	level.player.global_position = at
+	await step(20)
+	var map := MapScreen.open(level)
+	await step(2)
+	map.close()
+	assert_true(_saved_place(at), "the new place is in the save file")
+
+
+func test_quitting_or_switching_away_saves_the_places_you_explored() -> void:
+	for what in [Node.NOTIFICATION_WM_CLOSE_REQUEST, Node.NOTIFICATION_APPLICATION_PAUSED, Node.NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		GameState.delete_save()
+		await _load()
+		var at := Vector2(2688, 352)
+		level.player.global_position = at
+		await step(20)
+		level.notification(what)
+		assert_true(_saved_place(at), "saved on notification %d" % what)
+		level.queue_free()
+		await step(2)
+
+
+func test_quitting_during_a_scene_does_not_save() -> void:
+	await _load()
+	(level.get_node("Mara") as Npc).talk()
+	await step(3)
+	var before := FileAccess.get_file_as_string(GameState.save_path) if FileAccess.file_exists(GameState.save_path) else ""
+	GameState.ashes += 5
+	level.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var after := FileAccess.get_file_as_string(GameState.save_path) if FileAccess.file_exists(GameState.save_path) else ""
+	assert_true(before == after, "a half-played scene is not written")

@@ -146,6 +146,15 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Closing the window or switching away (phones and browsers may never come back) saves, so
+## places explored since the last save stay on the map. Not during a scene: a half-seen
+## intro would count as watched.
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] \
+			and is_inside_tree() and not CutsceneDirector.is_playing(get_tree()):
+		GameState.save()
+
+
 ## Which explore cell a world position lies in.
 static func cell_of(world_position: Vector2) -> Vector2i:
 	return Vector2i((world_position / EXPLORE_CELL).floor())
