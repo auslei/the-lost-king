@@ -1,9 +1,9 @@
 #!/bin/bash
-# Runs the whole test suite in parallel parts (default 4) and adds up the results.
+# Runs the whole test suite in parallel parts (default 8) and adds up the results.
 # Usage: tools/test_parallel.sh [parts]     Exit code 1 if any part fails.
 cd "$(dirname "$0")/.." || exit 1
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
-PARTS="${1:-4}"
+PARTS="${1:-8}"
 LOGS="$(mktemp -d)"
 pids=()
 for i in $(seq "$PARTS"); do

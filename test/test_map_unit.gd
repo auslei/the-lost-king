@@ -300,12 +300,32 @@ func test_quitting_or_switching_away_saves_the_places_you_explored() -> void:
 		await step(2)
 
 
-func test_quitting_during_a_scene_does_not_save() -> void:
+func test_a_new_place_is_saved_within_ten_seconds_without_quitting() -> void:
 	await _load()
+	var at := Vector2(2688, 352)
+	level.player.hurtbox.invincible = true
+	level.player.global_position = at
+	await step(20)
+	GameState.save_path = GameState.save_path.replace(".json", "_timer.json")  # nobody else writes this one
+	await step(int(Level.EXPLORE_SAVE_TIME * 60.0) + 30)
+	assert_true(_saved_place(at), "saved by the timer (browsers never say they are closing)")
+	DirAccess.remove_absolute(GameState.save_path)
+
+
+func test_quitting_during_a_talk_keeps_the_places_but_not_the_talk() -> void:
+	await _load()
+	var at := level.player.global_position
 	(level.get_node("Mara") as Npc).talk()
 	await step(3)
-	var before := FileAccess.get_file_as_string(GameState.save_path) if FileAccess.file_exists(GameState.save_path) else ""
-	GameState.ashes += 5
 	level.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
-	var after := FileAccess.get_file_as_string(GameState.save_path) if FileAccess.file_exists(GameState.save_path) else ""
-	assert_true(before == after, "a half-played scene is not written")
+	assert_true(_saved_place(at), "the place is saved")
+	assert_true(not GameState.has_flag("met_mara"), "the half-heard talk will play again")
+
+
+func test_quitting_during_the_intro_saves_nothing() -> void:
+	level = load(CEMETERY).instantiate()  # a new game: the intro starts
+	tree.root.add_child(level)
+	await step(10)
+	assert_true(CutsceneDirector.is_playing(tree), "the intro is playing")
+	level.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	assert_true(not FileAccess.file_exists(GameState.save_path), "so it plays again next time")

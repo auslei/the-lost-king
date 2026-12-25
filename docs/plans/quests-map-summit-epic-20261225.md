@@ -16,7 +16,7 @@ Status: approved 2026-12-25 (including the test updates listed under Assumptions
 | # | Feature | Owns | Needs | Status |
 |---|---------|------|-------|--------|
 | 1 | `quests` | Quest data and progress, `!` over quest givers, "new quest" / "quest done" banner, quest log page, the quests for "Where am I?", the Bell Warden and the Hellcat | - | done |
-| 2 | `map` | Map page, explored areas, quest goal marker, the new controls, touch button | 1 | in progress |
+| 2 | `map` | Map page, explored areas, quest goal marker, the new controls, touch button | 1 | done |
 | 3 | `summit` | Ram-horned giant, summit arena, the block on the path, the husband and wife, their quest | 1, 2 | todo |
 | 4 | `gate` | Garrick stops you, the "Find the Lost King" quest, the gate's warning | 1, 2, 3 | todo |
 
@@ -88,7 +88,7 @@ Fixed names (the anchors use them):
 | Test file | Fixes | Needs | Status |
 |-----------|-------|-------|--------|
 | `test/test_epic_quests.gd` | New game to Bell Warden quest line; old save loads; boss beaten early | 1 | passing |
-| `test/test_epic_map.gd` | Open, close, explored areas saved, goal marker follows the quest | 1, 2 | pending |
+| `test/test_epic_map.gd` | Open, close, explored areas saved, goal marker follows the quest | 1, 2 | passing |
 | `test/test_epic_summit.gd` | Blocked, quest, open, beaten, told Corin, paid once | 1, 2, 3 | pending |
 | `test/test_epic_gate.gd` | Gate refuses, Garrick's talk, gate opens with warning | 1, 2, 3, 4 | pending |
 
@@ -117,6 +117,11 @@ Fixed names (the anchors use them):
 - Banners that come together (a weapon found and a quest done) stack on two lines, so neither is lost.
 - Extra markers: `Wanderer`, `WardenYard`, `HellcatHall`; features 3 and 4 add `Corin` and `PilgrimGate`. The flag `told_corin` finishes the last step of The Stolen Wife.
 - Switching between map and log is its own input action, `map_page` (Q / pad LB), and the page names at the top can be tapped on phones.
+- A place counts as explored when the knight has been within about a screen of it; walking on the surface does not reveal the caves below.
+- Secret rooms look like solid rock on the map until opened.
+- New places are saved within 10 seconds, when the map closes, and when the game is closed or left. Nothing is saved this way during the opening scene, or it would never play again.
+- The Horned Giant is drawn in three sheets; his states are `Stalk`, `Charge`, `Slam`, `Throw`, `Rockfall`, `Stagger`, `Roar`.
+- Elsbeth stays at the summit until Corin has been told; then she is home.
 
 ## Checked by hand at the end
 
