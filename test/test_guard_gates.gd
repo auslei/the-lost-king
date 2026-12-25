@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/enemies-gates-20261225.md: the gates and who guards them.
+## Acceptance tests for docs/completed/enemies-gates-20261225.md: the gates and who guards them.
 ## (Developers: read-only. Only the Orchestrator changes this file, with the plan.)
 
 const CEMETERY := "res://scenes/levels/cemetery.tscn"

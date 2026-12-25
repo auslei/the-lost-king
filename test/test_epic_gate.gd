@@ -1,5 +1,5 @@
 extends TestCase
-## Anchor test for docs/plans/quests-map-summit-epic-20261225.md: Garrick's talk at the Pilgrim Gate.
+## Anchor test for docs/completed/quests-map-summit-epic-20261225.md: Garrick's talk at the Pilgrim Gate.
 ## (Developers: read-only. Only the Orchestrator changes this file, with the plan.)
 ## Scripts are loaded by path, so this file still compiles before they exist.
 

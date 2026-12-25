@@ -1,6 +1,8 @@
 # The hill: ladders and ledges instead of steep slopes
 
-From: play feedback on `docs/plans/quests-map-summit-epic-20261225.md` (built on its branch, not yet in `main`).
+**Outcome (2026-12-25):** the hill is flat steps with ladders, low slopes only.
+
+From: play feedback on `docs/completed/quests-map-summit-epic-20261225.md` (built on its branch, not yet in `main`).
 
 - **Motivation:** the hill's four long slopes (27° and 45°) look and feel too steep.
 - **Goal:** the hill is climbed by walking, ladders and ledges; no hill slope is steeper than about 14°.

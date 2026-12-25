@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/enemies-gates-20261225.md: parry, leap and throw.
+## Acceptance tests for docs/completed/enemies-gates-20261225.md: parry, leap and throw.
 ## Floor top is y = 0 (x -800..800). The knight stands at x = 0.
 ## (Developers: read-only. Only the Orchestrator changes this file, with the plan.)
 

@@ -1,5 +1,5 @@
 extends TestCase
-## Anchor test for docs/plans/quests-map-summit-epic-20261225.md: the stolen wife, from the rockfall to the reward.
+## Anchor test for docs/completed/quests-map-summit-epic-20261225.md: the stolen wife, from the rockfall to the reward.
 ## (Developers: read-only. Only the Orchestrator changes this file, with the plan.)
 ## Scripts are loaded by path, so this file still compiles before they exist.
 

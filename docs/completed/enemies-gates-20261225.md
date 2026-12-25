@@ -1,6 +1,8 @@
 # Enemies that parry, jump and throw, and gates you have to fight for
 
-From: play feedback after `docs/plans/hill-ladders-20261225.md` (this branch sits on top of it).
+**Outcome (2026-12-25):** soldiers parry, leap and throw spears; three guarded gates.
+
+From: play feedback after `docs/completed/hill-ladders-20261225.md` (this branch sits on top of it).
 
 - **Motivation:** a knight who only runs and jumps gets past the first soldiers without a fight, and shield soldiers never punish careless hits.
 - **Goal:** three places on the map can only be passed by beating their guards; soldiers parry, jump and throw.

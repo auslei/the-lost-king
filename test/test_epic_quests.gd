@@ -1,5 +1,5 @@
 extends TestCase
-## Anchor test for docs/plans/quests-map-summit-epic-20261225.md: the first quests, from a new game to beaten bosses.
+## Anchor test for docs/completed/quests-map-summit-epic-20261225.md: the first quests, from a new game to beaten bosses.
 ## (Developers: read-only. Only the Orchestrator changes this file, with the plan.)
 ## Scripts are loaded by path, so this file still compiles before they exist.
 

@@ -1,5 +1,7 @@
 # Simpler phone controls: ten buttons become four
 
+**Outcome (2026-12-25):** four phone buttons; the rest by tapping. Comfort on a real phone still to be tried.
+
 From: a request on 2026-12-25 ("there are too many buttons").
 
 - **Motivation:** ten look-alike buttons with letter codes are hard to learn and hard to hit.

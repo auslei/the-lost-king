@@ -1,5 +1,7 @@
 # Epic: quests, map, summit boss and the gate
 
+**Outcome (2026-12-25):** all four features shipped (quests, map, summit with the Horned Giant, the gate).
+
 From: a direct request (2026-12-25). No backlog item covers it.
 
 Status: approved 2026-12-25 (including the test updates listed under Assumptions and the US$3 art cap)

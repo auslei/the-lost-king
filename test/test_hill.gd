@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/hill-ladders-20261225.md: the hill is climbed by walking,
+## Acceptance tests for docs/completed/hill-ladders-20261225.md: the hill is climbed by walking,
 ## ladders and ledges, and none of its slopes is steep.
 ## (Developers: read-only. Only the Orchestrator changes this file, with the plan.)
 

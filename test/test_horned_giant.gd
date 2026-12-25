@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/quests-map-summit-epic-20261225.md: the Horned Giant's fight.
+## Acceptance tests for docs/completed/quests-map-summit-epic-20261225.md: the Horned Giant's fight.
 ## (Developers: read-only. Only the Orchestrator changes this file, with the plan.)
 ## A flat floor (top y = 0); the knight stands at x = 0, the giant is placed per test.
 

@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/title-picture-fullscreen-20261225.md: our own loading
+## Acceptance tests for docs/completed/title-picture-fullscreen-20261225.md: our own loading
 ## picture and icon, the installable web app's settings, and the title's full-screen button.
 
 const TITLE := "res://scenes/ui/title_screen.tscn"

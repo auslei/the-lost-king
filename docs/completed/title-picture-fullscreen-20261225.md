@@ -1,5 +1,7 @@
 # Our own loading picture and icon, and full screen on the web
 
+**Outcome (2026-12-25):** own loading picture and icon, full screen on the web. Real phone still to be tried.
+
 From: docs/backlog/phone-fullscreen-pwa-20261216.md and requests on 2026-12-25.
 
 - **Motivation:** the web page still loads with the Godot logo, and browser bars take space on a phone.

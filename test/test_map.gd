@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/quests-map-summit-epic-20261225.md: feature 2, the map screen.
+## Acceptance tests for docs/completed/quests-map-summit-epic-20261225.md: feature 2, the map screen.
 ## (Developers: read-only. Only the Orchestrator changes this file, with the plan.)
 ## Scripts are loaded by path, so this file still compiles before they exist.
 

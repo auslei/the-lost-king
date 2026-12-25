@@ -1,5 +1,5 @@
 extends TestCase
-## Acceptance tests for docs/plans/phone-buttons-20261225.md: four buttons, the rest by tapping
+## Acceptance tests for docs/completed/phone-buttons-20261225.md: four buttons, the rest by tapping
 ## what is on the screen. Touches are faked with Viewport.push_input, in game-screen pixels.
 ## (Developers: read-only. Only the Orchestrator changes this file, with the plan.)
 
