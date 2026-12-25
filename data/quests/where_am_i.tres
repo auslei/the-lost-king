@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Quest" format=3]
+
+[ext_resource type="Script" path="res://scripts/quest.gd" id="1_quest"]
+[ext_resource type="Script" path="res://scripts/quest_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+text = "Somebody is standing near the shrine. Ask him where this is."
+marker = "Wanderer"
+flag = "met_wanderer"
+
+[resource]
+script = ExtResource("1_quest")
+id = "where_am_i"
+title = "Where am I?"
+starts_with_flag = "intro_seen"
+steps = Array[ExtResource("2_step")]([SubResource("step_1")])

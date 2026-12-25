@@ -11,7 +11,7 @@ var _player: Player
 
 
 func _ready() -> void:
-	prompt.text = TouchControls.prompt(prompt.text)  # "Stick up" on phones
+	TouchControls.tappable(prompt)  # phones: tap it
 	prompt.visible = false
 	body_entered.connect(func(b): if b is Player: _player = b)
 	body_exited.connect(func(b): if b == _player: _player = null)

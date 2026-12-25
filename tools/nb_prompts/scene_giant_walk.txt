@@ -1,0 +1,5 @@
+folder: enemies
+style: _creature
+Pixel art sprite sheet: the HORNED GIANT, a boss, 4 frames in a 4 x 1 row: an IDLE and WALK set.
+Design: a hulking mountain giant, more than twice the height of a man, broad and stooped, with long heavy arms and huge fists. A pair of enormous thick curled grey ram's horns, chipped and scarred, grows from his heavy brow. Weathered grey-brown skin like rough stone, a matted dark-brown beard and mane, small pale eyes. He wears a kilt and shoulder cape of dirty-cream mountain ram fleece, a wide belt of cracked leather with an iron ring, and rope wrapped round his forearms. No weapon: he fights with horns, fists and boulders.
+Frame 1: standing, stooped, arms hanging. Frame 2: standing, breathing, shoulders raised. Frame 3: a heavy step forward. Frame 4: the other step.

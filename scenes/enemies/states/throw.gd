@@ -3,7 +3,8 @@ extends State
 ##   WIND-UP (rock held high + red glow, the enemy's `telegraph_time`) — your cue
 ##   → THROW (one rock, lobbed in an arc to land where the knight stands right now;
 ##     it does the enemy's `attack_damage`)
-##   → a pause (the enemy's `recover_time`) with the empty hand out, then back to "Watch".
+##   → a pause (the enemy's `recover_time`) with the empty hand out, then back to its
+##     `engage_state` ("Watch").
 ## The rock is aimed when it leaves the hand, so walking on or rolling makes it miss.
 
 ## How long the rock is in the air (s). Longer = a higher, slower lob that is easier to dodge.
@@ -24,8 +25,9 @@ func enter(_msg := {}) -> void:
 	var e: Enemy = actor
 	_time = 0.0
 	_thrown = false
+	e.velocity.x = 0.0
 	e.face_player()
-	e.sprite.play(&"windup")
+	_pose(e, true)
 	e.set_color(WARN)
 
 
@@ -42,7 +44,7 @@ func physics_update(delta: float) -> void:
 		_time = 0.0
 		_throw(e)
 	elif _thrown and _time >= e.recover_time:
-		machine.change_to(&"Watch")
+		machine.change_to(e.engage_state)
 		return
 	e.velocity.x = 0.0
 	e.apply_gravity(delta)
@@ -51,17 +53,36 @@ func physics_update(delta: float) -> void:
 
 func _throw(e: Enemy) -> void:
 	e.set_color(e.normal_color())
-	e.sprite.play(&"throw")
+	_pose(e, false)
 	var p := e.player()
 	if p == null:
 		return
 	e.face_player()
-	var from := e.global_position + Vector2(hand.x * e.facing(), hand.y)
+	var from := hand_position(e)
 	var to := p.global_position + Vector2(0, -aim_height)
-	var rock: Rock = ROCK.instantiate()
-	rock.setup(from, arc(from, to, rock.gravity, flight_time), e.attack_damage)
+	var rock := _missile()
+	rock.setup(from, arc(from, to, rock.gravity, _flight_time(from.distance_to(to))), e.attack_damage)
 	e.get_parent().add_child(rock)
 	Sfx.play(e, Sfx.THROW)
+
+
+func hand_position(e: Enemy) -> Vector2:
+	return e.global_position + Vector2(hand.x * e.facing(), hand.y)
+
+
+# These three are what a different thrower changes (see throw_spear.gd).
+
+## The picture: the wind-up, or the arm after the throw.
+func _pose(e: Enemy, winding_up: bool) -> void:
+	e.sprite.play(&"windup" if winding_up else &"throw")
+
+
+func _missile() -> Rock:
+	return ROCK.instantiate()
+
+
+func _flight_time(_distance: float) -> float:
+	return flight_time
 
 
 ## The starting velocity that takes something from `from` to `to` in `time` seconds

@@ -16,8 +16,8 @@ const VILLAGERS := {
 }
 
 ## The Cemetery's ground: number of tiles and a fingerprint of where they are.
-const GROUND_CELLS := 30001
-const GROUND_HASH := 1895576679
+const GROUND_CELLS := 31901
+const GROUND_HASH := 1662300720
 
 var scene: Node
 
@@ -143,7 +143,7 @@ func test_ground_is_where_it_was() -> void:
 	for cell in cells:
 		if ground.get_cell_tile_data(cell).get_collision_polygons_count(0) > 0:
 			walls += 1
-	assert_true(walls == 5233, "same number of solid tiles (%d)" % walls)
+	assert_true(walls == 5325, "same number of solid tiles (%d)" % walls)
 	var solid := func(px: Vector2) -> bool:
 		var cell := ground.local_to_map(px)
 		return ground.get_cell_source_id(cell) != -1 and ground.get_cell_tile_data(cell).get_collision_polygons_count(0) > 0

@@ -16,17 +16,21 @@ var potion_icons := {}
 var potion_labels := {}
 ## The picture of the weapon in hand, in its slot (bottom-left).
 var weapon_icon: TextureRect
+## Touch screens only: what you can tap, "weapon" / "health" / "mana" -> its Control.
+var _tap_boxes := {}
 ## Money, top-right: kind ("ashes", "shards", "rare", "red", "blue") -> the Label with the number.
 var wallet := {}
 ## Big gold line in the middle of the screen: "Greatsword found". Hidden most of the time.
 var banner: Label
 var _banner_tween: Tween
+## Quest id -> its state when we last looked, to notice new and finished ones.
+var _quest_states := {}
 ## How long the banner stays before it fades (s).
 @export var banner_time := 2.5
 ## How wide (px) the boss's health bar is.
 @export var boss_bar_width := 220.0
-## Touch screens only: how far (px) from the right edge the money row ends (clear of the buttons there).
-@export var touch_wallet_inset := 112.0
+## Touch screens only: how far (px) from the right edge the money row ends (clear of the map button).
+@export var touch_wallet_inset := 46.0
 ## Width and height (px) of the health, stamina and focus bars. (Set here, not in hud.tscn:
 ## _build_bars places the bars and their frames from these.)
 @export var bar_sizes: Array[Vector2] = [Vector2(120, 5), Vector2(96, 4), Vector2(72, 3)]
@@ -57,6 +61,10 @@ func _ready() -> void:
 	banner.offset_top = 70
 	banner.offset_bottom = 94
 	GameState.weapon_found.connect(_on_weapon_found)
+	for q in Quests.ALL:
+		_quest_states[q.id] = Quests.state(q.id)
+	# Deferred = at the end of the frame, so changes made together are told together.
+	GameState.changed.connect(_announce_quests, CONNECT_DEFERRED)
 
 
 ## Top-left: health, stamina, focus, each in a thin frame with a diamond at its left end.
@@ -74,13 +82,15 @@ func _build_bars() -> void:
 
 
 ## Bottom-left: the weapon slot, with the potions and the weapon's name beside it.
-## On a touch screen your left thumb lives there, so the group sits under the bars instead.
+## On a touch screen your left thumb lives there, so the group sits under the bars instead,
+## bigger, and with a frame around each potion: these are buttons there (see tap_area).
 func _build_corner() -> void:
+	var touch := TouchControls.touch_screen()
 	var corner := Control.new()
 	corner.name = "Corner"
 	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(corner)
-	if TouchControls.touch_screen():
+	if touch:
 		corner.position = Vector2(8, 38)
 	else:
 		corner.anchor_top = 1.0
@@ -90,7 +100,7 @@ func _build_corner() -> void:
 		corner.offset_bottom = -34
 	var slot := Control.new()
 	slot.name = "WeaponSlot"
-	slot.size = Vector2(24, 24)
+	slot.size = Vector2(30, 30) if touch else Vector2(24, 24)
 	slot.clip_contents = true
 	corner.add_child(slot)
 	_frame(slot, false)
@@ -98,29 +108,77 @@ func _build_corner() -> void:
 	weapon_icon.name = "WeaponIcon"
 	weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	weapon_icon.size = Vector2(30, 12)
+	weapon_icon.size = Vector2(38, 15) if touch else Vector2(30, 12)
 	weapon_icon.pivot_offset = weapon_icon.size / 2
 	weapon_icon.position = slot.size / 2 - weapon_icon.size / 2
 	weapon_icon.rotation = -PI / 4  # point up and to the right, so a long weapon fits the square
 	slot.add_child(weapon_icon)
 	var row := HBoxContainer.new()
 	row.name = "Potions"
-	row.position = Vector2(30, 0)
+	row.position = Vector2(37, -2) if touch else Vector2(30, 0)
 	row.add_theme_constant_override("separation", 3)
 	corner.add_child(row)
 	for k in GameState.POTIONS:
 		var icon := PotionIcon.new(Color(0.9, 0.2, 0.25) if k == "health" else Color(0.3, 0.45, 1.0))
 		icon.name = "Flask_" + k
-		row.add_child(icon)
+		var box: Control = row
+		if touch:
+			icon.zoom = 2.0
+			box = _potion_box(row)
+			_tap_boxes[k] = box.get_parent()
+		box.add_child(icon)
 		var label: Label = weapon_label.duplicate()
 		label.name = "Count_" + k
 		label.position = Vector2.ZERO
-		label.custom_minimum_size.x = 26
-		row.add_child(label)
+		label.custom_minimum_size.x = 18 if touch else 26
+		box.add_child(label)
 		potion_icons[k] = icon
 		potion_labels[k] = label
 	weapon_label.reparent(corner)
-	weapon_label.position = Vector2(30, 13)
+	weapon_label.position = Vector2(0, 33) if touch else Vector2(30, 13)
+	if touch:
+		_tap_boxes["weapon"] = slot
+
+
+## Touch screens: a framed box in `row` that holds one potion. Returns the row inside it.
+func _potion_box(row: Control) -> Control:
+	var look := StyleBoxFlat.new()  # like Frame, but one that can hold things
+	look.bg_color = Color(0.04, 0.04, 0.06, 0.8)
+	look.border_color = frame_color
+	look.set_border_width_all(1)
+	look.content_margin_left = 4
+	look.content_margin_right = 2
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", look)
+	panel.custom_minimum_size.y = 34  # as high as the weapon slot with its frame
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(panel)
+	var inside := HBoxContainer.new()
+	inside.add_theme_constant_override("separation", 3)
+	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(inside)
+	return inside
+
+
+## Where a finger can tap "weapon", "health" or "mana" (screen px). Empty without a touch screen.
+func tap_area(what: String) -> Rect2:
+	if not _tap_boxes.has(what):
+		return Rect2()
+	return _tap_boxes[what].get_global_rect().grow(2.0 if what == "weapon" else 0.0)  # with its frame
+
+
+## "I felt that": a short gold glow over what was tapped.
+func show_tap(what: String) -> void:
+	var area := tap_area(what)
+	var glow := ColorRect.new()
+	glow.color = Color(1.0, 0.85, 0.4, 0.6)
+	glow.position = area.position
+	glow.size = area.size
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(glow)
+	var tween := glow.create_tween()
+	tween.tween_property(glow, "color:a", 0.0, 0.25)
+	tween.tween_callback(glow.queue_free)
 
 
 ## Top-right: one icon + number per kind of money, in a row that grows to the left.
@@ -132,7 +190,7 @@ func _build_wallet() -> void:
 	add_child(row)
 	row.anchor_left = 1.0
 	row.anchor_right = 1.0
-	# On a touch screen three buttons sit in the top-right corner: stop to the left of them.
+	# On a touch screen the map button sits in the top-right corner: stop to the left of it.
 	var edge := -touch_wallet_inset if TouchControls.touch_screen() else -8.0
 	row.offset_left = edge
 	row.offset_right = edge
@@ -219,9 +277,28 @@ func _on_weapon_found(path: String) -> void:
 		show_banner("%s found" % w.display_name)
 
 
-## Shows `text` big in the middle of the screen, then fades it out.
+## Tells about quests that changed since we last looked: finished ones first, then new ones.
+func _announce_quests() -> void:
+	var done: Array[String] = []
+	var fresh: Array[String] = []
+	for q in Quests.ALL:
+		var now := Quests.state(q.id)
+		if now == _quest_states[q.id]:
+			continue
+		_quest_states[q.id] = now
+		if now == "done":
+			done.append("Quest done: " + q.title)
+		elif now == "active":
+			fresh.append("New quest: " + q.title)
+	if not (done + fresh).is_empty():
+		show_banner("\n".join(done + fresh))
+
+
+## Shows `text` big in the middle of the screen, then fades it out. If another message is
+## still up (a boss's weapon and a finished quest), the new one goes on a line below it.
 func show_banner(text: String) -> void:
-	banner.text = text
+	var still_up := banner.visible and banner.modulate.a == 1.0
+	banner.text = banner.text + "\n" + text if still_up else text
 	banner.modulate.a = 1.0
 	banner.show()
 	Sfx.play_ui(self, Sfx.FOUND)
@@ -263,6 +340,11 @@ class PotionIcon extends Control:
 	var color: Color
 	var selected := false
 	var empty := false
+	## Drawn this many times bigger (touch screens).
+	var zoom := 1.0:
+		set(value):
+			zoom = value
+			custom_minimum_size = Vector2(11, 11) * zoom
 
 	func _init(c: Color) -> void:
 		color = c
@@ -275,6 +357,8 @@ class PotionIcon extends Control:
 
 	func _draw() -> void:
 		var fill := color.darkened(0.75) if empty else color
+		if zoom != 1.0:  # bigger, and in the middle of a taller row
+			draw_set_transform(Vector2(0, (size.y - 11.0 * zoom) / 2.0), 0.0, Vector2(zoom, zoom))
 		draw_rect(Rect2(4, 0, 3, 2), Color(0.75, 0.6, 0.4))  # cork
 		draw_rect(Rect2(4, 2, 3, 3), fill)  # neck
 		draw_circle(Vector2(5.5, 7.5), 3.5, fill)  # bulb

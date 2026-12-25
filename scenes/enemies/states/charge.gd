@@ -53,6 +53,9 @@ func physics_update(delta: float) -> void:
 	_time += delta
 	match _phase:
 		Phase.WINDUP:
+			if e.spares(e.player()):  # he grabbed a ladder: let it go
+				machine.change_to(&"Patrol")
+				return
 			e.face_player()  # it keeps its eyes on you until it goes
 			if _time >= e.telegraph_time:
 				_start_charge(e)
@@ -67,7 +70,7 @@ func physics_update(delta: float) -> void:
 			e.move_and_slide()
 			if _time >= e.recover_time:
 				# Still close: paw and charge again. Lost you: back to pacing.
-				var again := e.player_alive() and e.distance_to_player() <= e.lose_range \
+				var again := e.player_alive() and not e.spares(e.player()) and e.distance_to_player() <= e.lose_range \
 						and absf(e.player().global_position.y - e.global_position.y) <= e.detect_height  # not on another level of the mountain
 				machine.change_to(&"Chase" if again else &"Patrol")
 
@@ -84,6 +87,8 @@ func _start_charge(e: Enemy) -> void:
 
 
 func _charge(e: Enemy, delta: float) -> void:
+	if e.spares(e.player()):
+		e.hitbox.deactivate()  # too late to stop, but the horns no longer hurt him
 	e.velocity.x = move_toward(e.velocity.x, _direction * e.chase_speed, acceleration * delta)
 	var at_ledge := e.keep_off_ledges()
 	e.apply_gravity(delta)

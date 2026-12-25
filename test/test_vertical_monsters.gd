@@ -89,7 +89,7 @@ func test_the_ground_has_deserters_and_crows_and_no_old_monsters() -> void:
 	assert_true(ground.get("deserter", 0) >= 3, "at least 3 deserters above ground (%s)" % [ground])
 	assert_true(ground.get("crow", 0) >= 3, "at least 3 crows above ground (%s)" % [ground])
 	for kind in ground:
-		assert_true(kind in ["deserter", "crow"], "only the new ground monsters above ground, not a %s" % kind)
+		assert_true(kind in ["deserter", "spear_thrower", "crow"], "only the new ground monsters above ground, not a %s" % kind)
 	var below := _census(func(p: Vector2) -> bool: return p.y > 40.0)
 	for kind in OLD_KINDS:
 		assert_true(below.has(kind), "a %s still lives underground" % kind)

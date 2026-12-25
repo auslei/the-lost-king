@@ -35,7 +35,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return  # in the editor it is only a picture
 	var prompt: Label = $Prompt
-	prompt.text = TouchControls.prompt(prompt.text)  # "Stick up" on phones
+	TouchControls.tappable(prompt)  # phones: tap it
 	prompt.visible = false
 	if once_id == "":
 		# Without an id it can't be remembered, so it would pay out again on every load.

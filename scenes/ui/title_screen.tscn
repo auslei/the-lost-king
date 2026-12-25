@@ -134,6 +134,20 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 text = "New Game"
 flat = true
 
+[node name="FullScreenButton" type="Button" parent="Menu" unique_id=801132281]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/focus = SubResource("StyleBoxEmpty_g5qcc")
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_focus_color = Color(1, 0.85, 0.5, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.85, 0.5, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "Full screen"
+flat = true
+
 [node name="QuitButton" type="Button" parent="Menu" unique_id=801132280]
 unique_name_in_owner = true
 layout_mode = 2
@@ -215,7 +229,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_tqags")
 [node name="List" type="GridContainer" parent="Controls" unique_id=384591526]
 layout_mode = 2
 theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 1
+theme_override_constants/v_separation = 0
 columns = 4
 
 [node name="Label" type="Label" parent="Controls/List" unique_id=2015684495]
@@ -344,7 +358,7 @@ theme_override_font_sizes/font_size = 8
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
-text = "Q / Back"
+text = "Q / R-stick click"
 
 [node name="Label17" type="Label" parent="Controls/List" unique_id=462466910]
 layout_mode = 2
@@ -393,6 +407,22 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 text = "W / D-pad down"
+
+[node name="MapName" type="Label" parent="Controls/List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Map and quests"
+
+[node name="MapKey" type="Label" parent="Controls/List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+text = "Tab / Select"
 
 [node name="Label19" type="Label" parent="Controls/List" unique_id=1705684769]
 layout_mode = 2

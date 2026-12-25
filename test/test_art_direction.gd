@@ -153,8 +153,10 @@ func test_on_a_touch_screen_the_hud_keeps_clear_of_thumbs_and_buttons() -> void:
 	var hud := level.hud
 	var slot: Vector2 = hud.weapon_icon.get_global_rect().get_center()
 	assert_true(slot.x < _screen().x / 2 and slot.y < _screen().y / 2, "weapon slot is top-left, under the bars (%s)" % slot)
+	var controls: TouchControls = level.get_children().filter(func(c): return c is TouchControls)[0]
+	var map_left: float = controls.button_centre("open_map").x - controls.button_radius("open_map")
 	assert_true(slot.y > hud.focus_bar.get_global_rect().end.y, "below the last bar")
 	for kind in hud.wallet:
 		var right: float = hud.wallet[kind].get_global_rect().end.x
-		assert_true(right <= _screen().x - 105, "%s ends left of the top-right buttons (%.0f)" % [kind, right])
+		assert_true(right <= map_left, "%s ends left of the map button (%.0f, %.0f)" % [kind, right, map_left])
 		assert_true(hud.wallet[kind].get_global_rect().position.x > hud.health_bar.get_global_rect().end.x, "%s is right of the bars" % kind)

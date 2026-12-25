@@ -15,7 +15,7 @@ var _player: Player
 
 
 func _ready() -> void:
-	prompt.text = TouchControls.prompt(prompt.text)  # "Stick up" on phones
+	TouchControls.tappable(prompt)  # phones: tap it
 	add_to_group("shrine")
 	prompt.visible = false
 	body_entered.connect(_on_body_entered)

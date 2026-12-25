@@ -71,10 +71,11 @@ Every enemy has its numbers in the Inspector (health, damage, speeds, Ashes rewa
 
 ### Rules that matter
 - **Who lives where:** deserters and crows above ground, rams and hurlers on the mountain (x < 0), the older six underground. `test/test_vertical_monsters.gd` checks it.
-- **Slopes** are tiles in row 4 of the sheet (45°: columns 14–15; gentle: 16–19). Put the matching row-3 cell above and row-5 cell below each one, or the grass shows a step. Changing the ground means new numbers in `test_highland_scenery.gd` (`GROUND_CELLS`, `GROUND_HASH`).
+- **Slopes** are tiles in row 4 of the sheet (45°: columns 14–15; gentle: 16–19; low: 24–27, going down to the right only). **On the hill use only the low ones** (`test/test_hill.gd` checks), with a ladder on every cliff. Put the matching row-3 cell above and row-5 cell below each one, or the grass shows a step. Changing the ground means new numbers in `test_highland_scenery.gd` (`GROUND_CELLS`, `GROUND_HASH`).
 - **Keep monsters about 160 px away from shrines**, so nobody is attacked the moment they wake there.
 - **Enemies go directly under the level** (in the Scene panel they sit under the level's root, not inside another node). Otherwise falling into a pit won't kill them.
 - **Ids must be unique**: every `wall_id`, `once_id` and `shrine_id`. Two the same and the game mixes them up.
+- **Guard gates** (`guard_gate.gd`): give each its own `gate_id`, pick its `guards`, and keep it taller than a jump (72 px) from any ledge nearby. A **barricade** (`barricade.gd`) only slows the knight down.
 - **A ladder's top must be a one-way platform.** Climbing passes through platforms, not solid tiles: over a gap in a solid floor you fall back down.
 - **Rename** pieces in the Scene panel (double-click the name), e.g. `HoundGraveField2`. It helps later.
 
@@ -112,7 +113,7 @@ tools/publish_web.sh
 It:
 1. stops if you have uncommitted changes (commit first, step 8),
 2. runs the tests and stops if anything fails,
-3. exports the Web build into `builds/web/`,
+3. makes the web version in `builds/web/` (`tools/build_web.sh`; run that alone to try it without publishing),
 4. pushes it to the `gh-pages` branch, which GitHub serves as the site.
 
 The site updates about a minute later. Open it and hard-refresh (**Cmd+Shift+R**). On a phone, close and reopen the tab.
@@ -122,7 +123,7 @@ The site updates about a minute later. Open it and hard-refresh (**Cmd+Shift+R**
 - What players get: the Web export preset (Godot: **Project → Export → Web**). Saves are stored in each player's browser.
 
 ### Doing it by hand (what the script does)
-1. Godot: **Project → Export…** → pick **Web** → **Export Project** → save as `builds/web/index.html` (untick "Export With Debug").
+1. In the Terminal: `tools/build_web.sh`. (Not Export in the Godot editor: that adds a "service worker", which can leave players stuck on an old version.)
 2. In the Terminal:
    ```
    cd builds/web

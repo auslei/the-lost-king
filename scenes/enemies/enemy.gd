@@ -40,12 +40,20 @@ signal died
 ## The biggest drop (pixels) a walker will step down to follow you. Anything
 ## deeper — or a pit with no floor at all — counts as a ledge and it stops.
 @export var max_step_down := 72.0
+## For chargers: takes no notice of a knight on a ladder (up there he can't roll or block),
+## and treats one-way platforms as ledges, so it never stands on a ladder's top.
+@export var spares_climbers := false
 ## Walking downhill, Godot pulls a walker back onto the ground if it is within this many
 ## pixels below its feet; otherwise it would hop down a slope in little falls.
 @export var slope_snap := 8.0
 ## The steepest ground (degrees) that still counts as floor. The steep slope tiles are
 ## exactly 45, so this needs to be a little more.
 @export var steepest_floor := 50.0
+
+@export_group("Leap")
+## How high it can leap (px); it lands on things up to 8 px lower than that.
+## 0 = it never leaps. Needs a "Leap" state (soldiers and skeletons have one).
+@export var leap_height := 0.0
 
 @export_group("Melee attack")
 ## Starts a swing when the player is this close.
@@ -226,9 +234,14 @@ func distance_to_player() -> float:
 
 func can_see_player() -> bool:
 	var p := player()
-	return player_alive() \
+	return player_alive() and not spares(p) \
 		and distance_to_player() <= detect_range \
 		and absf(p.global_position.y - global_position.y) <= detect_height
+
+
+## Is this a knight on a ladder, and are we the kind that leaves him alone there?
+func spares(p: Player) -> bool:
+	return spares_climbers and p.machine.is_in(&"Climb")
 
 
 func face(direction: float) -> void:
@@ -251,12 +264,22 @@ func face_player() -> void:
 func keep_off_ledges() -> bool:
 	if flying or not is_on_floor() or velocity.x == 0.0:
 		return false
-	var from := global_position + Vector2(signf(velocity.x) * ledge_look_ahead, -4.0)
-	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 4.0 + max_step_down), 1 | 32)  # world + platforms
-	ray.hit_from_inside = true  # walking uphill, the look-ahead point is inside the slope: that is ground too
-	if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+	if ledge_ahead(signf(velocity.x)):
 		velocity.x = 0.0
 		return true
+	return false
+
+
+## Is there a drop deeper than `max_step_down` just ahead of its feet, going `direction` (-1 / +1)?
+func ledge_ahead(direction: float) -> bool:
+	var from := global_position + Vector2(direction * ledge_look_ahead, -4.0)
+	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 4.0 + max_step_down), 1 if spares_climbers else 1 | 32)  # world (+ platforms)
+	ray.hit_from_inside = true  # walking uphill, the look-ahead point is inside the slope: that is ground too
+	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## True while it stands behind its guard instead of coming closer (see the Deserter).
+func holds_back() -> bool:
 	return false
 
 

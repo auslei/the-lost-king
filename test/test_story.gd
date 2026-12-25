@@ -246,3 +246,14 @@ func test_repeat_chat_does_not_save() -> void:
 	await step(20)
 	await _finish_cutscene()
 	assert_true(not FileAccess.file_exists(GameState.save_path), "nothing new to save")
+
+
+func test_every_pose_in_a_scene_is_one_the_knight_has() -> void:
+	var knight: Node = load("res://scenes/player/player.tscn").instantiate()
+	var frames: SpriteFrames = knight.get_node("Body/Sprite").sprite_frames
+	knight.free()
+	var pose := RegEx.create_from_string("pose\\([^&]*&\"([a-z_]+)\"")
+	for file in DirAccess.get_files_at("res://scenes/cutscenes"):
+		if file.ends_with(".gd"):
+			for found in pose.search_all(FileAccess.get_file_as_string("res://scenes/cutscenes/" + file)):
+				assert_true(frames.has_animation(found.get_string(1)), "%s: %s" % [file, found.get_string(1)])

@@ -5,11 +5,16 @@ extends Area2D
 ## Stand in it and press interact (Up / E, pad Y, stick up). It asks first; "yes" ends the
 ## stage and shows the end screen. For now that screen says the next stage is coming soon.
 ##
+## With a `keeper`, the gate only works once he has given you his quest: until then, trying it
+## makes him speak. The question also names the quests you would leave unfinished.
+##
 ## Its position is the BOTTOM-MIDDLE (where the knight stands). Drawn in code, so it shows
 ## in the editor too.
 
 ## The flag saved when the knight steps through.
 @export var done_flag := "stage1_done"
+## Who guards the gate (an Npc with a `quest`). Empty = the gate always works.
+@export var keeper: Npc
 ## The arch: how wide and tall the opening is (px).
 @export var opening := Vector2(34, 62):
 	set(value):
@@ -33,7 +38,7 @@ func _ready() -> void:
 	_seen = VisibleOnScreenNotifier2D.new()
 	_seen.rect = Rect2(-opening.x, -opening.y - 24.0, opening.x * 2.0, opening.y + 24.0)
 	add_child(_seen)
-	prompt.text = TouchControls.prompt(prompt.text)  # "Stick up" on phones
+	TouchControls.tappable(prompt)  # phones: tap it
 	prompt.visible = false
 	body_entered.connect(func(b): if b is Player: _player = b)
 	body_exited.connect(func(b): if b == _player: _player = null)
@@ -50,11 +55,15 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Asks "step through?". Yes ends the stage; no changes nothing.
+## Returns null, and lets the keeper speak, while his quest is still waiting.
 func enter() -> ConfirmMenu:
 	var level := _find_level()
 	if level == null:
 		return null
-	var ask := ConfirmMenu.open(level, StoryText.PORTAL_QUESTION, StoryText.PORTAL_YES, StoryText.PORTAL_NO)
+	if keeper and Quests.is_waiting(keeper.quest):
+		keeper.talk()
+		return null
+	var ask := ConfirmMenu.open(level, _question(), StoryText.PORTAL_YES, StoryText.PORTAL_NO)
 	ask.chosen.connect(func(yes: bool):
 		if yes:
 			ask.keep_paused = true  # the end screen pauses the game itself
@@ -62,6 +71,20 @@ func enter() -> ConfirmMenu:
 			GameState.set_flag(done_flag)  # the end screen saves
 			EndScreen.open(level, StoryText.STAGE_END))
 	return ask
+
+
+## The usual question, plus the open quests. The keeper's own quest is left out: it goes on
+## beyond the gate.
+func _question() -> String:
+	var open := Quests.active()
+	if keeper:
+		open.erase(keeper.quest)
+	if open.is_empty():
+		return StoryText.PORTAL_QUESTION
+	var text := StoryText.PORTAL_QUESTION + "\n\n" + StoryText.PORTAL_UNFINISHED
+	for id in open:
+		text += "\n- " + Quests.find(id).title
+	return text
 
 
 func _find_level() -> Level:
