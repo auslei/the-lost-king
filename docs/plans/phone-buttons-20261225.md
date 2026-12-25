@@ -1,0 +1,28 @@
+# Simpler phone controls: ten buttons become four
+
+From: a request on 2026-12-25 ("there are too many buttons").
+
+- **Motivation:** ten look-alike buttons with letter codes are hard to learn and hard to hit.
+- **Goal:** four buttons are always under the right thumb; a fifth shows only while it can be used; the rest is done by tapping things already on the screen.
+- **Usability:** left thumb steers as before. Right thumb: attack, jump, dodge, block. No swipe gestures, no automatic fighting.
+
+Approved by the Human on 2026-12-25, with changing the tests that pin today's phone buttons.
+
+## Acceptance criteria
+1. Always shown on a touch screen: attack (the biggest), jump, dodge, block, and a small map icon at the top right. Nothing else in the button area.
+2. Attack: a tap is a light attack; holding it for `hold_time` (0.15 s) is one heavy attack, which starts while the thumb is still down.
+3. The skill button is there only while there is enough Focus for the weapon's skill, and never moves another button.
+4. Tapping the red or blue potion on the screen drinks that kind; tapping the weapon picture switches weapon. The tap areas are at least 28 px wide and high and don't overlap.
+5. Tapping a "Talk" / "Rest" style prompt does the same as pushing the stick up, which still works.
+6. Pictures instead of letter codes. The four main buttons are bigger than before (radius over 19 px) and fit on a 480 x 270 screen without overlapping each other, the money or the potions.
+7. Keyboard, controller and the computer's screen layout do not change.
+8. By hand, on a real phone: comfortable, and light attacks do not feel late.
+
+## Contract
+- `TouchControls.button_centre(button_name) -> Vector2` and `button_radius(button_name) -> float` (screen px). Names: `attack`, `jump`, `dodge`, `block`, `weapon_skill`, `open_map`. `TouchControls.is_button_shown(button_name) -> bool`.
+- `@export var hold_time := 0.15`.
+- `Hud.tap_area(what) -> Rect2` (screen px) for `"weapon"`, `"health"`, `"mana"`; empty when there is no touch screen.
+- Potions and weapon go through the same input actions as before (`drink`, `switch_weapon`), so the player's states do not change. Picking a potion sets `GameState.selected_potion`.
+- If a light attack feels late on a real phone, the fallback is a small separate heavy button.
+
+## Deviations
