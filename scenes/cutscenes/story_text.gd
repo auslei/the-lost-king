@@ -114,6 +114,8 @@ const ELSBETH_HOME := [ELSBETH, "He gave you our roof money? Good. The roof neve
 
 ## What the gate asks, and what the screen says after it (the end of the demo).
 const PORTAL_QUESTION := "Step through the Pilgrim Gate?\nThis ends stage 1."
+## Added when quests are still open; their names follow, one per line.
+const PORTAL_UNFINISHED := "Still unfinished here:"
 const PORTAL_YES := "Step through"
 const PORTAL_NO := "Not yet"
 const STAGE_END := ["Stage 1 complete", "The next stage is coming soon.", "Thank you for playing the demo."]
@@ -145,6 +147,12 @@ const QUEST_OFFER := {
 		[CORIN, "I dug at them every night. One stone holds up all the rest. My brothers will knock it out today."],
 		[CORIN, "By the time you are up the mountain, the path is open. But none of us can fight him."],
 		[KNIGHT, "I can. I'll bring her back."],
+	],
+	"find_the_king": [
+		[GARRICK, "Hold, knight. One thing, before you step into that light."],
+		[GARRICK, "The King went that way and never came back. While he is lost, the dark keeps growing."],
+		[GARRICK, "I'm too old for that road. When you are done here, take it, and find the Lost King."],
+		[KNIGHT, "I'll find him, wherever it leads."],
 	],
 }
 

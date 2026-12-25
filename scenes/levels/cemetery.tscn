@@ -1014,6 +1014,9 @@ position = Vector2(-3440, -1376)
 [node name="Corin" type="Marker2D" parent="Markers" unique_id=1739470026]
 position = Vector2(4680, 0)
 
+[node name="PilgrimGate" type="Marker2D" parent="Markers" unique_id=1739470027]
+position = Vector2(5440, 0)
+
 [node name="CatacombSkeleton1" parent="." unique_id=920970191 instance=ExtResource("17_10ca5")]
 position = Vector2(1520, 352)
 
@@ -1161,11 +1164,18 @@ position = Vector2(4528, 176)
 script = ExtResource("70_5qf1w")
 boss = NodePath("../BellWarden")
 
-[node name="StagePortal" parent="." unique_id=1934244257 instance=ExtResource("71_xgud5")]
+[node name="StagePortal" parent="." unique_id=1934244257 node_paths=PackedStringArray("keeper") instance=ExtResource("71_xgud5")]
 position = Vector2(5440, 0)
+keeper = NodePath("../Garrick")
 
 [node name="Garrick" parent="." unique_id=1372215808 instance=ExtResource("72_yy5yb")]
 position = Vector2(5380, 0)
+quest = "find_the_king"
+
+[node name="GarrickStop" parent="." unique_id=1739470028 node_paths=PackedStringArray("speaker") instance=ExtResource("22_0mmxh")]
+position = Vector2(5344, 0)
+speaker = NodePath("../Garrick")
+settle_time = 0.05
 
 [node name="CoverGraveAlcove" type="Node2D" parent="." unique_id=564248743 node_paths=PackedStringArray("wall")]
 position = Vector2(1264, -160)
