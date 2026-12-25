@@ -3,11 +3,14 @@ extends Area2D
 ## Someone to talk to. Walk up and press E.
 ##   First time: plays `conversation` (a Cutscene script with a once_flag).
 ##   After that: says the conversation's `repeat` line (text lives in StoryText).
+##   With a `quest`: gives it at the end of the first talk (or in the next one, if you met before).
 
 ## How far away the knight stands when talking to it.
 @export var talk_distance := 28.0
 ## The first conversation: a script that extends Cutscene.
 @export var conversation: Script
+## The id of the quest this person gives (see Quests). Empty = none.
+@export var quest := ""
 
 @onready var sprite: Node2D = $Sprite
 @onready var prompt: Label = $Prompt
@@ -18,6 +21,12 @@ var _player: Player
 func _ready() -> void:
 	prompt.text = TouchControls.prompt(prompt.text)  # "Stick up" on phones
 	prompt.visible = false
+	if quest != "":
+		var mark := QuestMark.new()
+		mark.name = "QuestMark"
+		mark.quest = quest
+		mark.position.y = prompt.position.y - 3  # just above the "Talk" prompt
+		add_child(mark)
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -38,7 +47,10 @@ func talk() -> void:
 		return
 	var first: Cutscene = conversation.new() if conversation else null
 	var scene: Cutscene = null
-	if first and not GameState.has_flag(first.once_flag):
+	var is_new := first != null and not GameState.has_flag(first.once_flag)
+	if Quests.is_waiting(quest) or Quests.is_owed_thanks(quest):
+		scene = QuestTalk.new(quest, first if is_new else null)
+	elif is_new:
 		scene = first
 	elif first and not first.repeat.is_empty():
 		scene = Cutscene.OneLine.new(first.repeat[0], first.repeat[1])

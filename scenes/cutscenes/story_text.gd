@@ -95,6 +95,33 @@ const HIDDEN_DOOR := [
 ]
 
 
+## --- Quests ---
+## By quest id. What the giver says when he asks you: at the end of the first talk, or as a
+## talk of its own if you had already met. So the first line must work both ways.
+const QUEST_OFFER := {
+	"silence_the_bell": [
+		[WANDERER, "Hear that bell? The Bell Warden rings it, in the yard past the chapel."],
+		[WANDERER, "While it tolls, the dead walk and the road stays shut. Silence it."],
+		[KNIGHT, "Then that is where I begin."],
+	],
+	"beast_below": [
+		[ELDER, "Knight. There is something else. Something burns under our feet."],
+		[ELDER, "A beast, in the deep hall below the catacombs. At night we hear it through the floor."],
+		[KNIGHT, "I'll go down and put an end to it."],
+	],
+}
+
+## What he says instead if you had already done it.
+const QUEST_THANKS := {
+	"silence_the_bell": [
+		[WANDERER, "Listen. No bell. I would have asked you to silence it. Thank you, knight."],
+	],
+	"beast_below": [
+		[ELDER, "The beast below us is quiet at last. That was you? Then Hollowmere owes you its sleep. Thank you."],
+	],
+}
+
+
 ## Says a list of lines in order.
 static func say_all(d: CutsceneDirector, lines: Array) -> void:
 	for line in lines:

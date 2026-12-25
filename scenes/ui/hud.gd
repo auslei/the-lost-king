@@ -21,6 +21,8 @@ var wallet := {}
 ## Big gold line in the middle of the screen: "Greatsword found". Hidden most of the time.
 var banner: Label
 var _banner_tween: Tween
+## Quest id -> its state when we last looked, to notice new and finished ones.
+var _quest_states := {}
 ## How long the banner stays before it fades (s).
 @export var banner_time := 2.5
 ## How wide (px) the boss's health bar is.
@@ -57,6 +59,10 @@ func _ready() -> void:
 	banner.offset_top = 70
 	banner.offset_bottom = 94
 	GameState.weapon_found.connect(_on_weapon_found)
+	for q in Quests.ALL:
+		_quest_states[q.id] = Quests.state(q.id)
+	# Deferred = at the end of the frame, so changes made together are told together.
+	GameState.changed.connect(_announce_quests, CONNECT_DEFERRED)
 
 
 ## Top-left: health, stamina, focus, each in a thin frame with a diamond at its left end.
@@ -219,9 +225,28 @@ func _on_weapon_found(path: String) -> void:
 		show_banner("%s found" % w.display_name)
 
 
-## Shows `text` big in the middle of the screen, then fades it out.
+## Tells about quests that changed since we last looked: finished ones first, then new ones.
+func _announce_quests() -> void:
+	var done: Array[String] = []
+	var fresh: Array[String] = []
+	for q in Quests.ALL:
+		var now := Quests.state(q.id)
+		if now == _quest_states[q.id]:
+			continue
+		_quest_states[q.id] = now
+		if now == "done":
+			done.append("Quest done: " + q.title)
+		elif now == "active":
+			fresh.append("New quest: " + q.title)
+	if not (done + fresh).is_empty():
+		show_banner("\n".join(done + fresh))
+
+
+## Shows `text` big in the middle of the screen, then fades it out. If another message is
+## still up (a boss's weapon and a finished quest), the new one goes on a line below it.
 func show_banner(text: String) -> void:
-	banner.text = text
+	var still_up := banner.visible and banner.modulate.a == 1.0
+	banner.text = banner.text + "\n" + text if still_up else text
 	banner.modulate.a = 1.0
 	banner.show()
 	Sfx.play_ui(self, Sfx.FOUND)

@@ -53,6 +53,9 @@ var sapphires := {}
 var selected_potion := "health"
 ## Story facts that are true or not yet ("intro_seen", "met_wanderer"...).
 var flags := {}
+## The quest you chose to follow. Read it through Quests.followed(), which also checks
+## that it is still open.
+var followed_quest := ""
 ## Set when resting: after the reload the level opens the shrine menu.
 ## Not saved: it only lives for one reload.
 var resting := false
@@ -79,6 +82,7 @@ func reset() -> void:
 	defeated_bosses = []
 	found_weapons = []
 	flags = {}
+	followed_quest = ""
 	for k in POTIONS:
 		potion_max[k] = balance.potion_start_count
 		potions[k] = balance.potion_start_count
@@ -181,6 +185,7 @@ func has_flag(flag: String) -> bool:
 
 func set_flag(flag: String) -> void:
 	flags[flag] = true
+	changed.emit()  # quests start and finish on flags
 
 
 # ---------- What attributes give ----------
@@ -232,7 +237,7 @@ func save() -> void:
 		"weapon_levels": weapon_levels, "held_weapon": held_weapon,
 		"shrine_id": shrine_id, "dropped": dropped,
 		"defeated_bosses": defeated_bosses, "found_weapons": found_weapons,
-		"flags": flags,
+		"flags": flags, "followed_quest": followed_quest,
 		"potion_max": potion_max, "potions": potions, "sapphires": sapphires,
 		"selected_potion": selected_potion,
 	}
@@ -286,6 +291,8 @@ func load_game() -> bool:
 		for f in saved_flags:
 			if saved_flags[f] is bool and saved_flags[f]:
 				flags[str(f)] = true
+	var chosen = data.get("followed_quest")
+	followed_quest = chosen if chosen is String else ""
 	# Potions (a save from before potions existed gets the starting ones).
 	var maxes = data.get("potion_max")
 	var left = data.get("potions")
