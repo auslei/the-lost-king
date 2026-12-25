@@ -44,6 +44,15 @@ func wants_to_start() -> bool:
 	return e.get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
 
+## The knight grabbed a ladder during the wind-up: call the throw off.
+func physics_update(delta: float) -> void:
+	var p := actor.player() as Player
+	if not _thrown and p and p.machine.is_in(&"Climb"):
+		machine.change_to(&"Chase")
+		return
+	super(delta)
+
+
 func _pose(e: Enemy, winding_up: bool) -> void:
 	e.sprite.animation = &"attack"
 	e.sprite.frame = WINDUP_FRAME if winding_up else THROWN_FRAME

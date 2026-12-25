@@ -15,6 +15,8 @@ const NEAR := 64.0
 ## Behind the gate counts up to this far away, and this far above its foot (px).
 const BEHIND := 120.0
 const BEHIND_HEIGHT := 100.0
+## A guard this far below the gate's foot (px) has fallen out of reach: he counts as beaten.
+const FALLEN := 120.0
 const GOLD := Color(1, 0.85, 0.5)
 
 ## Unique name, e.g. "chapel". Empty = it can't be remembered and is shut again on reload.
@@ -97,7 +99,8 @@ func _physics_process(_delta: float) -> void:
 
 ## (No type on `guard`: a guard that is gone from the game isn't an Enemy any more.)
 func _is_beaten(guard) -> bool:
-	return not is_instance_valid(guard) or guard.is_queued_for_deletion() or guard.machine.is_in(&"Dead")
+	return not is_instance_valid(guard) or guard.is_queued_for_deletion() or guard.machine.is_in(&"Dead") \
+			or guard.global_position.y - global_position.y > FALLEN
 
 
 func open() -> void:

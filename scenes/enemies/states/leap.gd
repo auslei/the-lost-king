@@ -75,6 +75,8 @@ func enter(_msg := {}) -> void:
 func exit() -> void:
 	var e: Enemy = actor
 	_wait = pause_between
+	if _phase == Phase.LEAP:
+		e.set_solid(e.solid)
 	e.sprite.scale = Vector2.ONE
 	e.sprite.play()
 
@@ -92,6 +94,7 @@ func physics_update(delta: float) -> void:
 			if _time > 0.1 and e.is_on_floor():
 				_phase = Phase.LAND
 				_time = 0.0
+				e.set_solid(e.solid)
 				_speed_x = 0.0
 				e.velocity.x = 0.0
 				e.sprite.scale = Vector2(1.06, 0.9)
@@ -109,6 +112,7 @@ func _take_off(e: Enemy) -> bool:
 		velocity = _launch(e, _target)
 		if velocity == Vector2.ZERO:
 			return false
+		e.set_solid(false)  # a knight in the way can't knock him down into the gap
 	_phase = Phase.LEAP
 	_time = 0.0
 	_speed_x = velocity.x

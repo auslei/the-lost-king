@@ -92,6 +92,21 @@ func test_it_opens_when_the_last_guard_is_gone_however_he_went() -> void:
 	assert_true(not is_instance_valid(gate), "then it is gone")
 
 
+func test_a_guard_who_fell_far_below_counts_as_beaten() -> void:
+	await _room()
+	var guard := _guard(0.0)
+	guard.set_physics_process(false)
+	var guards: Array[Enemy] = [guard]
+	var gate := _gate(guards)
+	player.global_position = Vector2(-300, 0)
+	guard.global_position.y = 60.0
+	await step(5)
+	assert_true(not gate.is_opening(), "a little lower: he still counts")
+	guard.global_position.y = 352.0
+	await step(5)
+	assert_true(gate.is_opening(), "in the caves below, out of reach: the gate opens")
+
+
 func test_an_open_gate_is_in_the_save_file_and_does_not_come_back() -> void:
 	await _room()
 	_gate([])

@@ -267,6 +267,30 @@ func test_pushed_during_the_crouch_he_does_not_leap_into_the_pit() -> void:
 
 # ---------- The spear ----------
 
+func test_a_knight_in_the_way_does_not_knock_him_into_the_gap() -> void:
+	_block(Rect2(-400, 0, 400, 32))
+	_block(Rect2(40, 0, 500, 32))
+	player.global_position = Vector2(-90, 0)
+	player.hurtbox.invincible = true
+	var e := _enemy(DESERTER, 80.0)
+	e.detect_range = 600.0
+	e.lose_range = 700.0
+	var in_the_air := false
+	for i in 300:
+		await step(1)
+		if e.machine.is_in(&"Leap") and not e.is_on_floor():
+			in_the_air = true
+			player.global_position = Vector2(20, -30)  # right in the middle of the gap
+			player.velocity = Vector2.ZERO
+		elif in_the_air:
+			break
+	assert_true(in_the_air, "he leapt")
+	assert_true(e.is_on_floor() and e.global_position.x < 0.0, "and still got across (at %s)" % e.global_position)
+	player.global_position = Vector2(-300, 0)
+	await step(10)
+	assert_true(e.get_collision_layer_value(3), "on the ground he is solid again")
+
+
 func test_when_he_throws_and_when_he_does_not() -> void:
 	_floor()
 	var e := _enemy(THROWER, 200.0)
@@ -301,6 +325,27 @@ func test_he_does_not_throw_at_a_knight_on_a_ladder() -> void:
 	await step(30)
 	assert_true(player.machine.is_in(&"Climb"), "(he hangs there)")
 	assert_true(not e.machine.is_in(&"Throw"), "no spear at him")
+
+
+func test_a_throw_is_called_off_when_the_knight_grabs_a_ladder() -> void:
+	_floor()
+	var ladder: Ladder = load("res://scenes/world/ladder.tscn").instantiate()
+	ladder.position = Vector2(0, -112)
+	ladder.height_tiles = 7
+	world.add_child(ladder)
+	var e := _enemy(THROWER, 180.0)
+	for i in 300:
+		await step(1)
+		if e.machine.is_in(&"Throw"):
+			break
+	assert_true(e.machine.is_in(&"Throw"), "he winds up")
+	await step(10)
+	player.machine.change_to(&"Climb", {"ladder": ladder})
+	for i in 90:
+		await step(1)
+		assert_true(_spears().is_empty(), "no spear at a knight on a ladder")
+		if not _spears().is_empty():
+			break
 
 
 func test_his_shield_is_down_while_he_throws_and_he_pauses_between_throws() -> void:
