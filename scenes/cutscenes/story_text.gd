@@ -8,6 +8,8 @@ const ELDER := "Elder Tobin"
 const MARA := "Mara"
 const BRAM := "Bram"
 const GARRICK := "Old Garrick"
+const CORIN := "Corin"
+const ELSBETH := "Elsbeth"
 
 ## The knight wakes at the shrine (first time the game starts).
 const INTRO := [
@@ -81,6 +83,35 @@ const GARRICK_FIRST := [
 ]
 const GARRICK_REPEAT := [GARRICK, "The gate opens one way. Go through when you are ready."]
 
+## --- The Stolen Wife ---
+
+## At the rockfall under the summit, before anybody asked for help. (He may not know Hollowmere yet.)
+const ROCKFALL_HINT := [
+	[KNIGHT, "Rocks. The path to the top ends here."],
+	[KNIGHT, "These didn't fall by themselves. Somebody in the nearest town may know more."],
+]
+
+## Corin, Hollowmere's goatherd. His quest offer follows straight on from this.
+const CORIN_FIRST := [
+	[CORIN, "You carry a weapon. Then listen, please. Nobody else here will."],
+	[CORIN, "My wife Elsbeth took the goats up the mountain. She never came down."],
+]
+const CORIN_REPEAT := [CORIN, "The top of the mountain, west of the cemetery. Please. Bring Elsbeth home."]
+## (What he says when you bring the news is in QUEST_THANKS.)
+const CORIN_DONE := [CORIN, "She wants to go back up for the last goat. This time I'm going with her."]
+
+## Elsbeth on the summit, once the giant is beaten.
+const ELSBETH_FREED := [
+	[ELSBETH, "So somebody did come. I was one good rope away from doing it myself."],
+	[KNIGHT, "Are you hurt?"],
+	[ELSBETH, "Only my temper. I threw stones at him every morning. He never learned to duck."],
+	[ELSBETH, "Thank you, knight. I mean it."],
+	[ELSBETH, "Go and tell Corin I'm on my way. I have goats to find first, and he worries."],
+]
+const ELSBETH_REPEAT := [ELSBETH, "Still here? Tell Corin I'm on my way. I know this mountain better than you do."]
+## ...and at home.
+const ELSBETH_HOME := [ELSBETH, "He gave you our roof money? Good. The roof never fought a giant."]
+
 ## What the gate asks, and what the screen says after it (the end of the demo).
 const PORTAL_QUESTION := "Step through the Pilgrim Gate?\nThis ends stage 1."
 const PORTAL_YES := "Step through"
@@ -109,6 +140,12 @@ const QUEST_OFFER := {
 		[ELDER, "A beast, in the deep hall below the catacombs. At night we hear it through the floor."],
 		[KNIGHT, "I'll go down and put an end to it."],
 	],
+	"stolen_wife": [
+		[CORIN, "A giant with the horns of a ram has her, on the hilltop. He pulled the rocks down behind him."],
+		[CORIN, "I dug at them every night. One stone holds up all the rest. My brothers will knock it out today."],
+		[CORIN, "By the time you are up the mountain, the path is open. But none of us can fight him."],
+		[KNIGHT, "I can. I'll bring her back."],
+	],
 }
 
 ## What he says instead if you had already done it.
@@ -118,6 +155,12 @@ const QUEST_THANKS := {
 	],
 	"beast_below": [
 		[ELDER, "The beast below us is quiet at last. That was you? Then Hollowmere owes you its sleep. Thank you."],
+	],
+	"stolen_wife": [
+		[KNIGHT, "The giant is dead. Elsbeth is free."],
+		[CORIN, "Free... Is she hurt?"],
+		[KNIGHT, "No. She is on her way down."],
+		[CORIN, "I didn't dare to hope. Take this, knight. It's all we have saved, and it isn't enough."],
 	],
 }
 
