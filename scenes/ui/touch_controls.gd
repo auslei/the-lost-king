@@ -188,6 +188,8 @@ func _update_visibility() -> void:
 		_parked_finger = -1
 		_up_spent = true
 	_pad.visible = on
+	if touch and _level():  # the talk box needs the room, and a tap there reads on
+		_level().hud.get_node("Corner").visible = not in_cutscene
 	_buttons["weapon_skill"].visible = _can_use_skill()  # hiding it while pressed lets go of it
 
 

@@ -39,6 +39,8 @@ Godot 4.7.2, GDScript, 2D soulslike side-scroller. Shipped plans: `docs/complete
 - An `Area2D` with `monitorable = false` does not detect static bodies (walls/floors). Keep hitboxes monitorable.
 - Godot can report an action as *held* one frame before *just pressed*; check fresh presses for more than the entry frame.
 - In tests, `await tree.physics_frame` resumes *before* nodes run that frame: wait 2 steps after `Input.action_press` before asserting.
+- Tests run without a window get a square 480 × 480 screen. A layout test sets `tree.root.size = Vector2i(960, 540)` first (and puts it back) to get the real 480 × 270.
+- Web build: it is an installable web app (icons and splash in `assets/ui/`), so browsers keep a copy; `TitleScreen._update_web_app` switches to a newer one, on the title only. Full screen must be asked for inside a button press, and a remote-controlled Chrome refuses it (Playwright's browser doesn't).
 - Set exported values on an instance *before* `add_child` if `_ready` reads them.
 - The test runner resets `GameState` and points it at `user://test_save.json` before every test, and fails a test on any script error (a crashed test used to count as passed).
 - A `-s` script that names a class whose script uses `GameState` fails to compile ("Identifier not found: GameState"): `-s` scripts compile before autoloads exist. In throwaway driver scripts, `load()` such scripts or use `has_method` instead of the class name. Tests are fine (the runner loads them later).

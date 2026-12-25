@@ -19,3 +19,8 @@ Go-ahead given by the Human on 2026-12-25. Publishing and tagging need their own
 ## Decisions
 - Pictures are made from the game's own art (`assets/ui/`), no new image costs.
 - The tip and button are chosen by one plain function (`TitleScreen.full_screen_offer`), so it can be tested without a browser.
+
+## Deviations
+- The potions and weapon hide on phones while people talk: at their new size they ran into the talk box.
+- The opening scene asked for a kneeling pose the redrawn knight doesn't have (one error per frame, nothing to see). The request is gone; a test checks every pose a scene uses.
+- The menu's rows are closer together, so four fit above the controls. The "does it fit" tests now use a 480 x 270 screen (without a window they got a square one).

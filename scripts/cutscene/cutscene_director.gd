@@ -93,7 +93,7 @@ func walk(actor: Player, x: float) -> void:
 	s.direction = 0.0
 
 
-## Hold an animation (e.g. &"crouch"), or &"" to go back to idle/run.
+## Hold one of the knight's animations (e.g. &"block"), or &"" to go back to idle/run.
 func pose(actor: Player, anim: StringName) -> void:
 	_scripted(actor).anim = anim
 

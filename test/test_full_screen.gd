@@ -5,9 +5,17 @@ extends TestCase
 const TITLE := "res://scenes/ui/title_screen.tscn"
 
 var title: TitleScreen
+var _old_size: Vector2i
+
+
+## Without a window, tests get a square screen. This gives them the game's own shape.
+func before_each() -> void:
+	_old_size = tree.root.size
+	tree.root.size = Vector2i(960, 540)
 
 
 func after_each() -> void:
+	tree.root.size = _old_size
 	TitleScreen.force_offer = ""
 	TouchControls.force_touch = false
 	if is_instance_valid(title):
@@ -65,6 +73,10 @@ func test_the_button_shows_only_where_it_works() -> void:
 
 func test_the_button_says_what_it_will_do() -> void:
 	await _open("button")
+	title.show_full_screen_state(true)
+	await step(3)
+	assert_true(title.full_screen_button.text == "Full screen", "it keeps itself right, without waiting for the window to change size")
+	title.set_process(false)
 	title.show_full_screen_state(false)
 	assert_true(title.full_screen_button.text == "Full screen", "off")
 	title.show_full_screen_state(true)
@@ -77,6 +89,8 @@ func test_everything_on_the_title_fits_together() -> void:
 		for offer in ["button", "tip"]:
 			TouchControls.force_touch = touch
 			await _open(offer)
+			assert_true(tree.root.get_visible_rect().size == Vector2(480, 270), "a computer's screen shape")
+			assert_true(title.continue_button.visible, "with a save, the longest menu")
 			var menu := title.menu.get_global_rect()
 			var controls: Rect2 = title.get_node("Controls").get_global_rect()
 			assert_true(not menu.intersects(controls), "menu %s clear of the controls %s (touch %s, %s)" % [menu, controls, touch, offer])

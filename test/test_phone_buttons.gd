@@ -9,9 +9,12 @@ const ACTIONS := ["attack_light", "attack_heavy", "jump", "dodge", "block", "wea
 
 var level: Level
 var controls: TouchControls
+var _old_size: Vector2i
 
 
 func before_each() -> void:
+	_old_size = tree.root.size
+	tree.root.size = Vector2i(960, 540)  # without a window, tests would get a square screen
 	GameState.set_flag("intro_seen")
 	TouchControls.force_touch = true
 	level = load(ARENA).instantiate()
@@ -25,6 +28,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	tree.root.size = _old_size
 	if is_instance_valid(controls):
 		controls.release_all()
 	tree.paused = false
@@ -98,6 +102,7 @@ func test_everything_fits_and_nothing_overlaps() -> void:
 	await step(3)
 	var names := MAIN + ["weapon_skill", "open_map"]
 	var screen := Rect2(Vector2.ZERO, tree.root.get_visible_rect().size)
+	assert_true(screen.size == Vector2(480, 270), "on the smallest screen")
 	var money: Control = level.hud.get_node("Wallet")
 	for i in names.size():
 		var c: Vector2 = controls.button_centre(names[i])

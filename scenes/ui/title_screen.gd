@@ -48,6 +48,12 @@ func _ready() -> void:
 		$Controls.add_child(hint)
 	_offer_full_screen()
 	_update_web_app()
+	# Four rows must fit above the controls: no empty space around the words. On a phone
+	# there is more room, and a thumb needs it.
+	menu.add_theme_constant_override("separation", 8 if TouchControls.touch_screen() else 3)
+	for b in [continue_button, new_game_button, full_screen_button, quit_button]:
+		for look in ["normal", "hover", "pressed"]:
+			b.add_theme_stylebox_override(look, StyleBoxEmpty.new())
 	(continue_button if has_save else new_game_button).grab_focus()
 	for b in [continue_button, new_game_button, full_screen_button, quit_button, yes_button, no_button]:
 		Sfx.wire_button(b)  # after the first grab_focus, so opening the menu is silent
@@ -96,9 +102,6 @@ func _offer_full_screen() -> void:
 				TouchControls.touch_screen())
 	full_screen_button.visible = offer == "button"
 	full_screen_button.pressed.connect(_toggle_full_screen)
-	# Entering, leaving and Esc all change the window's size.
-	get_viewport().size_changed.connect(_refresh_full_screen)
-	_refresh_full_screen()
 	if offer == "tip":
 		var tip := Label.new()
 		tip.name = "InstallTip"
@@ -121,7 +124,8 @@ func _toggle_full_screen() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if _is_full_screen() else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
-func _refresh_full_screen() -> void:
+## Looked up all the time: Esc leaves full screen without telling us.
+func _process(_delta: float) -> void:
 	show_full_screen_state(_is_full_screen())
 
 

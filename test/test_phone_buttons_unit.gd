@@ -548,3 +548,16 @@ func test_the_title_hint_explains_the_controls_and_fits() -> void:
 	assert_true(title.get_viewport_rect().encloses(box), "it fits on the screen (%s)" % box)
 	assert_true(box.position.y >= title.quit_button.get_global_rect().end.y, "and hides no menu line")
 	title.free()
+
+
+func test_the_potions_make_room_for_the_talk_box() -> void:
+	var corner: Control = level.hud.get_node("Corner")
+	assert_true(corner.visible, "there in play")
+	var scene := Node.new()
+	scene.add_to_group("cutscene")
+	tree.root.add_child(scene)
+	await step(3)
+	assert_true(not corner.visible, "gone while people talk")
+	scene.free()
+	await step(3)
+	assert_true(corner.visible, "and back")
