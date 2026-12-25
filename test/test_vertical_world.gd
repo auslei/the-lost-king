@@ -281,22 +281,21 @@ func test_underground_is_darker_and_colder_then_the_ground_is_warm_again() -> vo
 
 # ---------- 9. Ways between the layers ----------
 
-func test_the_foothill_path_leads_to_the_mountain_cave_on_foot() -> void:
+## (The whole way up, ladders included, is walked in test_hill.gd.)
+func test_the_foothill_path_passes_the_mountain_cave() -> void:
 	await _load()
-	await _alone()
-	if not await _stand_at("FoothillStart"):
-		return
 	var cave := _spot("MountainCave")
-	var way := signf(cave.x - level.player.global_position.x)  # the mountain is west of the start
-	var action := "move_right" if way > 0.0 else "move_left"
-	Input.action_press(action)
-	for i in 1800:
-		await step(1)
-		if (level.player.global_position.x - cave.x) * way >= 0.0:
-			break
-	Input.action_release(action)
-	assert_true((level.player.global_position.x - cave.x) * way >= 0.0, "holding one direction from the foothill reaches the cave (x %d of %d)" % [level.player.global_position.x, cave.x])
-	assert_near(level.player.global_position.y, cave.y, 24.0, "at the cave's height")
+	var on_the_way := false
+	var route := level.get_node_or_null("HillRoute")
+	assert_true(route != null, "the level has a HillRoute")
+	if route:
+		var stops := route.get_children()
+		for i in range(1, stops.size()):
+			var a: Vector2 = stops[i - 1].global_position
+			var b: Vector2 = stops[i].global_position
+			if minf(a.x, b.x) <= cave.x and cave.x <= maxf(a.x, b.x) and absf(a.y - cave.y) < 24.0 and absf(b.y - cave.y) < 24.0:
+				on_the_way = true
+	assert_true(on_the_way, "the way up walks past the cave's mouth")
 	assert_true(cave.y < _spot("FoothillStart").y - 200.0, "which is well above the start")
 
 
