@@ -329,7 +329,7 @@ func _is_scenery(node: Node) -> bool:
 	return node is TileMapLayer or node.name in [&"Background", &"Decor"] or node is BreakableWall \
 			or node is OneWayPlatform or node is Ladder or node is Shrine or node is Treasure \
 			or node is HiddenDoor or node is FogGate or node is Chest or node is Portal or node is SecretCover \
-			or node is Rockfall
+			or node is Rockfall or node is GuardGate or node is Barricade
 
 
 ## An older save can hold a spot that is inside rock now, because the ground was changed since.

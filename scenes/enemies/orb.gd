@@ -6,6 +6,8 @@ extends Node2D
 const LIFETIME := 5.0
 const ENEMY_HURTBOX := 16
 const WORLD := 1
+## Its colour once the knight has parried it.
+const PARRIED := Color(1.0, 0.85, 0.3)
 
 var velocity := Vector2.ZERO
 var color := Color(0.6, 0.9, 1.0)
@@ -53,7 +55,7 @@ func _draw() -> void:
 func on_parried() -> void:
 	_parried = true
 	velocity = -velocity * 1.5
-	color = Color(1.0, 0.85, 0.3)
+	color = PARRIED
 	_age = 0.0
 	hitbox.collision_mask = ENEMY_HURTBOX | WORLD
 	_reflect.call_deferred()

@@ -78,6 +78,9 @@
 [ext_resource type="Script" path="res://scenes/cutscenes/rockfall_hint.gd" id="81_rhint"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/villager_corin.tscn" id="82_corin"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/villager_elsbeth.tscn" id="83_elsbe"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/spear_thrower.tscn" id="91_spear"]
+[ext_resource type="Script" path="res://scenes/world/guard_gate.gd" id="92_ggate"]
+[ext_resource type="Script" path="res://scenes/world/barricade.gd" id="93_barri"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_eb0m6"]
 shader = ExtResource("5_4mit3")
@@ -1244,7 +1247,7 @@ position = Vector2(1840, 0)
 position = Vector2(2300, -64)
 
 [node name="DeserterCaptain" parent="." unique_id=421111746 instance=ExtResource("65_yj58r")]
-position = Vector2(2460, -64)
+position = Vector2(2636, -64)
 elite = true
 
 [node name="Crow1" parent="." unique_id=69848037 instance=ExtResource("66_5qf1w")]
@@ -1349,5 +1352,71 @@ position = Vector2(5488, -192)
 script = ExtResource("73_yy5yb")
 wall = NodePath("../WallVillageAttic")
 size = Vector2(80, 64)
+
+[node name="SpearThrowerChapel" parent="." instance=ExtResource("91_spear")]
+position = Vector2(2704, -64)
+
+[node name="RamGate" parent="." instance=ExtResource("67_wal4j")]
+position = Vector2(-1560, -736)
+
+[node name="HurlerGate" parent="." instance=ExtResource("68_xgud5")]
+position = Vector2(-1650, -736)
+
+[node name="HoundGate" parent="." instance=ExtResource("42_1e55e")]
+position = Vector2(4300, 352)
+
+[node name="SkeletonGate1" parent="." instance=ExtResource("17_10ca5")]
+position = Vector2(4230, 352)
+
+[node name="SkeletonGate2" parent="." instance=ExtResource("17_10ca5")]
+position = Vector2(4390, 352)
+
+[node name="SpearThrower1" parent="." instance=ExtResource("91_spear")]
+position = Vector2(1180, 0)
+
+[node name="SpearThrower2" parent="." instance=ExtResource("91_spear")]
+position = Vector2(1930, 0)
+
+[node name="CatacombSkeleton4" parent="." instance=ExtResource("17_10ca5")]
+position = Vector2(3290, 352)
+
+[node name="GuardGateChapel" type="StaticBody2D" parent="." node_paths=PackedStringArray("guards")]
+position = Vector2(2840, 0)
+script = ExtResource("92_ggate")
+gate_id = "chapel"
+guards = [NodePath("../DeserterCaptain"), NodePath("../SpearThrowerChapel")]
+gate_height = 208.0
+
+[node name="GuardGateHill" type="StaticBody2D" parent="." node_paths=PackedStringArray("guards")]
+position = Vector2(-1690, -736)
+script = ExtResource("92_ggate")
+gate_id = "hill"
+guards = [NodePath("../RamGate"), NodePath("../HurlerGate")]
+from_right = true
+wall_height = 300.0
+
+[node name="GuardGateCatacombs" type="StaticBody2D" parent="." node_paths=PackedStringArray("guards")]
+position = Vector2(4456, 352)
+script = ExtResource("92_ggate")
+gate_id = "catacombs"
+guards = [NodePath("../HoundGate"), NodePath("../SkeletonGate1"), NodePath("../SkeletonGate2")]
+gate_height = 160.0
+wall_height = 168.0
+
+[node name="Barricade1" type="StaticBody2D" parent="."]
+position = Vector2(790, 0)
+script = ExtResource("93_barri")
+
+[node name="Barricade2" type="StaticBody2D" parent="."]
+position = Vector2(1720, 0)
+script = ExtResource("93_barri")
+
+[node name="Barricade3" type="StaticBody2D" parent="."]
+position = Vector2(2240, -64)
+script = ExtResource("93_barri")
+
+[node name="Barricade4" type="StaticBody2D" parent="."]
+position = Vector2(2960, 352)
+script = ExtResource("93_barri")
 
 [editable path="GarrickStop"]

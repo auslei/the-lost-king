@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/spear.gd" id="1_spear"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="2_hitbx"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_point"]
+radius = 4.0
+
+[node name="Spear" type="Node2D"]
+script = ExtResource("1_spear")
+gravity = 120.0
+spin = 0.0
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 9
+script = ExtResource("2_hitbx")
+
+[node name="Shape" type="CollisionShape2D" parent="Hitbox"]
+position = Vector2(7, 0)
+shape = SubResource("CircleShape2D_point")

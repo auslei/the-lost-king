@@ -50,6 +50,11 @@ signal died
 ## exactly 45, so this needs to be a little more.
 @export var steepest_floor := 50.0
 
+@export_group("Leap")
+## How high it can leap (px); it lands on things up to 8 px lower than that.
+## 0 = it never leaps. Needs a "Leap" state (soldiers and skeletons have one).
+@export var leap_height := 0.0
+
 @export_group("Melee attack")
 ## Starts a swing when the player is this close.
 @export var attack_range := 34.0
@@ -259,12 +264,22 @@ func face_player() -> void:
 func keep_off_ledges() -> bool:
 	if flying or not is_on_floor() or velocity.x == 0.0:
 		return false
-	var from := global_position + Vector2(signf(velocity.x) * ledge_look_ahead, -4.0)
-	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 4.0 + max_step_down), 1 if spares_climbers else 1 | 32)  # world (+ platforms)
-	ray.hit_from_inside = true  # walking uphill, the look-ahead point is inside the slope: that is ground too
-	if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+	if ledge_ahead(signf(velocity.x)):
 		velocity.x = 0.0
 		return true
+	return false
+
+
+## Is there a drop deeper than `max_step_down` just ahead of its feet, going `direction` (-1 / +1)?
+func ledge_ahead(direction: float) -> bool:
+	var from := global_position + Vector2(direction * ledge_look_ahead, -4.0)
+	var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 4.0 + max_step_down), 1 if spares_climbers else 1 | 32)  # world (+ platforms)
+	ray.hit_from_inside = true  # walking uphill, the look-ahead point is inside the slope: that is ground too
+	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## True while it stands behind its guard instead of coming closer (see the Deserter).
+func holds_back() -> bool:
 	return false
 
 

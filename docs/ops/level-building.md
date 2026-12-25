@@ -75,6 +75,7 @@ Every enemy has its numbers in the Inspector (health, damage, speeds, Ashes rewa
 - **Keep monsters about 160 px away from shrines**, so nobody is attacked the moment they wake there.
 - **Enemies go directly under the level** (in the Scene panel they sit under the level's root, not inside another node). Otherwise falling into a pit won't kill them.
 - **Ids must be unique**: every `wall_id`, `once_id` and `shrine_id`. Two the same and the game mixes them up.
+- **Guard gates** (`guard_gate.gd`): give each its own `gate_id`, pick its `guards`, and keep it taller than a jump (72 px) from any ledge nearby. A **barricade** (`barricade.gd`) only slows the knight down.
 - **A ladder's top must be a one-way platform.** Climbing passes through platforms, not solid tiles: over a gap in a solid floor you fall back down.
 - **Rename** pieces in the Scene panel (double-click the name), e.g. `HoundGraveField2`. It helps later.
 

@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scenes/enemies/states/thrust.gd" id="15_8df45"]
 [ext_resource type="Script" path="res://scenes/enemies/states/stagger.gd" id="16_e1fuv"]
 [ext_resource type="Script" path="res://scenes/enemies/states/dead.gd" id="17_iex7v"]
+[ext_resource type="Script" path="res://scenes/enemies/states/leap.gd" id="40_leap"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_03f66"]
 atlas = ExtResource("2_f2wyg")
@@ -166,6 +167,7 @@ telegraph_time = 0.6
 lunge_speed = 60.0
 recover_time = 0.8
 ashes_reward = 40
+leap_height = 72.0
 
 [node name="Body" type="Node2D" parent="." unique_id=309906007]
 
@@ -220,3 +222,6 @@ script = ExtResource("16_e1fuv")
 
 [node name="Dead" type="Node" parent="StateMachine" unique_id=1628729389]
 script = ExtResource("17_iex7v")
+
+[node name="Leap" type="Node" parent="StateMachine"]
+script = ExtResource("40_leap")

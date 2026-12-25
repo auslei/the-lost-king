@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/deserter.tscn" id="1_soldr"]
+[ext_resource type="Script" path="res://scenes/enemies/states/throw_spear.gd" id="2_throw"]
+
+[node name="SpearThrower" instance=ExtResource("1_soldr")]
+detect_range = 230.0
+lose_range = 340.0
+attack_damage = 16.0
+ashes_reward = 50
+
+[node name="Sprite" parent="Body" index="0"]
+self_modulate = Color(0.72, 0.95, 0.8, 1)
+
+[node name="Throw" type="Node" parent="StateMachine" index="6"]
+script = ExtResource("2_throw")
+hand = Vector2(8, -38)

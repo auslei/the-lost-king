@@ -207,6 +207,10 @@ func _bake_ground() -> Image:
 			_fill(picture, Rect2(piece.global_position, piece.size_tiles * 16), ROCK)
 		elif piece is Rockfall and not piece.is_queued_for_deletion():
 			_fill(picture, Rect2(piece.global_position, piece.size_tiles * Rockfall.TILE), ROCK)
+		elif piece is GuardGate and not piece.is_opening():
+			_fill(picture, Rect2(piece.global_position - Vector2(GuardGate.WIDTH / 2.0, piece.gate_height), Vector2(GuardGate.WIDTH, piece.gate_height)), ROCK)
+		elif piece is Barricade:
+			_fill(picture, Rect2(piece.global_position - Vector2(piece.size.x / 2.0, piece.size.y), piece.size), ROCK)
 	return picture
 
 

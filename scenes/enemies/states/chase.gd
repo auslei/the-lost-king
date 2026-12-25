@@ -1,5 +1,6 @@
 extends State
 ## Runs at the player. Close enough → Attack. Too far (or player dead) → Patrol.
+## Mobs that have a "Leap" or a "Throw" state use it when that state says it makes sense.
 
 
 func enter(_msg := {}) -> void:
@@ -15,6 +16,18 @@ func physics_update(delta: float) -> void:
 		machine.change_to(&"Patrol")
 		return
 	e.face_player()
+	if e.holds_back():
+		e.sprite.pause()  # he stands still behind his shield
+		e.velocity.x = 0.0
+		e.apply_gravity(delta)
+		e.move_and_slide()
+		return
+	if not e.sprite.is_playing():
+		e.sprite.play()
+	for move: StringName in [&"Leap", &"Throw"]:
+		if machine.has_node(NodePath(move)) and machine.get_node(NodePath(move)).wants_to_start():
+			machine.change_to(move)
+			return
 	if e.distance_to_player() <= e.attack_range and e.is_on_floor():
 		machine.change_to(&"Attack")
 		return
