@@ -113,7 +113,7 @@ tools/publish_web.sh
 It:
 1. stops if you have uncommitted changes (commit first, step 8),
 2. runs the tests and stops if anything fails,
-3. exports the Web build into `builds/web/`,
+3. makes the web version in `builds/web/` (`tools/build_web.sh`; run that alone to try it without publishing),
 4. pushes it to the `gh-pages` branch, which GitHub serves as the site.
 
 The site updates about a minute later. Open it and hard-refresh (**Cmd+Shift+R**). On a phone, close and reopen the tab.
@@ -123,7 +123,7 @@ The site updates about a minute later. Open it and hard-refresh (**Cmd+Shift+R**
 - What players get: the Web export preset (Godot: **Project → Export → Web**). Saves are stored in each player's browser.
 
 ### Doing it by hand (what the script does)
-1. Godot: **Project → Export…** → pick **Web** → **Export Project** → save as `builds/web/index.html` (untick "Export With Debug").
+1. In the Terminal: `tools/build_web.sh`. (Not Export in the Godot editor: that adds a "service worker", which can leave players stuck on an old version.)
 2. In the Terminal:
    ```
    cd builds/web

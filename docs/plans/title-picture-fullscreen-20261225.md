@@ -26,3 +26,8 @@ Go-ahead given by the Human on 2026-12-25. Publishing and tagging need their own
 - The menu's rows are closer together, so four fit above the controls. The "does it fit" tests now use a 480 x 270 screen (without a window they got a square one).
 - Criterion 5 first said "a cached copy updates itself". The review showed how Godot's service worker can leave players on old files, reload another tab in mid-game, or lose an offline copy on a weak connection. Offline play was never asked for, so `tools/build_web.sh` takes the worker out.
 - From the same review: the tip says the home-screen copy has its own save; F11 no longer hides the button; old Safari gets the tip; a refused request (controller button in a browser) says what works.
+
+## Result
+Full suite: 846 passed, 0 failed. Criteria 1-5 are tested, and tried in a desktop browser, also with a phone's screen shape and touch: loading picture, icon, full screen on and off, the tip, a new game, an attack by tapping. Not tried: a real phone, and Add to Home Screen on an iPhone.
+
+Two review rounds. The second found two small points (a false "Use Enter or click" on a slow computer, old publishing notes); both are fixed, but not reviewed again (two-round limit).

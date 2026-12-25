@@ -15,6 +15,8 @@ extends Control
 var started := false
 ## The browser just said no to full screen.
 var _refused := false
+## We asked for full screen and it has not happened yet.
+var _asked := false
 
 @onready var continue_button: Button = %ContinueButton
 @onready var new_game_button: Button = %NewGameButton
@@ -125,13 +127,15 @@ func _is_full_screen() -> bool:
 func _toggle_full_screen() -> void:
 	var want := not _is_full_screen()
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if want else DisplayServer.WINDOW_MODE_WINDOWED)
+	_asked = want
 	if want:
-		get_tree().create_timer(0.5).timeout.connect(_check_full_screen)
+		# Two seconds: a slow computer takes a while to switch.
+		get_tree().create_timer(2.0).timeout.connect(_check_full_screen)
 
 
 ## Browsers don't count a controller button as a press, and refuse. Say what does work.
 func _check_full_screen() -> void:
-	_refused = not _is_full_screen()
+	_refused = _asked
 
 
 ## Looked up all the time: Esc leaves full screen without telling us.
@@ -142,6 +146,7 @@ func _process(_delta: float) -> void:
 func show_full_screen_state(on: bool) -> void:
 	if on:
 		_refused = false
+		_asked = false
 	full_screen_button.text = "Leave full screen" if on else "Use Enter or click" if _refused else "Full screen"
 
 
