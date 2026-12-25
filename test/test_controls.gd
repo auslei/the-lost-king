@@ -3,20 +3,25 @@ extends TestCase
 ## Guards against a key or button being lost or doubled up when the Input Map is edited.
 
 const GAMEPLAY := ["move_left", "move_right", "move_up", "move_down", "jump", "dodge",
-		"attack_light", "attack_heavy", "block", "weapon_skill", "switch_weapon", "drink", "swap_potion", "interact", "pause"]
+		"attack_light", "attack_heavy", "block", "weapon_skill", "switch_weapon", "drink", "swap_potion", "interact", "pause", "open_map"]
 
 
 func _keys(action: String) -> Array:
+	if not InputMap.has_action(action):
+		return []
 	return InputMap.action_get_events(action).filter(func(e): return e is InputEventKey).map(func(e): return e.physical_keycode)
 
 
 func _pad_buttons(action: String) -> Array:
+	if not InputMap.has_action(action):
+		return []
 	return InputMap.action_get_events(action).filter(func(e): return e is InputEventJoypadButton).map(func(e): return e.button_index)
 
 
 func test_no_mouse_buttons() -> void:
 	for a in GAMEPLAY:
-		for e in InputMap.action_get_events(a):
+		assert_true(InputMap.has_action(a), "there is a %s action" % a)
+		for e in (InputMap.action_get_events(a) if InputMap.has_action(a) else []):
 			assert_true(not e is InputEventMouseButton, "%s has no mouse button" % a)
 
 
@@ -26,6 +31,8 @@ func test_hollow_knight_keys() -> void:
 			"move_right": KEY_RIGHT, "interact": KEY_UP}
 	for a in expect:
 		assert_true(expect[a] in _keys(a), "%s on %s" % [a, OS.get_keycode_string(expect[a])])
+	assert_true(KEY_TAB in _keys("open_map"), "Tab = map")
+	assert_true(KEY_Q in _keys("switch_weapon") and KEY_Q in _keys("map_page"), "Q switches weapon, and the page on the map")
 	assert_true(KEY_E in _keys("interact"), "E still works for interact")
 
 
@@ -33,6 +40,8 @@ func test_controller_y_interacts_and_is_used_once() -> void:
 	assert_true(JOY_BUTTON_Y in _pad_buttons("interact"), "Y = talk / rest / enter")
 	assert_true(JOY_BUTTON_X in _pad_buttons("drink"), "X = drink")
 	assert_true(JOY_BUTTON_DPAD_DOWN in _pad_buttons("swap_potion"), "d-pad down = swap potion")
+	assert_true(JOY_BUTTON_BACK in _pad_buttons("open_map"), "Select = map")
+	assert_true(JOY_BUTTON_RIGHT_STICK in _pad_buttons("switch_weapon"), "right-stick click = switch weapon")
 	var owner := {}
 	for a in GAMEPLAY:
 		for b in _pad_buttons(a):
