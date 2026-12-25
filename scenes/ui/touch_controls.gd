@@ -123,6 +123,9 @@ var _tapped := {}  # actions pressed by a tap: action -> physics steps left unti
 var _stick_finger := -1  # which finger steers (-1 = none)
 var _stick_centre := Vector2.ZERO
 var _stick := Vector2.ZERO  # the push, -1..1 on each axis
+var _stick_at := Vector2.ZERO  # where that finger is now
+var _parked_finger := -1  # it was steering when a scene or menu hid the controls (-1 = none)
+var _up_spent := false  # that finger was pushing up all along: that is no new "interact"
 var _held := {}  # actions the joystick is pressing: action -> strength
 var _paused_by_notice := false
 
@@ -149,14 +152,15 @@ func _process(_delta: float) -> void:
 	_update_visibility()
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	for action in _tapped.keys():
 		_tapped[action] -= 1
 		if _tapped[action] <= 0:
 			_tapped.erase(action)
-			Input.action_release(action)
+			if not _held.has(action):  # the joystick may still be holding it
+				Input.action_release(action)
 	if _attack_finger != -1 and _attack_time < hold_time:
-		_attack_time += delta
+		_attack_time += 1.0 / Engine.physics_ticks_per_second  # real time: a landed hit freezes delta for a moment
 		if _attack_time >= hold_time:
 			_tap_action("attack_heavy")
 
@@ -178,6 +182,11 @@ func _update_visibility() -> void:
 	var on := touch and not get_tree().paused and not in_cutscene
 	if _pad.visible and not on:
 		release_all()  # nothing stays held down behind a menu
+	if on and not _pad.visible and _parked_finger != -1:
+		_stick_finger = _parked_finger  # the thumb never left: he goes on where he was going
+		_parked_finger = -1
+		_up_spent = true
+		_set_stick((_stick_at - _stick_centre) / stick_radius)
 	_pad.visible = on
 	_buttons["weapon_skill"].visible = _can_use_skill()  # hiding it while pressed lets go of it
 
@@ -211,6 +220,8 @@ func _exit_tree() -> void:
 ## Lets go of everything the controls are holding down. An attack button held
 ## at that moment is forgotten: it makes no attack.
 func release_all() -> void:
+	if _stick_finger != -1:
+		_parked_finger = _stick_finger
 	_stick_finger = -1
 	_set_stick(Vector2.ZERO)
 	_attack_finger = -1
@@ -244,7 +255,7 @@ func _input(event: InputEvent) -> void:
 		if event.pressed:
 			_finger_down(event.index, event.position)
 		else:
-			_finger_up(event.index)
+			_finger_up(event.index, event.canceled)
 	elif event is InputEventScreenDrag:
 		_finger_moved(event.index, event.position)
 
@@ -260,19 +271,30 @@ func _finger_down(finger: int, at: Vector2) -> void:
 		pass
 	elif _stick_finger == -1 and at.x < _screen().x * stick_zone:
 		_stick_finger = finger
+		_parked_finger = -1
+		_up_spent = false
+		_stick_at = at
 		_stick_centre = at  # the stick appears under your thumb
 		_set_stick(Vector2.ZERO)
 
 
-func _finger_up(finger: int) -> void:
+## `canceled`: the phone took the touch away (a system swipe), the player didn't finish it.
+func _finger_up(finger: int, canceled := false) -> void:
 	_fingers.erase(finger)
+	if canceled and finger == _attack_finger:
+		_attack_finger = -1
+		_buttons["attack"].queue_redraw()
 	_end_attack(finger)
+	if finger == _parked_finger:
+		_parked_finger = -1
 	if finger == _stick_finger:
 		_stick_finger = -1
 		_set_stick(Vector2.ZERO)
 
 
 func _finger_moved(finger: int, at: Vector2) -> void:
+	if finger in [_stick_finger, _parked_finger]:
+		_stick_at = at
 	if finger == _stick_finger:
 		_set_stick((at - _stick_centre) / stick_radius)
 		return
@@ -347,8 +369,8 @@ func _tap_prompt(at: Vector2) -> bool:
 
 ## Presses `action` for a moment, like a quick tap on a key.
 func _tap_action(action: String) -> void:
-	if _tapped.has(action):
-		Input.action_release(action)  # still down from the last tap: this is a new press
+	if Input.is_action_pressed(action):
+		Input.action_release(action)  # still down (the last tap, the joystick): this is a new press
 	Input.action_press(action)
 	_tapped[action] = TAP_STEPS
 
@@ -368,7 +390,9 @@ func _set_stick(push: Vector2) -> void:
 	# thumb doesn't rest at a shrine or start a conversation.
 	var up := 1.0 if _stick.y < -stick_vertical and -_stick.y > absf(_stick.x) else 0.0
 	_hold("move_up", up)
-	_hold("interact", up)
+	if up == 0.0:
+		_up_spent = false
+	_hold("interact", 0.0 if _up_spent else up)
 	_hold("move_down", 1.0 if _stick.y > stick_vertical else 0.0)
 	_stick_view.queue_redraw()
 

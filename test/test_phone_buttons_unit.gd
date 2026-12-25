@@ -32,6 +32,7 @@ func after_each() -> void:
 	if is_instance_valid(controls):
 		controls.release_all()
 	tree.paused = false
+	Engine.time_scale = 1.0
 	TouchControls.force_touch = false
 	if is_instance_valid(level):
 		level.queue_free()
@@ -241,6 +242,96 @@ func test_a_thumb_already_down_when_the_level_loads_does_not_attack() -> void:
 
 
 # ---------- The skill button and the map ----------
+
+func test_a_hold_counts_through_the_freeze_of_a_landed_hit() -> void:
+	_touch(_at("attack"), true)
+	await _run(3)
+	Engine.time_scale = 0.0  # what HitStop does for a moment
+	await _run(8)
+	Engine.time_scale = 1.0
+	_touch(_at("attack"), false)
+	await _run(10)
+	assert_true(_count("attack_heavy") == 1 and _count("attack_light") == 0, "held long enough: heavy (%s)" % counts)
+
+
+func test_a_touch_the_phone_cancels_makes_no_attack() -> void:
+	_touch(_at("attack"), true)
+	await _run(3)
+	var e := InputEventScreenTouch.new()
+	e.position = _at("attack")
+	e.canceled = true
+	tree.root.push_input(e, true)
+	await _run(20)
+	assert_true(_count("attack_light") == 0 and _count("attack_heavy") == 0, "no attack (%s)" % counts)
+	_nothing_held("after a cancel")
+	_touch(_at("attack"), true)
+	await _run(3)
+	_touch(_at("attack"), false)
+	await _run(5)
+	assert_true(_count("attack_light") == 1, "the next tap works")
+
+
+func test_a_prompt_can_be_tapped_while_the_stick_is_pushed_up() -> void:
+	var shrine := await _stand_at_the_shrine()
+	var at := _middle(shrine.prompt)
+	shrine.set_physics_process(false)  # we only count presses; it must not open its menu
+	_touch(Vector2(60, 210), true)
+	_drag(Vector2(60, 180))
+	await _run(5)
+	assert_true(_count("interact") == 1, "pushing up is one press")
+	_touch(at, true, 1)
+	await _run(5)
+	_touch(at, false, 1)
+	assert_true(_count("interact") == 2, "the tap is a fresh one (%d)" % _count("interact"))
+	assert_true(Input.is_action_pressed("interact") and Input.is_action_pressed("move_up"), "the stick still holds its own")
+	_touch(Vector2(60, 180), false)
+	await _run(2)
+	_nothing_held("stick let go")
+
+
+func test_the_stick_goes_on_after_a_scene_if_the_thumb_stayed_down() -> void:
+	for lifts in [false, true]:
+		_touch(Vector2(60, 210), true)
+		_drag(Vector2(90, 210))
+		await step(2)
+		assert_true(Input.is_action_pressed("move_right"), "walking")
+		var scene := Node.new()
+		scene.add_to_group("cutscene")
+		tree.root.add_child(scene)
+		await step(3)
+		_nothing_held("during the scene")
+		if lifts:
+			_touch(Vector2(90, 210), false)
+		scene.free()
+		await step(3)
+		assert_true(Input.is_action_pressed("move_right") != lifts, "after it he walks on only if the thumb is still there (lifted: %s)" % lifts)
+		if not lifts:
+			_touch(Vector2(90, 210), false)
+			await step(2)
+		_nothing_held("in the end")
+
+
+func test_a_stick_still_pushed_up_after_a_talk_does_not_start_it_again() -> void:
+	_touch(Vector2(60, 210), true)
+	_drag(Vector2(60, 180))
+	await step(2)
+	var scene := Node.new()
+	scene.add_to_group("cutscene")
+	tree.root.add_child(scene)
+	await step(3)
+	scene.free()
+	counts.clear()
+	await _run(10)
+	_drag(Vector2(61, 180))
+	await _run(5)
+	assert_true(_count("interact") == 0, "no new talk while he just keeps pushing up")
+	_drag(Vector2(60, 210))
+	await _run(2)
+	_drag(Vector2(60, 180))
+	await _run(3)
+	assert_true(_count("interact") == 1, "a new push up works again")
+	_touch(Vector2(60, 180), false)
+
 
 func test_the_skill_button_needs_exactly_the_cost() -> void:
 	var p := level.player
